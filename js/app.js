@@ -315,6 +315,12 @@
     box.scrollTop = 0;
   }
 
+  // Aptitude test categories (filter chips above the tests)
+  const APT_CATS = [['logical', 'Logical'], ['spatial', 'Spatial Orientation'], ['approx', 'Approximation'], ['multi', 'Multitasking']];
+  const APT_CAT = { series: 'logical', math: 'approx', rotation: 'spatial', jigsaw: 'spatial', joystick: 'multi', multitask: 'multi' };
+  let aptCat = 'all';
+  try { aptCat = localStorage.getItem('ohh_apt_cat') || 'all'; } catch (e) {}
+
   function renderHome() {
     sync(); renderStats();
     const cur = LESSONS.findIndex((l) => !isDone(l.id));
@@ -355,6 +361,7 @@
       html += '</div></section>';
     });
     // Pilot: the 6 aptitude tests as one more unit, same card style (always open)
+    const aptHide = (x) => (aptCat !== 'all' && APT_CAT[x.id] !== aptCat ? ' hidden' : '');
     if (course === 'pilot') {
       const tests = EXAMS.filter((x) => x.id !== 'learn');
       html += '<section class="unit" id="unit-apt" style="--c:#CB7F89;--d:#BD5D6A;--t:#fff">' +
@@ -362,13 +369,19 @@
         '<span class="unit-tools"><span class="unit-count">' + tests.length + ' ' + T('ชุด') + '</span>' +
           '<button class="row-arrow" data-dir="-1" aria-label="ก่อนหน้า"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button>' +
           '<button class="row-arrow" data-dir="1" aria-label="ถัดไป"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg></button></span>' +
-        '</header><div class="lesson-row">' +
+        '</header>' +
+        // Category filter (All Categories · Logical · Spatial Orientation · Approximation · Multitasking)
+        '<div class="apt-cats" role="group" aria-label="' + T('หมวดแบบทดสอบ') + '">' +
+          [['all', 'All Categories', tests.length]].concat(APT_CATS.map((c) => [c[0], c[1], tests.filter((x) => APT_CAT[x.id] === c[0]).length]))
+            .filter((c) => c[2]).map(([k, lab, n]) => '<button type="button" class="apt-cat' + (aptCat === k ? ' on' : '') + '" data-cat="' + k + '" aria-pressed="' + (aptCat === k) + '">' +
+              esc(lab) + ' <span>' + n + '</span></button>').join('') + '</div>' +
+        '<div class="lesson-row">' +
         tests.map((x, ti) => (isGuest() && ti > 0
-          ? '<button class="lesson-card locked guest" style="--c:' + x.color + ';--d:' + x.dark + '">' +
+          ? '<button class="lesson-card locked guest' + aptHide(x) + '" data-cat="' + APT_CAT[x.id] + '" style="--c:' + x.color + ';--d:' + x.dark + '">' +
             '<span class="lc-top"><span class="lc-num">ชุดที่ ' + (ti + 1) + '</span></span><span class="lc-ico">' + ICON.lock + '</span>' +
             '<span class="lc-title">' + esc(x.title) + '</span><span class="lc-meta">' + x.meta.map(esc).join(' · ') + '</span>' +
             '<span class="lc-foot"><span class="lc-state locked">' + ICON.lock + '<span>สมัครเพื่อปลดล็อก</span></span></span></button>'
-          : '<a class="lesson-card open exam-lc" href="' + x.href + '" style="--c:' + x.color + ';--d:' + x.dark + '">' +
+          : '<a class="lesson-card open exam-lc' + aptHide(x) + '" data-cat="' + APT_CAT[x.id] + '" href="' + x.href + '" style="--c:' + x.color + ';--d:' + x.dark + '">' +
           '<span class="lc-top"><span class="lc-num">ชุดที่ ' + (ti + 1) + '</span></span>' +
           '<span class="lc-ico">' + exIcon(x) + '</span>' +
           '<span class="lc-title">' + esc(x.title) + '</span>' +
@@ -413,6 +426,9 @@
         '<span class="lc-go" aria-label="เปิด">' + PLAY_ICON + '</span></a>' +
         '<a class="glossary-entry" href="#picture-flash"><span class="ge-ico">' + imgIcon('airport') + '</span>' +
         '<span class="ge-body"><b>' + T('Flash Card พร้อมรูป') + '</b><i>' + Math.min(PICTURE_FLASH_LIMIT, (window.PM_QUIZ || []).length) + ' ' + T('ข้อ') + '</i></span>' +
+        '<span class="lc-go">' + PLAY_ICON + '</span></a>' +
+        '<a class="glossary-entry" href="#parts-flash"><span class="ge-ico">' + imgIcon('agk-plane') + '</span>' +
+        '<span class="ge-body"><b>' + T('Flash Card ชิ้นส่วนเครื่องบิน') + '</b><i>' + (window.PILOT_PARTS || []).length + ' ' + T('ชิ้น') + ' · ' + T('คืออะไร ทำอะไร') + '</i></span>' +
         '<span class="lc-go">' + PLAY_ICON + '</span></a>' +
         '<a class="glossary-entry" href="#aircraft-flash"><span class="ge-ico">' + pilotIcon('plane') + '</span>' +
         '<span class="ge-body"><b>' + T('Flash Card เครื่องบิน 3D') + '</b><i>' + AIRCRAFT_FLASH.length + ' ' + T('ข้อ') + '</i></span>' +
@@ -1400,18 +1416,19 @@
   const VOCAB_PART_NAMES = { 'n.': 'คำนาม', 'v.': 'คำกริยา', 'adj.': 'คำคุณศัพท์', 'adv.': 'คำกริยาวิเศษณ์' };
   let FC = null;
   function fcStop() { if (FC) { clearInterval(FC.timer); clearTimeout(FC.next); FC.on = false; } }
-  const fcId = (t, mode) => mode === 'air' ? (t.name || '') + '|' + (t.q || t.icao || '') : mode === 'pic' ? (t.q || '') : (t[0] || '') + '|' + (t[1] || '');
-  function startFlash(picture = false, aircraft = false, vocabPart = null) {
+  const fcId = (t, mode) => mode === 'part' ? t.name : mode === 'air' ? (t.name || '') + '|' + (t.q || t.icao || '') : mode === 'pic' ? (t.q || '') : (t[0] || '') + '|' + (t[1] || '');
+  function startFlash(picture = false, aircraft = false, vocabPart = null, parts = false) {
     fcStop();
+    if (parts) picture = true;   // aircraft parts: no timer, one pass through the deck, then a score
     const pool = vocabPart !== null
       ? (window.VOCAB_FLASH_WORDS || []).filter((word) => !vocabPart || word[1] === vocabPart)
-      : aircraft ? AIRCRAFT_FLASH : picture
+      : parts ? (window.PILOT_PARTS || []) : aircraft ? AIRCRAFT_FLASH : picture
       ? (window.PM_QUIZ || [])
       : glossaryList().length >= 4 ? glossaryList() : aviaTerms();
     if (pool.length < 4) return toast(T('ยังไม่มีคำศัพท์ให้ทดสอบ'));
     // Never the same order: every start is a fresh shuffle, and cards not seen in earlier
     // sessions come first (the list of seen cards resets once every card has been shown)
-    const mode = vocabPart !== null ? 'vocab' : aircraft ? 'air' : picture ? 'pic' : 'word';
+    const mode = vocabPart !== null ? 'vocab' : parts ? 'part' : aircraft ? 'air' : picture ? 'pic' : 'word';
     const seenKey = 'ohh_fc_seen_' + mode + (vocabPart || '');
     let seen = [];
     try { seen = JSON.parse(localStorage.getItem(seenKey) || '[]'); } catch (e) { seen = []; }
@@ -1419,8 +1436,8 @@
     if (pool.every((t) => seenSet.has(fcId(t, mode)))) { seen = []; seenSet = new Set(); }
     const fresh = shuffle(pool.filter((t) => !seenSet.has(fcId(t, mode))));
     const old = shuffle(pool.filter((t) => seenSet.has(fcId(t, mode))));
-    const deck = fresh.concat(old).slice(0, picture && !aircraft ? PICTURE_FLASH_LIMIT : pool.length);
-    FC = { on: true, picture, aircraft, vocabPart, mode, seenKey, seen, pool, deck, i: 0, round: 1, right: 0, wrong: 0, streak: 0 };
+    const deck = fresh.concat(old).slice(0, picture && !aircraft && !parts ? PICTURE_FLASH_LIMIT : pool.length);
+    FC = { on: true, picture, aircraft, parts, vocabPart, mode, seenKey, seen, pool, deck, i: 0, round: 1, right: 0, wrong: 0, streak: 0 };
     fcCard();
   }
   function fcCard() {
@@ -1443,7 +1460,11 @@
       try { localStorage.setItem(FC.seenKey, JSON.stringify(FC.seen)); } catch (e) { /* storage full or blocked */ }
     }
 
-    if (FC.aircraft) {
+    if (FC.parts) {
+      // choices = what other parts of the same group do
+      const others = shuffle(FC.pool.filter((item) => item !== t && item.g === t.g)).slice(0, 3);
+      FC.opts = shuffle([t, ...others].map((p) => ({ s: p.does, c: p === t })));
+    } else if (FC.aircraft) {
       const others = shuffle(FC.pool.filter((item) => item !== t && item.group === t.group)).slice(0, 3);
       FC.opts = shuffle([t, ...others].map((aircraft) => ({ s: aircraft.name, c: aircraft === t })));
     } else if (FC.picture) {
@@ -1458,7 +1479,10 @@
         '<div class="fc-top"><span>' + (FC.picture ? '' : T('รอบที่') + ' ' + FC.round + ' · ') + T('คำที่') + ' ' + (FC.i + 1) + '/' + nfmt(FC.deck.length) + '</span>' +
           '<span class="fc-score"><b class="ok">✓ ' + FC.right + '</b> <b class="bad">✗ ' + FC.wrong + '</b>' + (FC.streak > 2 ? ' <b class="st">🔥 ' + FC.streak + '</b>' : '') + '</span></div>' +
         (FC.picture ? '' : '<div class="fc-bar"><span id="fc-time"></span></div>') +
-        (FC.picture
+        (FC.parts
+          ? '<div class="fc-card part-card no-i18n"><span class="part-grp">' + esc((window.PART_GROUPS || {})[t.g] || '') + '</span>' +
+            '<b>' + esc(t.name) + '</b><i>' + esc(t.th) + '</i><p>' + T('ทำหน้าที่อะไร?') + '</p></div>'
+          : FC.picture
           ? '<div class="fc-card fc-picture"><h1 class="no-i18n">' + (FC.aircraft ? T(t.group ? 'ชิ้นส่วนที่ไฮไลต์คืออะไร?' : 'เครื่องบินในภาพคือรุ่นใด?') : esc(t.q)) + '</h1>' +
             (FC.aircraft ? aircraftFigure(t) : productFigure(t)) + '</div>'
           : '<div class="fc-card no-i18n">' + (t[1] ? '<small>' + esc(t[1]) + '</small>' : '') + '<b>' + esc(t[0]) + '</b><i>' + esc(AVIA_CATS[t[4]] || '') + '</i></div>') +
@@ -1483,7 +1507,13 @@
     else { FC.wrong++; FC.streak = 0; }
     tone(ok);
     $$('#glossary .fc-opt').forEach((b, j) => { b.disabled = true; if (FC.opts[j].c) b.classList.add('right'); else if (j === k) b.classList.add('wrong'); });
-    if (FC.aircraft) {
+    if (FC.parts) {
+      const p = FC.t;
+      $('#fc-ex').innerHTML = '<strong>' + esc(p.name) + ' · ' + esc(p.th) + '</strong>' +
+        '<span class="fc-definition"><b>' + T('คืออะไร') + '</b> ' + esc(p.what) + '</span>' +
+        '<span class="fc-definition"><b>' + T('ทำอะไร') + '</b> ' + esc(p.does) + '</span>' +
+        '<span class="fc-definition"><b>💡 ' + T('วิธีจำ') + '</b> ' + esc(p.tip) + '</span>';
+    } else if (FC.aircraft) {
       $('#fc-ex').innerHTML = '<strong>' + esc(FC.t.name) + '</strong>' +
         '<span class="fc-definition">' + esc(FC.t.clue) + '</span>' +
         '<span class="fc-definition"><strong>' + T('ทริกจำง่าย') + '</strong> · ' + esc(FC.t.tip) + '</span>';
@@ -1511,7 +1541,7 @@
   }
 
   /* ---------- Router: bottom tab bar ---------- */
-  const PAGES = { '#learn': 'learn', '#learn-physics': 'learn', '#learn-chem': 'learn', '#learn-bio': 'learn', '#learn-math': 'learn', '#learn-toeic': 'learn', '#learn-grammar': 'learn', '#learn-vocab': 'learn', '#glossary': 'glossary', '#picture-flash': 'glossary', '#aircraft-flash': 'glossary', '#practice': 'practice', '#missions': 'missions', '#stats': 'stats', '#profile': 'profile' };
+  const PAGES = { '#learn': 'learn', '#learn-physics': 'learn', '#learn-chem': 'learn', '#learn-bio': 'learn', '#learn-math': 'learn', '#learn-toeic': 'learn', '#learn-grammar': 'learn', '#learn-vocab': 'learn', '#glossary': 'glossary', '#picture-flash': 'glossary', '#aircraft-flash': 'glossary', '#parts-flash': 'glossary', '#practice': 'practice', '#missions': 'missions', '#stats': 'stats', '#profile': 'profile' };
   function route() {
     if (L) return;
     if (location.hash === '#pilot') history.replaceState(null, '', location.pathname + location.search + '#learn');   // old Pilot page → Pilot lessons
@@ -1550,10 +1580,12 @@
     else if (page === 'glossary') {
       const aircraft = location.hash === '#aircraft-flash';
       const picture = aircraft || location.hash === '#picture-flash';
-      if (vocabPart !== undefined) {
+      if (location.hash === '#parts-flash') {
+        if (!(FC && FC.on && FC.parts)) startFlash(true, false, null, true);
+      } else if (vocabPart !== undefined) {
         if (!(FC && FC.on && FC.mode === 'vocab' && FC.vocabPart === vocabPart)) startFlash(false, false, vocabPart);
       } else if (picture) {
-        if (!(FC && FC.on && FC.picture && FC.aircraft === aircraft)) startFlash(true, aircraft);
+        if (!(FC && FC.on && FC.picture && !FC.parts && FC.aircraft === aircraft)) startFlash(true, aircraft);
       } else if (!(FC && FC.on && FC.mode === 'word')) {
         fcStop();
         renderGlossary();
@@ -1603,7 +1635,7 @@
   $('#glossary').addEventListener('click', (e) => {
     if (FC && FC.on) {
       const o = e.target.closest('.fc-opt'); if (o) return fcAnswer(+o.dataset.k);
-      if (e.target.closest('#fc-again')) return startFlash(FC.picture, FC.aircraft);
+      if (e.target.closest('#fc-again')) return startFlash(FC.picture, FC.aircraft, null, FC.parts);
       if (e.target.closest('#fc-next') && FC.done) return fcCard();
       if (e.target.closest('#fc-skip') && FC.picture && !FC.done && FC.i < FC.deck.length - 1) {
         const [deferred] = FC.deck.splice(FC.i, 1);
@@ -1745,6 +1777,15 @@
     if (tb) { const sec = document.getElementById(tb.dataset.go); if (sec) sec.scrollIntoView({ behavior: 'smooth', block: 'start' }); return; }
     const fc = e.target.closest('.fig-card');
     if (fc) return openFig(fc.dataset.fig);
+    const ac = e.target.closest('.apt-cat');
+    if (ac) {
+      aptCat = ac.dataset.cat;
+      try { localStorage.setItem('ohh_apt_cat', aptCat); } catch (err) {}
+      document.querySelectorAll('#unit-apt .apt-cat').forEach((b) => { b.classList.toggle('on', b === ac); b.setAttribute('aria-pressed', b === ac); });
+      document.querySelectorAll('#unit-apt .lesson-card').forEach((c) => c.classList.toggle('hidden', aptCat !== 'all' && c.dataset.cat !== aptCat));
+      const row = document.querySelector('#unit-apt .lesson-row'); row.scrollLeft = 0; updateArrows(row);
+      return;
+    }
     const pc = e.target.closest('.primer-card');
     if (pc) return openPrimer(+pc.dataset.unit);
     if (e.target.closest('.lesson-card.guest')) return askSignup();

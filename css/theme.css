@@ -828,3 +828,24 @@ body:has(#home-view:not(.hidden) #hub:not(.hidden) .exam-grid:not(.modes)),
 .pr-truth td { padding: 6px 2px; border-radius: 6px; }
 .pr-truth td.tt { background: #DDF2E3; color: #1F7A45; }
 .pr-truth td.ff { background: #FBE1E1; color: #B83232; }
+
+/* Aptitude tests: category filter (All Categories · Logical · Spatial Orientation · Approximation · Multitasking) */
+.apt-cats { display: flex; gap: 8px; overflow-x: auto; padding: 2px 2px 12px; margin: 2px 0 4px; scrollbar-width: none; -webkit-overflow-scrolling: touch; }
+.apt-cats::-webkit-scrollbar { display: none; }
+.apt-cat { flex: none; font: inherit; font-size: 13.5px; font-weight: 700; color: var(--ink); background: #fff; border: 1.5px solid var(--line);
+  border-radius: 999px; padding: 8px 14px; cursor: pointer; white-space: nowrap; transition: background .15s, border-color .15s, color .15s; }
+.apt-cat span { margin-left: 4px; font-size: 12px; font-weight: 700; color: var(--muted); }
+.apt-cat:hover { border-color: #C9BBA9; }
+.apt-cat.on { background: #3A342D; border-color: #3A342D; color: #fff; }
+.apt-cat.on span { color: rgba(255,255,255,.7); }
+.apt-cat:focus-visible { outline: 3px solid var(--sky-l, #8CC8E0); outline-offset: 2px; }
+#unit-apt .lesson-card.hidden { display: none; }
+
+/* Flash Card ชิ้นส่วนเครื่องบิน */
+.fc-card.part-card { display: grid; justify-items: center; gap: 4px; padding: 26px 18px 22px; text-align: center; }
+.part-card .part-grp { font-size: 12px; font-weight: 700; color: #8A6A2E; background: #FFF1D6; padding: 3px 10px; border-radius: 99px; }
+.part-card b { font-size: 26px; line-height: 1.2; color: var(--ink); margin-top: 6px; }
+.part-card i { font-style: normal; font-size: 16px; font-weight: 600; color: var(--muted); }
+.part-card p { margin: 10px 0 0; font-size: 14px; font-weight: 700; color: #4C84B5; }
+.fc-wrap.pic .fc-opt { text-align: left; line-height: 1.45; }
+#fc-ex .fc-definition b { color: var(--ink); margin-right: 4px; }

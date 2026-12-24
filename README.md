@@ -1,4 +1,4 @@
-# Ohh-Exam
+# Morning Star
 
 A dashboard for tracking pilot exam preparation: overall readiness, study status, scores by subject, monthly averages, daily study time and an exam/task calendar.
 

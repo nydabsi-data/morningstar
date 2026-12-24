@@ -3,9 +3,9 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <title>Ohh-Exam · Dashboard</title>
+  <title>Morning Star · Dashboard</title>
   <meta name="description" content="แดชบอร์ดติดตามการเตรียมสอบนักบิน">
-  <meta name="theme-color" content="#ECEDF2">
+  <meta name="theme-color" content="#17181C">
   <script>
     /* Not signed in and not a guest → login page first */
     try {
@@ -20,48 +20,49 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/dash.css?v=2">
+  <link rel="stylesheet" href="css/dash.css?v=5">
 </head>
 <body>
 <div class="shell">
 
   <!-- Sidebar -->
   <aside class="side" id="side">
-    <a class="brand" href="#overview"><img src="img/logo.png" alt=""><span>Ohh-Exam</span></a>
+    <a class="brand" href="#overview"><span>Morning Star</span></a>
     <label class="search">
       <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
-      <input id="q" type="search" placeholder="ค้นหาเมนู" autocomplete="off">
+      <input id="q" type="search" placeholder="ค้นหาเมนู" data-ip="ค้นหาเมนู|Search menu" autocomplete="off">
     </label>
     <nav id="nav"></nav>
     <div class="announce">
       <div class="an-head">
         <span class="an-ic"><svg viewBox="0 0 24 24"><path d="M3 11v2a1 1 0 0 0 1 1h2l5 4V6L6 10H4a1 1 0 0 0-1 1z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"/></svg></span>
-        <div><b>ประกาศวันนี้</b><small id="an-sub">อัปเดตล่าสุด</small></div>
+        <div><b data-i="ประกาศวันนี้|Today">ประกาศวันนี้</b><small id="an-sub">อัปเดตล่าสุด</small></div>
       </div>
       <p id="an-text">เริ่มบันทึกการอ่านหนังสือ แล้วแดชบอร์ดจะสรุปความพร้อมให้เอง</p>
-      <button class="btn-p wide" data-act="add-log">เพิ่มบันทึกการอ่าน</button>
+      <button class="btn-p wide" data-act="add-log" data-i="เพิ่มบันทึกการอ่าน|Add study entry">เพิ่มบันทึกการอ่าน</button>
     </div>
+    <a class="nav-a out logout" href="#logout"><svg viewBox="0 0 24 24"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/></svg><span data-i="ออกจากระบบ|Log out">ออกจากระบบ</span></a>
   </aside>
   <div class="scrim" id="scrim"></div>
 
   <!-- Main -->
   <div class="main">
     <header class="top">
-      <button class="ic-btn menu-btn" id="menu-btn" aria-label="เมนู"><svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+      <button class="ic-btn menu-btn" id="menu-btn" aria-label="เมนู" data-ia="เมนู|Menu"><svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
       <div class="hello">
         <h1 id="hello">สวัสดี ยินดีต้อนรับกลับ!</h1>
-        <p>ติดตามการเตรียมสอบ และดูภาพรวมความพร้อมของคุณได้ในหน้าเดียว</p>
+        <p data-i="ติดตามการเตรียมสอบ และดูภาพรวมความพร้อมของคุณได้ในหน้าเดียว|Track your exam preparation and see your readiness at a glance.">ติดตามการเตรียมสอบ และดูภาพรวมความพร้อมของคุณได้ในหน้าเดียว</p>
       </div>
       <div class="top-r">
-        <button class="ic-btn" data-act="add-log" aria-label="เพิ่มบันทึก"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button>
-        <button class="ic-btn" id="bell" aria-label="แจ้งเตือน"><svg viewBox="0 0 24 24"><path d="M6 8a6 6 0 1 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg><i class="dot hidden" id="bell-dot"></i></button>
+        <button class="ic-btn" data-act="add-log" aria-label="เพิ่มบันทึก" data-ia="เพิ่มบันทึก|Add entry"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button>
         <div class="me">
           <span class="avatar" id="avatar">?</span>
           <div class="me-t"><b id="me-name">ผู้เยี่ยมชม</b><small id="me-handle">@guest</small></div>
         </div>
-        <div class="theme-sw" role="group" aria-label="ธีม">
-          <button data-theme="dark" aria-label="โหมดมืด"><svg viewBox="0 0 24 24"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9z"/></svg></button>
-          <button data-theme="light" aria-label="โหมดสว่าง"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg></button>
+        <div class="seg" role="group" aria-label="Language"><button data-lang="th">TH</button><button data-lang="en">EN</button></div>
+        <div class="theme-sw" role="group" aria-label="ธีม" data-ia="ธีม|Theme">
+          <button data-theme="dark" aria-label="โหมดมืด" data-ia="โหมดมืด|Dark mode"><svg viewBox="0 0 24 24"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9z"/></svg></button>
+          <button data-theme="light" aria-label="โหมดสว่าง" data-ia="โหมดสว่าง|Light mode"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg></button>
         </div>
       </div>
     </header>
@@ -76,6 +77,6 @@
 
 <script async id="supabase-sdk" src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
 <script src="js/config.js?v=8"></script>
-<script src="js/dash.js?v=1"></script>
+<script src="js/dash.js?v=3"></script>
 </body>
 </html>

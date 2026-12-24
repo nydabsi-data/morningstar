@@ -1,13 +1,13 @@
 {
-  "name": "Ohh-Exam",
-  "short_name": "Ohh-Exam",
+  "name": "Morning Star",
+  "short_name": "Morning Star",
   "description": "แดชบอร์ดติดตามการเตรียมสอบนักบิน",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
   "orientation": "portrait",
-  "background_color": "#ECEDF2",
-  "theme_color": "#ECEDF2",
+  "background_color": "#17181C",
+  "theme_color": "#17181C",
   "lang": "th",
   "icons": [
     { "src": "img/logo.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },

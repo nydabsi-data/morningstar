@@ -735,6 +735,19 @@ svg tspan.arw-t { font-weight: 700; opacity: .75; }
 .nt-photo figcaption .nt-credit { display: block; margin-top: 2px; font-size: 10.5px; color: var(--ink2); opacity: .8; }
 .nt-photo-off .pimg { display: none; }
 .p3-gl { display: flex; justify-content: center; }
-.p3-gl canvas { display: block; max-width: 100%; touch-action: pan-y; cursor: grab; border-radius: 12px; background: radial-gradient(ellipse at 50% 35%, color-mix(in srgb, #BFD8F2 40%, transparent), transparent 70%); }
+.p3-gl canvas { display: block; max-width: 100%; touch-action: none; cursor: grab; border-radius: 12px; background: radial-gradient(ellipse at 50% 35%, color-mix(in srgb, #BFD8F2 40%, transparent), transparent 70%); }
 .p3-load { padding: 60px 0; text-align: center; font-size: 13px; color: var(--ink2); }
 .p3-photo { margin-top: 10px; }
+/* a single person = big profile card */
+.nt-ppl.one { grid-template-columns: minmax(0, 1fr); }
+.nt-ppl.one .nt-person { gap: 16px; align-items: center; padding: 14px 16px; border-width: 1.5px; }
+.nt-ppl.one .nt-person .ph { width: 104px; height: 104px; font-size: 26px; box-shadow: 0 0 0 3px var(--paper), 0 0 0 5px var(--ac, #6B2C91); }
+.nt-ppl.one .nt-person b { font-size: 19px; }
+.nt-ppl.one .nt-person small { font-size: 14px; font-weight: 600; color: var(--ac, var(--ink2)); }
+.nt-ppl.one .nt-person span { font-size: 14px; line-height: 1.55; margin-top: 3px; }
+.nt-ppl.one .nt-person .nt-credit { font-size: 11px; color: var(--ink2); margin-top: 4px; }
+/* full-width sections: cards in 3 columns */
+.nt-sec.nt-wide .nt-cards { grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); }
+.nt-sec.nt-wide .nt-card b { font-size: 16px; }
+.nt-sec.nt-two .nt-cards { grid-template-columns: 1fr 1fr; gap: 10px 14px; }
+@media (max-width: 640px) { .nt-sec.nt-two .nt-cards { grid-template-columns: 1fr; } }

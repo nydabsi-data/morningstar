@@ -190,9 +190,41 @@
     return [xLE - p[0] * c, cy + off * Math.cos(th), cz - off * Math.sin(th)];
   });
 
+  /* nose shapes, read off side-view and top-view drawings of the real aircraft.
+     x = distance from the nose tip in fuselage widths; t / b = crown and keel height as a fraction of the half height;
+     w = half width as a fraction of the radius. The tip sits low, the keel curves up in a short chin,
+     the crown climbs slowly over the radome and windscreen; seen from above the nose is a rounded ogive. */
+  const NOSE = {
+    narrow: { len: 1.6,
+      t: [[0, -0.28], [0.04, -0.02], [0.12, 0.15], [0.25, 0.27], [0.38, 0.36], [0.5, 0.5], [0.62, 0.64], [0.8, 0.81], [1, 0.92], [1.25, 0.98], [1.6, 1]],
+      b: [[0, -0.28], [0.03, -0.52], [0.1, -0.71], [0.2, -0.84], [0.35, -0.93], [0.6, -0.985], [0.95, -1], [1.6, -1]],
+      w: [[0, 0], [0.03, 0.32], [0.1, 0.57], [0.2, 0.74], [0.35, 0.87], [0.55, 0.95], [0.8, 0.99], [1.1, 1], [1.6, 1]] },
+    wide: { len: 1.6,
+      t: [[0, -0.25], [0.04, -0.02], [0.12, 0.14], [0.25, 0.26], [0.38, 0.36], [0.5, 0.5], [0.64, 0.66], [0.82, 0.82], [1.02, 0.92], [1.3, 0.98], [1.6, 1]],
+      b: [[0, -0.25], [0.03, -0.5], [0.1, -0.7], [0.2, -0.84], [0.35, -0.93], [0.6, -0.985], [0.95, -1], [1.6, -1]],
+      w: [[0, 0], [0.03, 0.31], [0.1, 0.56], [0.2, 0.73], [0.35, 0.86], [0.55, 0.95], [0.8, 0.99], [1.1, 1], [1.6, 1]] },
+    deck: { len: 1.9,
+      t: [[0, -0.42], [0.04, -0.2], [0.12, -0.06], [0.25, 0.04], [0.36, 0.1], [0.48, 0.24], [0.62, 0.42], [0.8, 0.62], [1.05, 0.8], [1.35, 0.92], [1.65, 0.98], [1.9, 1]],
+      b: [[0, -0.42], [0.03, -0.62], [0.1, -0.78], [0.2, -0.88], [0.35, -0.95], [0.6, -0.99], [0.9, -1], [1.9, -1]],
+      w: [[0, 0], [0.03, 0.3], [0.1, 0.55], [0.2, 0.72], [0.35, 0.85], [0.55, 0.94], [0.8, 0.985], [1.1, 1], [1.9, 1]] }
+  };
+  /* smooth curve through points that never overshoots (monotone cubic, Fritsch-Carlson) */
+  function spline(P) {
+    const n = P.length, dx = [], m = [], s = [];
+    for (let i = 0; i < n - 1; i++) { dx[i] = P[i + 1][0] - P[i][0]; s[i] = (P[i + 1][1] - P[i][1]) / dx[i]; }
+    m[0] = s[0]; m[n - 1] = s[n - 2];
+    for (let i = 1; i < n - 1; i++) m[i] = s[i - 1] * s[i] <= 0 ? 0 : 3 * (dx[i - 1] + dx[i]) / ((2 * dx[i] + dx[i - 1]) / s[i - 1] + (dx[i] + 2 * dx[i - 1]) / s[i]);
+    return (x) => {
+      if (x <= P[0][0]) return P[0][1]; if (x >= P[n - 1][0]) return P[n - 1][1];
+      let i = 0; while (x > P[i + 1][0]) i++;
+      const h = dx[i], t = (x - P[i][0]) / h, t2 = t * t, t3 = t2 * t;
+      return (2 * t3 - 3 * t2 + 1) * P[i][1] + (t3 - 2 * t2 + t) * h * m[i] + (-2 * t3 + 3 * t2) * P[i + 1][1] + (t3 - t2) * h * m[i + 1];
+    };
+  }
+
   function buildGL(T, m, lv) {
     const L = m.L, R = m.d / 2, H = R * (m.h || 1);
-    const nose = m.d * (m.deck ? 1.55 : 1.95), tail = m.d * (m.deck ? 2.6 : 3.05);
+    const nose = m.d * NOSE[m.deck ? 'deck' : m.d > 5 ? 'wide' : 'narrow'].len, tail = m.d * (m.deck ? 2.6 : 3.05);
     const G = new T.Group(), keep = [];
     const geo = (pos, uv, idx) => { const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(pos, 3)); if (uv) g.setAttribute('uv', new T.Float32BufferAttribute(uv, 2)); g.setIndex(idx); g.computeVertexNormals(); return g; };
     /* surface through rings (same point count); flip = mirrored side so normals still point out */
@@ -214,14 +246,13 @@
     /* cross-section at distance s from the nose: [centre y, half height, half width].
        Nose like a real Airbus: the tip sits low, the chin rounds off quickly and the crown rises slowly
        over the radome and the sloping windscreen, so the top line and bottom line differ. */
-    const tipY = -H * (m.deck ? 0.3 : 0.34);
+    const NP = NOSE[m.deck ? 'deck' : m.d > 5 ? 'wide' : 'narrow'];
+    const nTop = spline(NP.t), nBot = spline(NP.b), nWid = spline(NP.w);
     const prof = (s) => {
-      if (s <= 0) return [tipY, 0, 0];
+      if (s <= 0) return [NP.t[0][1] * H, 0, 0];
       if (s < nose) {
-        const u = s / nose;
-        const top = tipY + (H - tipY) * Math.pow(1 - Math.pow(1 - u, 2), 0.8);
-        const bot = tipY + (-H - tipY) * Math.pow(1 - Math.pow(1 - u, 2.6), 0.5);
-        return [(top + bot) / 2, (top - bot) / 2, R * Math.pow(1 - Math.pow(1 - u, 2.4), 0.5)];
+        const x = s / m.d, top = nTop(x) * H, bot = nBot(x) * H;
+        return [(top + bot) / 2, (top - bot) / 2, R * nWid(x)];
       }
       if (s >= L) return [H * 0.84, 0, 0];
       if (s > L - tail) { const u = (s - (L - tail)) / tail, k = 1 - 0.9 * Math.pow(u, 1.25); return [H * (1 - k) * 0.84, H * k, R * k]; }
@@ -235,7 +266,7 @@
     ss.forEach((s) => { const p = prof(s);
       for (let j = 0; j <= NA; j++) { const a = j / NA * 2 * Math.PI; fp.push(L / 2 - s, p[0] + Math.cos(a) * p[1], Math.sin(a) * p[2]); fu.push(s / L, 1 - j / NA); } });
     for (let i = 0; i < ss.length - 1; i++) for (let j = 0; j < NA; j++) { const a = i * (NA + 1) + j, b = a + 1, c = a + NA + 1, d = c + 1; fi.push(a, c, b, b, c, d); }
-    const tex = livery(T, m, lv, L, R, H, nose, tail); keep.push(tex);
+    const tex = livery(T, m, lv, L, R, H, nose, tail, prof); keep.push(tex);
     add(geo(fp, fu, fi), mat({ map: tex, roughness: 0.3, metalness: 0.06 }));
     const cyAt = (s) => prof(s)[0], kAt = (s) => prof(s)[1] / H;
 
@@ -294,12 +325,28 @@
     let low = -H;
     const engM = mat({ color: 0xF2F4F7, roughness: 0.28, metalness: 0.12 }), fanM = mat({ color: 0x2B2F36, roughness: 0.35, metalness: 0.8 }),
       spM = mat({ color: 0xC9CED6, roughness: 0.22, metalness: 0.9 }), coreM = mat({ color: 0x5C6472, roughness: 0.5, metalness: 0.6 }), pyM = mat({ color: 0xDCE0E6, roughness: 0.4, metalness: 0.2 });
+    const fans = []; G.userData.fans = fans;
+    const bladeM = mat({ color: 0x9AA1AC, roughness: 0.28, metalness: 0.85, side: T.DoubleSide });
+    /* one blade: a thin plate from hub to tip, wider at the tip, twisted and swept back */
+    const bladeG = (() => {
+      const NS = 6, pos = [], idx = [];
+      for (let i = 0; i <= NS; i++) {
+        const u = i / NS, rr = r * (0.22 + 0.62 * u), c = r * (0.22 + 0.14 * u), tw = (58 - 38 * u) * Math.PI / 180, sw = u * u * r * 0.1;
+        [-0.5, 0.5].forEach((e) => pos.push(-sw - e * c * Math.sin(tw), rr, e * c * Math.cos(tw)));
+      }
+      for (let i = 0; i < NS; i++) { const a = i * 2; idx.push(a, a + 2, a + 1, a + 1, a + 2, a + 3); }
+      const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(pos, 3)); g.setIndex(idx); g.computeVertexNormals(); keep.push(g); return g;
+    })();
     const nacG = new T.LatheGeometry([[0.84, el - 0.22], [0.9, el - 0.04], [0.97, el], [1.02, el - 0.3], [1.04, el * 0.62], [0.98, el * 0.32], [0.84, el * 0.1], [0.74, 0]].map((p) => new T.Vector2(p[0] * r, p[1])), 40);
     nacG.rotateZ(-Math.PI / 2);
     (m.e === 4 ? [0.3, 0.62] : [0.33]).forEach((f) => [1, -1].forEach((s) => {
       const z = (z0 + (z1 - z0) * f) * s, za = Math.abs(z), front = le(za) + el * 0.5, cy = yw(za) - r * 1.08 - chord(za) * 0.05;
       const n = new T.Mesh(nacG, engM); n.material.side = T.DoubleSide; n.position.set(front - el, cy, z); n.castShadow = true; G.add(n);
-      const fan = new T.Mesh(new T.CircleGeometry(r * 0.86, 36), fanM); fan.rotation.y = Math.PI / 2; fan.position.set(front - 0.32, cy, z); G.add(fan);
+      /* fan: dark disc behind, then wide twisted titanium blades round the hub (22 on narrow bodies, 18 on big fans) */
+      const fan = new T.Group(); fan.position.set(front - 0.34, cy, z); G.add(fan); fans.push(fan);
+      const back = new T.Mesh(new T.CircleGeometry(r * 0.86, 36), fanM); back.rotation.y = Math.PI / 2; back.position.x = -0.16; fan.add(back);
+      const nb = m.ed > 2.5 ? 18 : 22;
+      for (let k = 0; k < nb; k++) { const bl = new T.Mesh(bladeG, bladeM); bl.rotation.x = k / nb * Math.PI * 2; fan.add(bl); }
       const spn = new T.Mesh(new T.ConeGeometry(r * 0.24, r * 0.55, 24), spM); spn.rotation.z = -Math.PI / 2; spn.position.set(front - 0.32 + r * 0.27, cy, z); G.add(spn);
       const core = new T.Mesh(new T.ConeGeometry(r * 0.52, el * 0.32, 24), coreM); core.rotation.z = Math.PI / 2; core.position.set(front - el - el * 0.14, cy, z); core.castShadow = true; G.add(core);
       const gap = yw(za) - (cy + r * 0.85);
@@ -312,7 +359,7 @@
     const tireM = mat({ color: 0x1D1F24, roughness: 0.9 }), legM = mat({ color: 0xAEB4BE, roughness: 0.3, metalness: 0.7 });
     const wheel = (x, z) => { const w = new T.Mesh(new T.CylinderGeometry(rw, rw, 0.42, 24), tireM); w.rotation.x = Math.PI / 2; w.position.set(x, g0 + rw, z); w.castShadow = true; G.add(w); };
     const leg = (x, z, top) => { const l = new T.Mesh(new T.CylinderGeometry(0.13, 0.13, top - (g0 + rw), 12), legM); l.position.set(x, (top + g0 + rw) / 2, z); l.castShadow = true; G.add(l); };
-    const xn = L / 2 - nose * 1.1; leg(xn, 0, -H * kAt(nose * 1.1) * 0.8); wheel(xn, 0.32); wheel(xn, -0.32);
+    const xn = L / 2 - m.d * 1.25; leg(xn, 0, -H * kAt(m.d * 1.25) * 0.8); wheel(xn, 0.32); wheel(xn, -0.32);
     const zm = R + 0.39 * m.d, xm = le(zm) - chord(zm) * 0.62, six = m.id === 'a35k';
     [1, -1].forEach((s) => {
       leg(xm, s * zm, yw(zm));
@@ -327,13 +374,15 @@
   }
 
   /* fuselage paint: u = along the body (nose at 0), v = around (top at 0, right side 1/4, belly 1/2, left 3/4) */
-  function livery(T, m, lv, L, R, H, nose, tail) {
-    const W = 2048, HH = 512, c = document.createElement('canvas'); c.width = W; c.height = HH;
+  function livery(T, m, lv, L, R, H, nose, tail, prof) {
+    const W = 4096, HH = 1024, c = document.createElement('canvas'); c.width = W; c.height = HH;
     const g = c.getContext('2d'), U = (s) => s / L * W, V = (a) => a / (2 * Math.PI) * HH, dA = (mm) => mm / H;
     g.fillStyle = '#F7F8FA'; g.fillRect(0, 0, W, HH);
     const b0 = V(1.85), b1 = V(2 * Math.PI - 1.85), bg = g.createLinearGradient(0, b0, 0, b1);
     bg.addColorStop(0, '#F7F8FA'); bg.addColorStop(0.12, '#D3D8DF'); bg.addColorStop(0.88, '#D3D8DF'); bg.addColorStop(1, '#F7F8FA');
     g.fillStyle = bg; g.fillRect(0, b0, W, b1 - b0);
+    const nf = g.createLinearGradient(0, 0, U(nose * 0.95), 0); nf.addColorStop(0, '#F7F8FA'); nf.addColorStop(0.55, '#F7F8FA'); nf.addColorStop(1, 'rgba(247,248,250,0)');
+    g.fillStyle = nf; g.fillRect(0, b0, U(nose * 0.95), b1 - b0);   // belly grey fades out before the radome (no dark point under the nose)
     const aw = Math.acos(0.2), sides = [(a) => a, (a) => 2 * Math.PI - a];
     const box = (s0, s1, a0, a1, side) => { const y0 = V(side(a0)), y1 = V(side(a1)); return [U(s0), Math.min(y0, y1), U(s1) - U(s0), Math.abs(y1 - y0)]; };
     const rr = (x, y, w, h, r0) => { g.beginPath(); g.moveTo(x + r0, y); g.arcTo(x + w, y, x + w, y + h, r0); g.arcTo(x + w, y + h, x, y + h, r0); g.arcTo(x, y + h, x, y, r0); g.arcTo(x, y, x + w, y, r0); g.closePath(); };
@@ -345,7 +394,7 @@
     /* doors */
     const wide = m.d > 5, doors = wide ? [nose + 0.9, L * 0.36, L * 0.6, L - tail - 0.2] : [nose + 0.9, L - tail - 0.2];
     const exits = wide ? [] : (m.L > 42 ? [L * 0.31, L * 0.44, L * 0.47, L * 0.66] : [L * 0.45, L * 0.48]);
-    g.strokeStyle = '#98A1AE'; g.lineWidth = 2.2;
+    g.strokeStyle = '#98A1AE'; g.lineWidth = 4;
     sides.forEach((sd) => {
       doors.forEach((s) => { const b = box(s, s + 1.0, aw - dA(0.45), aw + dA(1.45), sd); rr(b[0], b[1], b[2], b[3], 4); g.stroke(); });
       exits.forEach((s) => { const b = box(s, s + 0.55, aw - dA(0.3), aw + dA(0.75), sd); rr(b[0], b[1], b[2], b[3], 3); g.stroke(); });
@@ -362,20 +411,33 @@
     });
     row(aw, nose + 2.2, L - tail * 0.55);
     if (m.deck) row(0.62, nose + 2.4, L - tail * 0.75);
-    /* cockpit: optional black "raccoon mask", then the windscreen panes */
-    /* points are [fraction of the nose length, angle from the top]; A380 cockpit sits lower, between the decks */
-    const sh = m.deck ? 0.35 : 0;
-    const poly = (pts, sd) => { g.beginPath(); pts.forEach((p, k) => { const x = U(nose * p[0]), y = V(sd(p[1] + sh)); k ? g.lineTo(x, y) : g.moveTo(x, y); }); g.closePath(); g.fill(); };
-    g.strokeStyle = '#C3C9D1'; g.lineWidth = 2; g.beginPath(); g.moveTo(U(nose * 0.3), 0); g.lineTo(U(nose * 0.3), HH); g.stroke();   // radome seam
-    if (m.mask) sides.forEach((sd) => { g.fillStyle = '#16181D'; poly([[0.47, 0.02], [0.63, 0.02], [0.88, 0.9], [0.88, 1.36], [0.6, 1.36], [0.47, 1.04]], sd); });
-    sides.forEach((sd) => {
-      const gl = g.createLinearGradient(U(nose * 0.5), 0, U(nose * 0.9), 0); gl.addColorStop(0, '#2C3E58'); gl.addColorStop(1, '#141C28');
-      g.fillStyle = gl;
-      poly([[0.5, 0.05], [0.595, 0.05], [0.605, 0.5], [0.515, 0.52]], sd);          // front windscreen pane (centre post at the top)
-      poly([[0.525, 0.6], [0.612, 0.58], [0.625, 0.96], [0.552, 0.98]], sd);        // side windscreen pane
-      poly([[0.64, 0.97], [0.75, 0.99], [0.75, 1.3], [0.655, 1.28]], sd);           // sliding side window
-      poly([[0.765, 1.0], [0.83, 1.04], [0.83, 1.28], [0.765, 1.3]], sd);           // rear side window
-    });
+    /* cockpit, painted texel by texel from a side-view layout of the real windows (from photos of the A320 / A350 / A380):
+       x in fuselage diameters d from the nose tip, y as a fraction of the half height. 3 windows a side, each
+       [front, back, lean of front edge, lean of back edge] - the windscreen rakes back, the rear window's aft edge leans forward;
+       bottom edges line up; the two windscreen panes meet at a centre post. A350 adds its black "raccoon mask". */
+    const CK = m.deck ? { yb: -0.02, yt: 0.24, w: [[0.2, 0.5, 0, 0.07], [0.53, 0.68, 0.05, 0.02], [0.705, 0.8, 0.02, -0.03]] }
+      : m.d > 5 ? { yb: 0.32, yt: 0.6, w: [[0.26, 0.55, 0, 0.07], [0.575, 0.72, 0.05, 0.02], [0.745, 0.85, 0.02, -0.04]] }
+      : { yb: 0.3, yt: 0.6, w: [[0.26, 0.56, 0, 0.08], [0.585, 0.76, 0.06, 0.03], [0.785, 0.9, 0.03, -0.04]] };
+    const MK = m.mask ? [0.6, 0.46, 0.38, 0.19] : null;    // A350 mask: centre x, centre y, half length, half height (rounded box)
+    g.strokeStyle = '#D9DDE3'; g.lineWidth = 2; g.beginPath(); g.moveTo(U(m.d * (m.d > 5 ? 0.33 : 0.25)), 0); g.lineTo(U(m.d * (m.d > 5 ? 0.33 : 0.25)), HH); g.stroke();   // radome seam
+    const W1 = Math.ceil(U(Math.min(L, m.d * 1.1))) + 1, img = g.getImageData(0, 0, W1, HH), px = img.data;
+    for (let iy = 0; iy < HH; iy++) {
+      const a = (iy + 0.5) / HH * 2 * Math.PI, ca = Math.cos(a), sa = Math.sin(a);
+      for (let ix = 0; ix < W1; ix++) {
+        const s = (ix + 0.5) / W * L, p = prof(s), yn = (p[0] + ca * p[1]) / H, sd = s / m.d, zd = sa * p[2] / m.d;
+        let col = null;
+        if (MK && Math.pow((sd - MK[0]) / MK[2], 4) + Math.pow((yn - MK[1]) / MK[3], 4) < 1) col = [20, 22, 27];
+        if (yn > CK.yb && yn < CK.yt) {
+          const t = (yn - CK.yb) / (CK.yt - CK.yb);
+          for (let k = 0; k < 3; k++) {
+            const w = CK.w[k];
+            if (sd > w[0] + w[2] * t && sd < w[1] + w[3] * t && (k || Math.abs(zd) > 0.028)) { col = [Math.round(24 + 40 * t), Math.round(33 + 46 * t), Math.round(48 + 58 * t)]; break; }
+          }
+        }
+        if (col) { const o = (iy * W1 + ix) * 4; px[o] = col[0]; px[o + 1] = col[1]; px[o + 2] = col[2]; }
+      }
+    }
+    g.putImageData(img, 0, 0);
     /* name on the body: drawn in metres, flipped so it reads correctly on both sides */
     if (lv.word) sides.forEach((sd, i) => {
       g.save(); const s = L * 0.36, a = aw - dA(0.95);
@@ -400,7 +462,7 @@
       '<div class="p3-stage"><div class="p3-gl"></div>' +
       '<div class="p3-tools"><button type="button" class="gb-b on" data-act="real">ขนาดเทียบกันจริง</button><button type="button" class="gb-b on" data-act="spin">หมุนเอง</button><button type="button" class="gb-b" data-act="in" aria-label="ซูมเข้า">+</button><button type="button" class="gb-b" data-act="out" aria-label="ซูมออก">−</button></div></div>' +
       '<div class="p3-info" aria-live="polite"></div>' +
-      '<small class="p3-src">ลากเพื่อหมุน · ปุ่ม + / − ซูม · สร้างจากขนาดจริงของแต่ละรุ่น (ความยาว ปีก ลำตัว เครื่องยนต์) ลายสีเป็นแบบจำลอง · คนสีส้มสูง 1.75 m ไว้เทียบขนาด</small>';
+      '<small class="p3-src">ลากเพื่อหมุน · ลูกกลิ้งเมาส์ / ถ่างนิ้ว / ปุ่ม + − เพื่อซูม · สร้างจากขนาดจริงของแต่ละรุ่น (ความยาว ปีก ลำตัว เครื่องยนต์) ลายสีเป็นแบบจำลอง · คนสีส้มสูง 1.75 m ไว้เทียบขนาด</small>';
     const box = host.querySelector('.p3-gl'), info = host.querySelector('.p3-info'), stage = host.querySelector('.p3-stage');
     const rd = new T.WebGLRenderer({ antialias: true, alpha: true });
     rd.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2)); rd.outputColorSpace = T.SRGBColorSpace;
@@ -423,7 +485,7 @@
       if (st.cur) { sc.remove(st.cur.G); st.cur.G.traverse((o) => { if (o.geometry) o.geometry.dispose(); }); st.cur.keep.forEach((x) => x.dispose()); }
       const m = list[i]; st.cur = buildGL(T, m, LIV[m.liv] || LIV.house); sc.add(st.cur.G);
       gnd.position.y = st.cur.ground;
-      const s = st.cur.size * 0.75; Object.assign(sun.shadow.camera, { left: -s, right: s, top: s, bottom: -s, near: 1, far: 400 }); sun.shadow.camera.updateProjectionMatrix();
+      const s = st.cur.size * 0.75; Object.assign(sun.shadow.camera, { left: -s, right: s, top: s, bottom: -s, near: 1, far: 400 }); sun.shadow.camera.updateProjectionMatrix(); sun.shadow.bias = -0.0004; sun.shadow.normalBias = 0.04;
       sun.position.set(40, 90, 30); sun.target.position.set(0, st.cur.ground, 0);
       show(); st.dirty = true;
     }
@@ -449,7 +511,7 @@
       raf = requestAnimationFrame(tick);
       if (!host.isConnected) { cancelAnimationFrame(raf); rd.dispose(); return; }
       const dt = last ? Math.min(t - last, 50) : 16; last = t;
-      if (st.spin && !drag && st.seen) { st.yaw += dt * 0.00022; st.dirty = true; }
+      if (st.spin && !drag && st.seen) { st.yaw += dt * 0.00022; st.dirty = true; if (st.cur) st.cur.G.userData.fans.forEach((f) => { f.rotation.x += dt * 0.004; }); }
       if (st.dirty && st.seen && st.w) { st.dirty = false; draw(); }
     }
     host.addEventListener('click', (e) => {
@@ -458,13 +520,23 @@
       const act = b.dataset.act;
       if (act === 'real') { st.real = !st.real; b.classList.toggle('on', st.real); st.dirty = true; }
       if (act === 'spin') { st.spin = !st.spin; b.classList.toggle('on', st.spin); }
-      if (act === 'in' || act === 'out') { st.zoom = Math.max(0.6, Math.min(3, st.zoom * (act === 'in' ? 1.25 : 0.8))); st.dirty = true; }
+      if (act === 'in' || act === 'out') { st.zoom = Math.max(0.6, Math.min(5, st.zoom * (act === 'in' ? 1.25 : 0.8))); st.dirty = true; }
     });
     const cv = rd.domElement;
-    cv.addEventListener('pointerdown', (e) => { drag = { x: e.clientX, y: e.clientY, yaw: st.yaw, pitch: st.pitch }; cv.setPointerCapture(e.pointerId); });
-    cv.addEventListener('pointermove', (e) => { if (!drag) return; st.yaw = drag.yaw + (e.clientX - drag.x) * 0.008; st.pitch = Math.max(-0.05, Math.min(1.35, drag.pitch + (e.clientY - drag.y) * 0.008)); st.dirty = true; });
-    const up = () => { drag = null; }; cv.addEventListener('pointerup', up); cv.addEventListener('pointercancel', up);
-    cv.addEventListener('wheel', (e) => { if (!e.ctrlKey) return; e.preventDefault(); st.zoom = Math.max(0.6, Math.min(3, st.zoom * (e.deltaY < 0 ? 1.08 : 0.93))); st.dirty = true; }, { passive: false });
+    /* drag = rotate · two fingers = pinch zoom */
+    const pts = new Map(); let pinch = null;
+    const gap = () => { const v = [...pts.values()]; return Math.hypot(v[0].x - v[1].x, v[0].y - v[1].y); };
+    cv.addEventListener('pointerdown', (e) => {
+      pts.set(e.pointerId, { x: e.clientX, y: e.clientY }); cv.setPointerCapture(e.pointerId);
+      if (pts.size === 2) { drag = null; pinch = { d: gap(), z: st.zoom }; } else drag = { x: e.clientX, y: e.clientY, yaw: st.yaw, pitch: st.pitch };
+    });
+    cv.addEventListener('pointermove', (e) => {
+      if (!pts.has(e.pointerId)) return; pts.set(e.pointerId, { x: e.clientX, y: e.clientY });
+      if (pinch && pts.size === 2) { st.zoom = Math.max(0.6, Math.min(5, pinch.z * gap() / (pinch.d || 1))); st.dirty = true; return; }
+      if (!drag) return; st.yaw = drag.yaw + (e.clientX - drag.x) * 0.008; st.pitch = Math.max(-0.05, Math.min(1.35, drag.pitch + (e.clientY - drag.y) * 0.008)); st.dirty = true;
+    });
+    const up = (e) => { pts.delete(e.pointerId); if (pts.size < 2) pinch = null; if (!pts.size) drag = null; }; cv.addEventListener('pointerup', up); cv.addEventListener('pointercancel', up);
+    cv.addEventListener('wheel', (e) => { e.preventDefault(); st.zoom = Math.max(0.6, Math.min(5, st.zoom * (e.deltaY < 0 ? 1.15 : 1 / 1.15))); st.dirty = true; }, { passive: false });   // mouse wheel = zoom, like the globe
     if (window.IntersectionObserver) new IntersectionObserver((es) => { st.seen = es[0].isIntersecting; if (st.seen) st.dirty = true; }).observe(stage);
     if (window.ResizeObserver) new ResizeObserver(size).observe(stage); else window.addEventListener('resize', size);
     host._p3 = st;   // camera state (handy for tests)

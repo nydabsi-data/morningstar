@@ -33,7 +33,7 @@ html:has(body.auth-body) { background: #17181C; }
   background: #F6F7F9; border: 1px solid #E4E5E9; box-shadow: none;
 }
 .auth-body .form input::placeholder { color: #9A9DA6; }
-.auth-body .form input:focus { border-color: #2E3036; background: #fff; box-shadow: 0 0 0 4px rgba(46, 48, 54, .12); outline: 0; }
+.auth-body .form input:focus, .auth-body .form input:focus-visible { border-color: #E4E5E9; background: #fff; box-shadow: 0 0 0 4px rgba(46, 48, 54, .06); outline: none; }
 .auth-body .eye { color: #2E3036; font-weight: 600; }
 .auth-body .hint { color: #8A8D96; }
 

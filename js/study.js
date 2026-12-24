@@ -10,7 +10,7 @@
   'use strict';
 
   /* ---------- Content (loaded once, the first time a subject is opened) ---------- */
-  const CONTENT_V = '6';                       // bump after every edit of data/content.js
+  const CONTENT_V = '7';                       // bump after every edit of data/content.js
   let content = null, loadingP = null;
   function loadContent() {
     if (content) return Promise.resolve();
@@ -67,6 +67,7 @@
     }
     el.onclick = null;
     if (view === 'read') return renderRead(el, s, arg);
+    if (view === 'lquiz') return renderLessonQuiz(el, s, path, arg);
     if (view === 'quiz' || view === 'mock') return renderQuiz(el, s, path, view === 'mock' ? null : arg);
     return renderHome(el, s, view === 'exam' ? 'exam' : 'learn');
   }
@@ -154,6 +155,7 @@
       '<section class="card st-read nt-paper">' + zoomBar() + '<div class="nt-zoom"><small class="st-kick">' + esc(H.nm(s)) + ' · ' + L('บทเรียน ', 'Lesson ') + (i + 1) + ' / ' + c.learn.length + '</small><h2><span>' + esc(tName(l)) + '</span></h2><div class="nt-cols">' + bodyHtml(l.body) + '</div></div></section>' +
       '<div class="st-pn">' + (prev ? '<a class="btn-g" href="' + href(prev, i - 1) + '">← ' + esc(tName(prev)) + '</a>' : '<span></span>') +
       (next ? '<a class="btn-p" href="' + href(next, i + 1) + '">' + esc(tName(next)) + ' →</a>' : '<a class="btn-p" href="#subject/' + s.id + '/exam">' + L('ไปทำข้อสอบ', 'Go to exams') + ' →</a>') + '</div>';
+    dropFab(); document.body.insertAdjacentHTML('beforeend', quizFab(s, l, i));   // on body: .main has backdrop-filter, which would trap position:fixed
     bindZoom(el.querySelector('.nt-paper'));
   }
 
@@ -214,6 +216,26 @@
     else if (e.key === '-' && !e.ctrlKey && !e.metaKey) stepZoom(paper, -1);
     else if (e.key === '0' && !e.ctrlKey && !e.metaKey) { Z.i = 2; saveZ(); applyZoom(paper); }
   });
+  /* ---------- Quick quiz of one lesson (floating button on the lesson page) ----------
+     questions: window.MS_QUIZ['<lesson id>'] (end of data/content.js) or lesson.quiz; best score key 'lq-<lesson id>' */
+  const lessonQs = (l) => ((window.MS_QUIZ || {})[l.id] || l.quiz || []).filter(okQ);
+  function renderLessonQuiz(el, s, path, id) {
+    const c = C(s.id), k = c.learn.findIndex((x, j) => String(x.id || j) === id), l = c.learn[k], qs = l ? lessonQs(l) : [];
+    const read = '#subject/' + s.id + '/read/' + encodeURIComponent(id);
+    if (!qs.length) { location.replace(l ? read : '#subject/' + s.id); return; }
+    renderQuiz(el, s, path, null, { id: 'lq-' + (l.id || k), title: L('ควิซ', 'Quiz') + ' · ' + (l.title || ''), en: 'Quiz · ' + (l.en || l.title || ''), questions: qs.slice(0, 10), back: read });
+  }
+  const dropFab = () => document.querySelectorAll('body > .nt-qfab').forEach((x) => x.remove());
+  window.addEventListener('hashchange', () => { if (!/^#subject\/[^/]+\/read\//.test(location.hash)) dropFab(); });
+  function quizFab(s, l, k) {
+    const n = Math.min(10, lessonQs(l).length);
+    if (!n) return '';
+    const b = P.best['lq-' + (l.id || k)];
+    return '<a class="nt-qfab" href="#subject/' + s.id + '/lquiz/' + encodeURIComponent(l.id || k) + '" title="' + L('ควิซท้ายบท ' + n + ' ข้อ', 'Chapter quiz, ' + n + ' questions') + '">' +
+      ic('<path d="M9 11l3 3 8-8"/><path d="M20 12v7a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h9"/>') +
+      '<span><b>' + L('ควิซบทนี้', 'Chapter quiz') + '</b><small>' + (b != null ? L('ดีที่สุด ', 'best ') + b + '%' : n + ' ' + L('ข้อ · ง่าย', 'questions · easy')) + '</small></span></a>';
+  }
+
   /* ---------- Exam runner ---------- */
   function startQuiz(s, path, set) {
     const qs = set ? shuffle(set.questions.filter(okQ)) : shuffle([].concat(...C(s.id).exam.map((x) => x.questions.filter(okQ)))).slice(0, 20);
@@ -222,10 +244,10 @@
     clearInterval(timer);
     timer = setInterval(() => { const t = document.getElementById('st-time'); if (!t || !Q || Q.done) return clearInterval(timer); t.textContent = fmtT(Math.floor((Date.now() - Q.start) / 1000)); }, 1000);
   }
-  function renderQuiz(el, s, path, id) {
-    const c = C(s.id), set = id != null ? c.exam.find((x, k) => String(x.id || k) === id) : null;
+  function renderQuiz(el, s, path, id, given) {
+    const c = C(s.id), set = given || (id != null ? c.exam.find((x, k) => String(x.id || k) === id) : null);
     if ((id != null && !set) || (!Q || Q.path !== path) && !(set ? set.questions.filter(okQ).length : c.exam.some((x) => x.questions.some(okQ)))) { location.replace('#subject/' + s.id + '/exam'); return; }
-    if (!Q || Q.path !== path) startQuiz(s, path, set);
+    if (!Q || Q.path !== path) { startQuiz(s, path, set); Q.lesson = !!given; Q.back = given ? given.back : '#subject/' + s.id + '/exam'; }
     const draw = () => { el.innerHTML = Q.done ? resultHtml(s) : questionHtml(s); };
     draw();
     el.onclick = (e) => {
@@ -276,7 +298,7 @@
       (!good && q.type !== 'match' ? '<p>' + L('คำตอบ', 'Answer') + ': <strong>' + esc(answerText(q)) + '</strong></p>' : '') + (q.ex ? '<p>' + esc(q.ex) + '</p>' : '') +
       '<button class="btn-p" data-next>' + (Q.i + 1 < n ? L('ข้อต่อไป', 'Next') : L('ดูผลสอบ', 'See results')) + '</button></div>' : '';
     const d = DIFF[q.d];
-    return '<div class="qz-top"><a class="st-x" href="#subject/' + s.id + '/exam" data-quit aria-label="' + L('ออก', 'Exit') + '">' + ic('<path d="M6 6l12 12M18 6 6 18"/>') + '</a>' +
+    return '<div class="qz-top"><a class="st-x" href="' + Q.back + '" data-quit aria-label="' + L('ออก', 'Exit') + '">' + ic('<path d="M6 6l12 12M18 6 6 18"/>') + '</a>' +
       '<div class="qz-prog"><b style="width:' + Math.round(Q.i / n * 100) + '%"></b></div><span class="qz-n">' + (Q.i + 1) + '/' + n + '</span>' +
       '<span class="qz-time" id="st-time">' + fmtT(Math.floor((Date.now() - Q.start) / 1000)) + '</span></div>' +
       '<section class="card qz"><small class="st-kick">' + esc(H.nm(s)) + ' · ' + esc(Q.set ? tName(Q.set) : L('สอบจำลอง', 'Mock exam')) + (d ? ' · ' + L(d[0], d[1]) : '') + '</small>' +
@@ -290,12 +312,12 @@
   }
   function resultHtml(s) {
     const n = Q.items.length;
-    return back('#subject/' + s.id + '/exam', L('กลับไปหน้าข้อสอบ', 'Back to exams')) +
+    return back(Q.back, Q.lesson ? L('กลับไปบทเรียน', 'Back to the lesson') : L('กลับไปหน้าข้อสอบ', 'Back to exams')) +
       '<section class="card qz-res"><small class="st-kick">' + esc(H.nm(s)) + ' · ' + esc(Q.set ? tName(Q.set) : L('สอบจำลอง', 'Mock exam')) + '</small>' +
       '<div class="qz-big">' + Q.pct + '%</div><p>' + L('ถูก ' + Q.ok + ' จาก ' + n + ' ข้อ · ใช้เวลา ' + fmtT(Q.secs), Q.ok + ' of ' + n + ' correct · time ' + fmtT(Q.secs)) + '</p>' +
       '<p class="qz-pass ' + (Q.pct >= 60 ? 'ok' : 'no') + '">' + (Q.pct >= 60 ? L('ผ่านเกณฑ์ 60%', 'Passed the 60% mark') : L('ยังไม่ถึงเกณฑ์ 60% ทบทวนแล้วลองใหม่', 'Below the 60% mark. Review and try again')) + (Q.record ? ' · ' + L('สถิติใหม่!', 'New best!') : '') + '</p>' +
       '<p class="c-sub">' + L('บันทึกลง "บันทึกการอ่าน" แล้ว', 'Saved to your study log') + '</p>' +
-      '<div class="m-act"><a class="btn-g" href="#subject/' + s.id + '/exam">' + L('กลับ', 'Back') + '</a><a class="btn-p" href="#' + Q.path + '" data-again>' + L('ทำอีกครั้ง', 'Try again') + '</a></div></section>' +
+      '<div class="m-act"><a class="btn-g" href="' + Q.back + '">' + L('กลับ', 'Back') + '</a><a class="btn-p" href="#' + Q.path + '" data-again>' + L('ทำอีกครั้ง', 'Try again') + '</a></div></section>' +
       (Q.wrong.length ? '<section class="card"><h3 class="st-h3">' + L('ทบทวนข้อที่ผิด (' + Q.wrong.length + ')', 'Review your mistakes (' + Q.wrong.length + ')') + '</h3><ol class="st-sum">' +
         Q.wrong.map((q) => '<li><p class="st-q">' + esc(q.q) + '</p>' + (q.type === 'match'
           ? '<table class="st-pairs">' + q.pairs.map((p) => '<tr><td>' + esc(p[0]) + '</td><td>' + esc(p[1]) + '</td></tr>').join('') + '</table>'

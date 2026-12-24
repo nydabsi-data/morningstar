@@ -208,13 +208,15 @@ nav { flex: 1 1 auto; min-height: 120px; display: flex; flex-direction: column; 
 .cal { display: grid; grid-template-columns: repeat(7, 1fr); gap: 5px; }
 .cal .wd { text-align: center; font-size: 12px; font-weight: 600; padding: 6px 0; }
 .cal .d { aspect-ratio: 1; border: 0; border-radius: 8px; background: var(--panel); font-size: 12px; color: var(--ink2); display: grid; place-items: center; position: relative; }
-.cal .d:hover { outline: 1px solid var(--pri); }
+.cal .d:hover { background: var(--track); }
 .cal .d.other { opacity: .45; }
 .cal .d.we { background: var(--track); }
 .cal .d.ev { background: var(--pri-grad); color: var(--on-pri); font-weight: 600; }
-.cal .d.today { box-shadow: inset 0 0 0 2px var(--pri); color: var(--pri-d); font-weight: 700; }
-.cal .d.ev.today { box-shadow: inset 0 0 0 2px var(--card); color: var(--on-pri); }
-.cal .d.pick { outline: 2px solid var(--ink); outline-offset: 1px; }
+.cal .d.today { color: var(--ink); font-weight: 800; }
+.cal .d.today::after { content: ""; position: absolute; bottom: 4px; left: 50%; width: 4px; height: 4px; margin-left: -2px; border-radius: 50%; background: currentColor; }
+.cal .d.ev.today { color: var(--on-pri); }
+.cal .d.pick { box-shadow: inset 0 0 0 2px var(--ink); }
+.cal .d.ev.pick { box-shadow: 0 0 0 2px var(--ink); }
 .day-list { margin-top: 14px; border-top: 1px dashed var(--line); padding-top: 10px; }
 .day-list h3 { margin: 0 0 8px; font-size: 13px; font-weight: 600; display: flex; justify-content: space-between; align-items: center; }
 .ev-row { display: flex; align-items: center; gap: 10px; padding: 8px 10px; border-radius: 10px; background: var(--panel); margin-bottom: 6px; font-size: 13px; }

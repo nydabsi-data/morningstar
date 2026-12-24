@@ -17,7 +17,7 @@
         t: ['A330 = ลำตัวกว้าง 2 เครื่องยนต์ · พี่น้อง A340 มี 4 เครื่องยนต์ · จำว่า “A340 มีเลข 4 = 4 เครื่อง”', 'ลำตัวกว้างเท่ากับ A300 / A310 รุ่นพี่', 'neo มีปีกยาวขึ้นและ sharklet โค้ง'] },
       { id: 'a350', n: 'A350-900', ph: 'File:EGLF - Airbus A350-941 - F-WZNW.jpg', liv: 'thai', L: 66.8, b: 64.75, d: 5.96, e: 2, ed: 3.0, tip: 'curve', fin: 1.5, sw: 31, mask: 1, spec: 'บินครั้งแรก 2013 · 8,000 nm · สูงสุด 325 คน',
         t: ['“หน้ากากแรคคูน”: กรอบสีดำรอบหน้าต่างห้องนักบิน', 'ปลายปีกโค้งงอขึ้นเหมือนปีกนก · ลำตัวคาร์บอนคอมโพสิต · XWB = eXtra Wide Body', 'ฝูงบินหลักของการบินไทย'] },
-      { id: 'a35k', n: 'A350-1000', ph: 'File:A350-1000 IFC.jpg', liv: 'house', L: 73.8, b: 64.75, d: 5.96, e: 2, ed: 3.0, tip: 'curve', fin: 1.5, sw: 31, mask: 1, spec: 'บินครั้งแรก 2016 · 8,700 nm · สูงสุด 410 คน',
+      { id: 'a35k', n: 'A350-1000', ph: 'File:Qatar Airways Airbus A350-1000 (A7-ANA).jpg', liv: 'house', L: 73.8, b: 64.75, d: 5.96, e: 2, ed: 3.0, tip: 'curve', fin: 1.5, sw: 31, mask: 1, spec: 'บินครั้งแรก 2016 · 8,700 nm · สูงสุด 410 คน',
         t: ['A350 ยืดยาวขึ้น 7 m · บินไกลที่สุดในตระกูล Airbus ที่ผลิตอยู่', 'ล้อหลักข้างละ 6 ล้อ (A350-900 ข้างละ 4) ใช้แยก 2 รุ่น', 'รุ่น ULR / Project Sunrise ของ Qantas บินซิดนีย์–ลอนดอนตรง'] },
       { id: 'a380', n: 'A380-800', ph: 'File:A6-EDY A380 Emirates 31 jan 2013 jfk (8442269364) (cropped).jpg', liv: 'house', L: 72.7, b: 79.75, d: 7.14, h: 1.18, e: 4, ed: 3.0, tip: 'fence', fin: 1.3, sw: 33, deck: 1, spec: 'บินครั้งแรก 2005 · 8,000 nm · สูงสุด 853 คน',
         t: ['2 ชั้นเต็มลำ + 4 เครื่องยนต์ = A380 แน่นอน (747 มี “หนอก” 2 ชั้นแค่ช่วงหน้า)', 'ปีกกว้างเกือบ 80 m ใหญ่จนสนามบินต้องปรับทางขับและงวง 2 ชั้น', 'ผู้ใช้มากที่สุด Emirates · เลิกผลิตปี 2021'] }
@@ -192,7 +192,7 @@
 
   function buildGL(T, m, lv) {
     const L = m.L, R = m.d / 2, H = R * (m.h || 1);
-    const nose = m.d * (m.deck ? 1.35 : 1.75), tail = m.d * (m.deck ? 2.6 : 3.05);
+    const nose = m.d * (m.deck ? 1.55 : 1.95), tail = m.d * (m.deck ? 2.6 : 3.05);
     const G = new T.Group(), keep = [];
     const geo = (pos, uv, idx) => { const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(pos, 3)); if (uv) g.setAttribute('uv', new T.Float32BufferAttribute(uv, 2)); g.setIndex(idx); g.computeVertexNormals(); return g; };
     /* surface through rings (same point count); flip = mirrored side so normals still point out */
@@ -211,24 +211,33 @@
     const add = (g, mt, cast) => { const me = new T.Mesh(g, mt); me.castShadow = cast !== false; me.receiveShadow = true; G.add(me); return me; };
 
     /* ---- fuselage ---- */
+    /* cross-section at distance s from the nose: [centre y, half height, half width].
+       Nose like a real Airbus: the tip sits low, the chin rounds off quickly and the crown rises slowly
+       over the radome and the sloping windscreen, so the top line and bottom line differ. */
+    const tipY = -H * (m.deck ? 0.3 : 0.34);
     const prof = (s) => {
-      if (s <= 0) return [0, -0.22 * H];
-      if (s < nose) { const u = s / nose; return [Math.pow(1 - Math.pow(1 - u, 2.3), 0.5), -0.22 * H * Math.pow(1 - u, 2)]; }
-      if (s >= L) return [0, H * 0.84];
-      if (s > L - tail) { const u = (s - (L - tail)) / tail, k = 1 - 0.9 * Math.pow(u, 1.25); return [k, H * (1 - k) * 0.84]; }
-      return [1, 0];
+      if (s <= 0) return [tipY, 0, 0];
+      if (s < nose) {
+        const u = s / nose;
+        const top = tipY + (H - tipY) * Math.pow(1 - Math.pow(1 - u, 2), 0.8);
+        const bot = tipY + (-H - tipY) * Math.pow(1 - Math.pow(1 - u, 2.6), 0.5);
+        return [(top + bot) / 2, (top - bot) / 2, R * Math.pow(1 - Math.pow(1 - u, 2.4), 0.5)];
+      }
+      if (s >= L) return [H * 0.84, 0, 0];
+      if (s > L - tail) { const u = (s - (L - tail)) / tail, k = 1 - 0.9 * Math.pow(u, 1.25); return [H * (1 - k) * 0.84, H * k, R * k]; }
+      return [0, H, R];
     };
     const ss = [];
-    for (let i = 0; i <= 26; i++) ss.push(nose * (1 - Math.cos(i / 26 * Math.PI / 2)));
+    for (let i = 0; i <= 36; i++) ss.push(nose * (1 - Math.cos(i / 36 * Math.PI / 2)));
     for (let i = 1; i < 12; i++) ss.push(nose + (L - tail - nose) * i / 12);
     for (let i = 0; i <= 24; i++) ss.push(L - tail + tail * Math.pow(i / 24, 0.9));
     const NA = 72, fp = [], fu = [], fi = [];
     ss.forEach((s) => { const p = prof(s);
-      for (let j = 0; j <= NA; j++) { const a = j / NA * 2 * Math.PI; fp.push(L / 2 - s, p[1] + Math.cos(a) * H * p[0], Math.sin(a) * R * p[0]); fu.push(s / L, 1 - j / NA); } });
+      for (let j = 0; j <= NA; j++) { const a = j / NA * 2 * Math.PI; fp.push(L / 2 - s, p[0] + Math.cos(a) * p[1], Math.sin(a) * p[2]); fu.push(s / L, 1 - j / NA); } });
     for (let i = 0; i < ss.length - 1; i++) for (let j = 0; j < NA; j++) { const a = i * (NA + 1) + j, b = a + 1, c = a + NA + 1, d = c + 1; fi.push(a, c, b, b, c, d); }
     const tex = livery(T, m, lv, L, R, H, nose, tail); keep.push(tex);
     add(geo(fp, fu, fi), mat({ map: tex, roughness: 0.3, metalness: 0.06 }));
-    const cyAt = (s) => prof(s)[1], kAt = (s) => prof(s)[0];
+    const cyAt = (s) => prof(s)[0], kAt = (s) => prof(s)[1] / H;
 
     /* ---- wings ---- */
     const half = m.b / 2, z0 = R * 0.55, rc = m.b * 0.17, tc = rc * 0.25;
@@ -354,11 +363,18 @@
     row(aw, nose + 2.2, L - tail * 0.55);
     if (m.deck) row(0.62, nose + 2.4, L - tail * 0.75);
     /* cockpit: optional black "raccoon mask", then the windscreen panes */
-    if (m.mask) sides.forEach((sd) => { g.fillStyle = '#121418'; const b = box(nose * 0.56, nose * 0.88, 0.04, 0.86, sd); rr(b[0], b[1], b[2], b[3], 10); g.fill(); });
+    /* points are [fraction of the nose length, angle from the top]; A380 cockpit sits lower, between the decks */
+    const sh = m.deck ? 0.35 : 0;
+    const poly = (pts, sd) => { g.beginPath(); pts.forEach((p, k) => { const x = U(nose * p[0]), y = V(sd(p[1] + sh)); k ? g.lineTo(x, y) : g.moveTo(x, y); }); g.closePath(); g.fill(); };
+    g.strokeStyle = '#C3C9D1'; g.lineWidth = 2; g.beginPath(); g.moveTo(U(nose * 0.3), 0); g.lineTo(U(nose * 0.3), HH); g.stroke();   // radome seam
+    if (m.mask) sides.forEach((sd) => { g.fillStyle = '#16181D'; poly([[0.47, 0.02], [0.63, 0.02], [0.88, 0.9], [0.88, 1.36], [0.6, 1.36], [0.47, 1.04]], sd); });
     sides.forEach((sd) => {
-      g.fillStyle = m.mask ? '#2B3A52' : '#1E2A3C';
-      let b = box(nose * 0.62, nose * 0.72, 0.14, 0.44, sd); rr(b[0], b[1], b[2], b[3], 3); g.fill();
-      b = box(nose * 0.735, nose * 0.83, 0.48, 0.78, sd); rr(b[0], b[1], b[2], b[3], 3); g.fill();
+      const gl = g.createLinearGradient(U(nose * 0.5), 0, U(nose * 0.9), 0); gl.addColorStop(0, '#2C3E58'); gl.addColorStop(1, '#141C28');
+      g.fillStyle = gl;
+      poly([[0.5, 0.05], [0.595, 0.05], [0.605, 0.5], [0.515, 0.52]], sd);          // front windscreen pane (centre post at the top)
+      poly([[0.525, 0.6], [0.612, 0.58], [0.625, 0.96], [0.552, 0.98]], sd);        // side windscreen pane
+      poly([[0.64, 0.97], [0.75, 0.99], [0.75, 1.3], [0.655, 1.28]], sd);           // sliding side window
+      poly([[0.765, 1.0], [0.83, 1.04], [0.83, 1.28], [0.765, 1.3]], sd);           // rear side window
     });
     /* name on the body: drawn in metres, flipped so it reads correctly on both sides */
     if (lv.word) sides.forEach((sd, i) => {
@@ -451,6 +467,7 @@
     cv.addEventListener('wheel', (e) => { if (!e.ctrlKey) return; e.preventDefault(); st.zoom = Math.max(0.6, Math.min(3, st.zoom * (e.deltaY < 0 ? 1.08 : 0.93))); st.dirty = true; }, { passive: false });
     if (window.IntersectionObserver) new IntersectionObserver((es) => { st.seen = es[0].isIntersecting; if (st.seen) st.dirty = true; }).observe(stage);
     if (window.ResizeObserver) new ResizeObserver(size).observe(stage); else window.addEventListener('resize', size);
+    host._p3 = st;   // camera state (handy for tests)
     size(); load(0); raf = requestAnimationFrame(tick);
   }
 

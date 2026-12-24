@@ -1,6 +1,6 @@
 /* MORNING STAR - login page.
    Sign up: phone number + password. The phone (0XXXXXXXXX) becomes the username and the
-   account gets a placeholder email on the reserved .invalid domain (no email / SMS is sent).
+   account gets a placeholder email on the site's own domain, which has no mail server (no email / SMS is sent).
    Sign in: phone number (or, for older accounts, username / email) + password. A username
    is turned into its email with the RPC public.email_for_username (see database/schema.sql). */
 (function () {
@@ -10,9 +10,10 @@
   const APP = new URL('./', location.href).href;
   const USER_RE = /^[a-z0-9._-]{3,20}$/;
   // Phone sign-up: the phone number (0XXXXXXXXX) is the username; the account gets a
-  // placeholder email on a reserved, undeliverable domain (.invalid), so no email or SMS is sent.
+  // placeholder email on nydabsi-data.github.io: it resolves (Supabase rejects .invalid/.local/.test and
+  // domains with no DNS) but has no MX record, so nothing is ever delivered. No email or SMS is sent.
   // Needs "Confirm email" switched off in Supabase (Authentication > Sign In / Providers > Email).
-  const PHONE_DOMAIN = '@phone.morningstar.invalid';
+  const PHONE_DOMAIN = '@nydabsi-data.github.io';
   const phoneOf = (s) => {
     let d = String(s || '').replace(/[\s\-().]/g, '');
     if (/^\+?66\d{8,9}$/.test(d)) d = '0' + d.replace(/^\+?66/, '');

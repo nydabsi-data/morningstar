@@ -10,7 +10,7 @@
   'use strict';
 
   /* ---------- Content (loaded once, the first time a subject is opened) ---------- */
-  const CONTENT_V = '9';                       // bump after every edit of data/content.js
+  const CONTENT_V = '10';                       // bump after every edit of data/content.js
   let content = null, loadingP = null;
   function loadContent() {
     if (content) return Promise.resolve();
@@ -249,7 +249,7 @@
     const c = C(s.id), k = c.learn.findIndex((x, j) => String(x.id || j) === id), l = c.learn[k], qs = l ? lessonQs(l) : [];
     const read = '#subject/' + s.id + '/read/' + encodeURIComponent(id);
     if (!qs.length) { location.replace(l ? read : '#subject/' + s.id); return; }
-    renderQuiz(el, s, path, null, { id: 'lq-' + (l.id || k), title: L('ควิซ', 'Quiz') + ' · ' + (l.title || ''), en: 'Quiz · ' + (l.en || l.title || ''), questions: qs.slice(0, 10), back: read });
+    renderQuiz(el, s, path, null, { id: 'lq-' + (l.id || k), title: L('ควิซ', 'Quiz') + ' · ' + (l.title || ''), en: 'Quiz · ' + (l.en || l.title || ''), questions: qs.length > 10 ? qs.slice().sort(() => Math.random() - 0.5).slice(0, 10) : qs, back: read });
   }
   const dropFab = () => document.querySelectorAll('body > .nt-qfab').forEach((x) => x.remove());
   window.addEventListener('hashchange', () => { if (!/^#subject\/[^/]+\/read\//.test(location.hash)) dropFab(); });

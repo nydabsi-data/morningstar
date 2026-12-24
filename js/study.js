@@ -274,6 +274,7 @@
       if (t.closest('[data-next]')) { Q.picked = null; Q.i++; if (Q.i >= Q.items.length) finish(s); return draw(); }
     };
   }
+  const mark = (ok) => '<span class="qz-mk ' + (ok ? 'ok' : 'no') + '" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="' + (ok ? 'M6 12.5l4 4 8-9' : 'M7.5 7.5l9 9M16.5 7.5l-9 9') + '"/></svg></span>';
   function grade(right) { const it = Q.items[Q.i]; it.right = right; if (right) Q.ok++; else Q.wrong.push(it.q); }
   function questionHtml(s) {
     const it = Q.items[Q.i], q = it.q, n = Q.items.length, answered = Q.picked != null;
@@ -282,7 +283,7 @@
       const opts = q.type === 'mc' ? it.opts.map((o) => ({ t: o.t, c: o.c })) : [{ t: L('ถูก', 'True'), c: q.a === true }, { t: L('ผิด', 'False'), c: q.a !== true }];
       body = '<div class="qz-opts' + (q.type === 'tf' ? ' tf' : '') + '">' + opts.map((o, j) => {
         const cls = answered ? (o.c ? ' good' : (j === Q.picked ? ' bad' : ' dim')) : '';
-        return '<button class="qz-opt' + cls + '" data-opt="' + j + '"' + (answered ? ' disabled' : '') + '>' + (q.type === 'mc' ? '<i>' + 'ABCDEFGH'[j] + '</i>' : '') + '<span>' + esc(o.t) + '</span></button>';
+        return '<button class="qz-opt' + cls + '" data-opt="' + j + '"' + (answered ? ' disabled' : '') + '>' + (cls === ' good' || cls === ' bad' ? mark(cls === ' good') : q.type === 'mc' ? '<i>' + 'ABCDEFGH'[j] + '</i>' : '') + '<span>' + esc(o.t) + '</span></button>';
       }).join('') + '</div>';
     } else {
       if (!Q.match || Q.match.i !== Q.i) Q.match = { i: Q.i, left: shuffle(q.pairs.map((p, k) => ({ t: p[0], k }))), right: shuffle(q.pairs.map((p, k) => ({ t: p[1], k }))), sel: null, done: {}, miss: 0, bad: null };
@@ -294,7 +295,7 @@
       body = '<p class="c-sub">' + L('กดซ้าย 1 ช่อง แล้วกดขวาที่เป็นคู่กัน', 'Tap one on the left, then its pair on the right') + '</p><div class="mt-grid">' + col('l', M.left) + col('r', M.right) + '</div>';
     }
     const good = answered && it.right;
-    const fb = answered ? '<div class="qz-fb ' + (good ? 'ok' : 'no') + '"><b>' + (good ? L('ถูกต้อง', 'Correct') : q.type === 'match' ? L('จับคู่ครบแล้ว แต่มีครั้งที่จับผิด', 'All matched, with some wrong tries') : L('ยังไม่ถูก', 'Not quite')) + '</b>' +
+    const fb = answered ? '<div class="qz-fb ' + (good ? 'ok' : 'no') + '"><b>' + mark(good) + (good ? L('ถูกต้อง', 'Correct') : q.type === 'match' ? L('จับคู่ครบแล้ว แต่มีครั้งที่จับผิด', 'All matched, with some wrong tries') : L('ยังไม่ถูก', 'Not quite')) + '</b>' +
       (!good && q.type !== 'match' ? '<p>' + L('คำตอบ', 'Answer') + ': <strong>' + esc(answerText(q)) + '</strong></p>' : '') + (q.ex ? '<p>' + esc(q.ex) + '</p>' : '') +
       '<button class="btn-p" data-next>' + (Q.i + 1 < n ? L('ข้อต่อไป', 'Next') : L('ดูผลสอบ', 'See results')) + '</button></div>' : '';
     const d = DIFF[q.d];

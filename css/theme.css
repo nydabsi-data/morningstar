@@ -317,7 +317,7 @@ body:has(#home-view:not(.hidden) #profile:not(.hidden)) {
 .modal-box.wide .fig-big { max-height: none; }
 
 /* TOEIC reading passage above the question */
-.q-passage { white-space: pre-line; background: #FEFCF7; border: 2px solid var(--line); border-left: 5px solid #E3BBC0; border-radius: 14px;
+.q-passage { white-space: pre-line; background: #FEFCF7; border: 2px solid var(--line); border-radius: 14px;
   padding: 14px 16px; margin: 6px 0 14px; font-size: 15.5px; line-height: 1.65; color: var(--ink); max-height: 46vh; overflow: auto; }
 
 /* Handwritten wordmark logo */
@@ -811,7 +811,7 @@ body:has(#home-view:not(.hidden) #hub:not(.hidden) .exam-grid:not(.modes)),
 .pr-keys dt { font-weight: 800; color: #B9781F; white-space: nowrap; }
 .pr-keys dd { margin: 0; font-size: 14.5px; }
 .pr-f { margin: 0; padding: 0; list-style: none; display: grid; gap: 6px; }
-.pr-f li { padding: 8px 12px; border-left: 4px solid #E7B04A; background: #FFF9EC; border-radius: 8px; font-weight: 600; overflow-wrap: anywhere; }
+.pr-f li { padding: 8px 12px; border: 1px solid #F0D9A8; background: #FFF9EC; border-radius: 8px; font-weight: 600; overflow-wrap: anywhere; }
 .pr-ex { background: #F1F8EF; border-radius: 14px; padding: 12px 14px; }
 .pr-ex .pr-q { font-weight: 700; margin-bottom: 6px; }
 .pr-ex ol { margin: 0 0 6px; padding-left: 22px; }

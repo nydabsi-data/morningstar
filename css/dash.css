@@ -419,9 +419,12 @@ nav { flex: 1 1 auto; min-height: 120px; display: flex; flex-direction: column; 
 .mt-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
 .mt-col { display: grid; gap: 8px; align-content: start; }
 .qz-opt.mt { justify-content: center; text-align: center; font-size: 14px; min-height: 48px; }
-.qz-fb { margin-top: 16px; padding: 14px 16px; border-radius: 12px; background: var(--panel); border-left: 4px solid var(--good); }
-.qz-fb.no { border-left-color: var(--c4); }
-.qz-fb > b { display: block; font-size: 15px; margin-bottom: 4px; }
+.qz-fb { margin-top: 16px; padding: 14px 16px; border-radius: 12px; border: 1px solid color-mix(in srgb, var(--good) 30%, var(--line)); background: color-mix(in srgb, var(--good) 7%, var(--card)); }
+.qz-fb.no { border-color: color-mix(in srgb, var(--c4) 30%, var(--line)); background: color-mix(in srgb, var(--c4) 6%, var(--card)); }
+.qz-mk { flex: none; width: 26px; height: 26px; border-radius: 50%; display: grid; place-items: center; background: var(--good); color: #fff; }
+.qz-mk.no { background: var(--c4); }
+.qz-mk svg { width: 15px; height: 15px; fill: none; stroke: currentColor; stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
+.qz-fb > b { display: flex; align-items: center; gap: 10px; font-size: 15px; margin-bottom: 6px; }
 .qz-fb.ok > b { color: var(--good); }
 .qz-fb.no > b { color: var(--c4); }
 .qz-fb p { margin: 0 0 6px; line-height: 1.6; font-size: 14px; }
@@ -455,7 +458,7 @@ nav { flex: 1 1 auto; min-height: 120px; display: flex; flex-direction: column; 
 .st-read h3 { margin: 20px 0 8px; font-size: 17px; font-weight: 600; }
 .st-read p { margin: 0 0 12px; line-height: 1.75; }
 .st-read ul { margin: 0 0 12px; padding-left: 22px; line-height: 1.75; }
-.st-note { margin: 0 0 12px; padding: 12px 16px; border-radius: 12px; background: var(--panel); border-left: 4px solid var(--ink); font-weight: 500; line-height: 1.6; }
+.st-note { margin: 0 0 12px; padding: 12px 16px; border-radius: 12px; background: var(--panel); border: 1px solid var(--line); font-weight: 500; line-height: 1.6; }
 .nt-paper {
   --paper: #FFFDF7; --grid: rgba(96, 120, 160, .13); --hand: 'Mali', 'IBM Plex Sans Thai', cursive; --pen: #2B2D42;
   --h0: rgba(255, 214, 79, .55); --h1: rgba(247, 160, 196, .5); --h2: rgba(186, 158, 240, .5); --h3: rgba(128, 214, 170, .5); --h4: rgba(140, 190, 245, .5);
@@ -504,7 +507,8 @@ nav { flex: 1 1 auto; min-height: 120px; display: flex; flex-direction: column; 
 .nt-fig .k0 { fill: var(--h0); } .nt-fig .k1 { fill: var(--h1); } .nt-fig .k2 { fill: var(--h2); } .nt-fig .k3 { fill: var(--h3); } .nt-fig .k4 { fill: var(--h4); }
 .nt-fig .dot { fill: var(--pen); }
 .nt-fig .ln.c0 { stroke: var(--a0); } .nt-fig .ln.c1 { stroke: var(--a1); } .nt-fig .ln.c2 { stroke: var(--a2); } .nt-fig .ln.c3 { stroke: var(--a3); } .nt-fig .ln.c4 { stroke: var(--a4); }
-.nt-fig text.tc1 { fill: var(--a1); } .nt-fig text.tc3 { fill: var(--a3); } .nt-fig text.tc4 { fill: var(--a4); }
+.nt-fig text.tc0 { fill: var(--a0); } .nt-fig text.tc1 { fill: var(--a1); } .nt-fig text.tc2 { fill: var(--a2); } .nt-fig text.tc3 { fill: var(--a3); } .nt-fig text.tc4 { fill: var(--a4); }
+.nt-fig .fa0 { fill: var(--a0); } .nt-fig .fa1 { fill: var(--a1); } .nt-fig .fa2 { fill: var(--a2); } .nt-fig .fa3 { fill: var(--a3); } .nt-fig .fa4 { fill: var(--a4); }
 .nt-fig text { font-family: 'IBM Plex Sans Thai', 'Plus Jakarta Sans', sans-serif; font-size: 17px; font-weight: 500; fill: var(--pen); stroke: none; }
 .nt-fig text.sm { font-size: 14.5px; font-weight: 400; fill: var(--ink2); }
 .nt-fig text.big { font-size: 21px; font-weight: 600; }

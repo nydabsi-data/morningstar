@@ -10,7 +10,7 @@
   'use strict';
 
   /* ---------- Content (loaded once, the first time a subject is opened) ---------- */
-  const CONTENT_V = '14';                       // bump after every edit of data/content.js
+  const CONTENT_V = '15';                       // bump after every edit of data/content.js
   let content = null, loadingP = null;
   function loadContent() {
     if (content) return Promise.resolve();
@@ -236,11 +236,13 @@
   function photos(root) {
     root.querySelectorAll('.nt-person[data-wiki]:not([data-done])').forEach((f) => {
       f.dataset.done = '1';
-      wikiPhoto(f.dataset.wiki).then((v) => {
+      /* local photo: 'img/ppl/x.jpg ~ credit' instead of a Wikipedia title */
+      const loc = f.dataset.wiki.match(/^(img\/[\w\/.-]+)\s*~\s*(.+)$/);
+      (loc ? Promise.resolve({ src: loc[1], credit: loc[2] }) : wikiPhoto(f.dataset.wiki)).then((v) => {
         if (!v || !v.src) return;
         const ph = f.querySelector('.ph');
         ph.innerHTML = '<img src="' + esc(v.src) + '" alt="' + esc(f.querySelector('b').textContent) + '" loading="lazy" referrerpolicy="no-referrer">';
-        f.querySelector('figcaption').insertAdjacentHTML('beforeend', '<a class="nt-credit" href="' + esc(v.url) + '" target="_blank" rel="noopener">' + L('ภาพ: Wikipedia', 'Photo: Wikipedia') + '</a>');
+        f.querySelector('figcaption').insertAdjacentHTML('beforeend', v.credit ? '<span class="nt-credit">' + L('ภาพ: ', 'Photo: ') + esc(v.credit) + '</span>' : '<a class="nt-credit" href="' + esc(v.url) + '" target="_blank" rel="noopener">' + L('ภาพ: Wikipedia', 'Photo: Wikipedia') + '</a>');
       });
     });
   }

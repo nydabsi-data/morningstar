@@ -10,7 +10,7 @@
   'use strict';
 
   /* ---------- Content (loaded once, the first time a subject is opened) ---------- */
-  const CONTENT_V = '1';                       // bump after every edit of data/content.js
+  const CONTENT_V = '2';                       // bump after every edit of data/content.js
   let content = null, loadingP = null;
   function loadContent() {
     if (content) return Promise.resolve();
@@ -121,7 +121,7 @@
     if (!l) { location.replace('#subject/' + s.id); return; }
     const prev = c.learn[i - 1], next = c.learn[i + 1], href = (x, k) => '#subject/' + s.id + '/read/' + encodeURIComponent(x.id || k);
     el.innerHTML = back('#subject/' + s.id, H.nm(s)) +
-      '<section class="card st-read"><small class="st-kick">' + esc(H.nm(s)) + ' · ' + L('บทที่ ', 'Lesson ') + (i + 1) + '</small><h2>' + esc(tName(l)) + '</h2>' + bodyHtml(l.body) + '</section>' +
+      '<section class="card st-read"><small class="st-kick">' + esc(H.nm(s)) + ' · ' + L('บทเรียน ', 'Lesson ') + (i + 1) + ' / ' + c.learn.length + '</small><h2>' + esc(tName(l)) + '</h2>' + bodyHtml(l.body) + '</section>' +
       '<div class="st-pn">' + (prev ? '<a class="btn-g" href="' + href(prev, i - 1) + '">← ' + esc(tName(prev)) + '</a>' : '<span></span>') +
       (next ? '<a class="btn-p" href="' + href(next, i + 1) + '">' + esc(tName(next)) + ' →</a>' : '<a class="btn-p" href="#subject/' + s.id + '/exam">' + L('ไปทำข้อสอบ', 'Go to exams') + ' →</a>') + '</div>';
   }

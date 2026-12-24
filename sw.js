@@ -1,6 +1,6 @@
 /* Service worker: network first, cache as offline fallback. */
-const CACHE = 'ohh-exam-v152';
-const SHELL = ['./', './index.html', './login.html', './css/login-dune.css?v=9', './js/login.js', './js/i18n.js', './css/style.css', './css/theme.css', './css/buttons.css', './css/desktop.css', './css/dash.css?v=13', './js/study.js?v=1', './js/dash.js?v=6', './js/config.js', './icon.svg', './img/logo.png', './img/logo.svg', './img/wordmark.png', './manifest.webmanifest'];
+const CACHE = 'ohh-exam-v153';
+const SHELL = ['./', './index.html', './login.html', './css/login-dune.css?v=9', './js/login.js', './js/i18n.js', './css/style.css', './css/theme.css', './css/buttons.css', './css/desktop.css', './css/dash.css?v=13', './js/study.js?v=3', './js/dash.js?v=6', './js/config.js', './icon.svg', './img/logo.png', './img/logo.svg', './img/wordmark.png', './manifest.webmanifest'];
 
 self.addEventListener('install', (e) => {
   self.skipWaiting();

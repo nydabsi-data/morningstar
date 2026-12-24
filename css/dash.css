@@ -92,6 +92,34 @@ nav { flex: 1 1 auto; min-height: 120px; display: flex; flex-direction: column; 
 .an-head b { display: block; font-size: 15px; }
 .an-head small { color: var(--muted); font-size: 12px; }
 .announce p { margin: 12px 0; color: var(--ink2); font-size: 13px; }
+/* Sidebar collapse (desktop): the ⇤ button shrinks it to an icon rail so lessons get the full width */
+.shell { transition: grid-template-columns .25s ease; }
+.side-head { flex: none; display: flex; align-items: center; justify-content: space-between; gap: 6px; }
+.side-head .brand { min-width: 0; }
+.side-tog { flex: none; width: 34px; height: 34px; border-radius: 10px; border: 1px solid transparent; background: none; color: var(--ink2); display: grid; place-items: center; margin-bottom: 6px; }
+.side-tog:hover { background: var(--panel); border-color: var(--line); color: var(--ink); }
+.side-tog:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+.side-tog svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; transition: transform .25s; }
+@media (min-width: 1025px) {
+  :root.side-mini .shell { grid-template-columns: 76px minmax(0, 1fr); }
+  :root.side-mini .side { padding: 20px 12px; align-items: center; overflow-x: hidden; }
+  :root.side-mini .side-head { flex-direction: column; gap: 10px; }
+  :root.side-mini .side-tog svg { transform: scaleX(-1); }
+  :root.side-mini .brand { padding: 2px 0 0; }
+  :root.side-mini .brand > span,
+  :root.side-mini .search,
+  :root.side-mini .nav-sec,
+  :root.side-mini .announce,
+  :root.side-mini .nav-a > span:not(.badge) { display: none; }
+  :root.side-mini nav { width: 100%; align-items: center; }
+  :root.side-mini .nav-grp { display: flex !important; align-items: center; width: 100%; }
+  :root.side-mini .nav-grp + .nav-sec + .nav-grp { border-top: 1px solid var(--line); margin-top: 8px; padding-top: 8px; }
+  :root.side-mini .nav-a { width: 48px; height: 44px; padding: 0; justify-content: center; }
+  :root.side-mini .nav-a.on::after { right: -6px; }
+  :root.side-mini .nav-a .badge { position: absolute; top: 2px; right: 0; min-width: 16px; height: 16px; font-size: 9px; padding: 0 4px; }
+  :root.side-mini .logout { margin-top: auto; }
+}
+@media (max-width: 1024px) { .side-tog { display: none; } }
 
 /* Buttons */
 .btn-p { border: 0; border-radius: 10px; background: var(--pri-grad); color: var(--on-pri); box-shadow: 0 6px 16px rgba(20, 20, 25, .18); font-weight: 600; padding: 10px 16px; }
@@ -432,7 +460,7 @@ nav { flex: 1 1 auto; min-height: 120px; display: flex; flex-direction: column; 
   --paper: #FFFDF7; --grid: rgba(96, 120, 160, .13); --ring: #C9CBD3; --hand: 'Mali', 'IBM Plex Sans Thai', cursive; --pen: #2B2D42;
   --h0: rgba(255, 214, 79, .55); --h1: rgba(247, 160, 196, .5); --h2: rgba(186, 158, 240, .5); --h3: rgba(128, 214, 170, .5); --h4: rgba(140, 190, 245, .5);
   --a0: #D9A400; --a1: #D9558F; --a2: #8A63D2; --a3: #2E9E6A; --a4: #3C7FD0;
-  max-width: 1180px; position: relative; padding: 30px 34px 34px 58px; border-radius: 18px; color: var(--pen);
+  max-width: none; position: relative; padding: 30px 34px 34px 58px; border-radius: 18px; color: var(--pen);
   background-color: var(--paper);
   background-image: linear-gradient(var(--grid) 1px, transparent 1px), linear-gradient(90deg, var(--grid) 1px, transparent 1px);
   background-size: 22px 22px; background-position: -1px -1px;

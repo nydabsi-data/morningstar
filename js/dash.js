@@ -79,7 +79,7 @@
       return '<button class="nav-sec' + (closedSecs[gi] && !q ? ' closed' : '') + '" data-sec="' + gi + '">' + nm(g) + ic('<path d="m6 9 6 6 6-6"/>') + '</button><div class="nav-grp">' +
         items.map((it) => {
           const b = it.badge ? it.badge() : 0;
-          return '<a class="nav-a' + (it.id === cur ? ' on' : '') + (it.out ? ' out' : '') + '" href="#' + (it.href || it.id) + '">' + ic(it.i) + '<span>' + nm(it) + '</span>' +
+          return '<a class="nav-a' + (it.id === cur ? ' on' : '') + (it.out ? ' out' : '') + '" href="#' + (it.href || it.id) + '" title="' + nm(it) + '">' + ic(it.i) + '<span>' + nm(it) + '</span>' +
             (b ? '<span class="badge">' + (b > 9 ? '9+' : b) + '</span>' : '') + '</a>';
         }).join('') + '</div>';
     }).join('');
@@ -91,6 +91,10 @@
   });
   $('#q').addEventListener('input', renderNav);
   $('#menu-btn').addEventListener('click', () => $('#side').classList.add('open'));
+  $('#side-tog').addEventListener('click', () => {   // desktop: shrink the sidebar to an icon rail for full-width study
+    const on = document.documentElement.classList.toggle('side-mini');
+    try { localStorage.setItem('ms_side_mini', on ? '1' : '0'); } catch (e) { /* ignore */ }
+  });
   $('#scrim').addEventListener('click', () => $('#side').classList.remove('open'));
 
   /* ---------- Derived data ---------- */

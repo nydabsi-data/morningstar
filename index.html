@@ -12,6 +12,7 @@
       if (!Object.keys(localStorage).some(function (k) { return /^sb-.+-auth-token$/.test(k); }) &&
           !localStorage.getItem('ohh_guest')) location.replace('login.html');
       if (localStorage.getItem('ohh_dash_theme') === 'dark') document.documentElement.classList.add('dark');
+      if (localStorage.getItem('ms_side_mini') === '1') document.documentElement.classList.add('side-mini');
     } catch (e) {}
   </script>
   <link rel="manifest" href="manifest.webmanifest">
@@ -21,14 +22,17 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;500;600;700&family=Mali:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/dash.css?v=14">
+  <link rel="stylesheet" href="css/dash.css?v=15">
 </head>
 <body>
 <div class="shell">
 
   <!-- Sidebar -->
   <aside class="side" id="side">
-    <a class="brand" href="#overview"><img class="brand-logo" src="img/logo.svg" alt=""><span>MORNING STAR</span></a>
+    <div class="side-head">
+      <a class="brand" href="#overview"><img class="brand-logo" src="img/logo.svg" alt=""><span>MORNING STAR</span></a>
+      <button type="button" class="side-tog" id="side-tog" aria-label="ย่อเมนู" title="ย่อเมนู" data-ia="ย่อเมนู|Collapse menu" data-it="ย่อ / ขยายเมนู|Collapse / expand menu"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M9 4v16M15.5 10l-2 2 2 2"/></svg></button>
+    </div>
     <label class="search">
       <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
       <input id="q" type="search" placeholder="ค้นหาเมนู" data-ip="ค้นหาเมนู|Search menu" autocomplete="off">
@@ -42,7 +46,7 @@
       <p id="an-text">เริ่มบันทึกการอ่านหนังสือ แล้วแดชบอร์ดจะสรุปความพร้อมให้เอง</p>
       <button class="btn-p wide" data-act="add-log" data-i="เพิ่มบันทึกการอ่าน|Add study entry">เพิ่มบันทึกการอ่าน</button>
     </div>
-    <a class="nav-a out logout" href="#logout"><svg viewBox="0 0 24 24"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/></svg><span data-i="ออกจากระบบ|Log out">ออกจากระบบ</span></a>
+    <a class="nav-a out logout" href="#logout" title="ออกจากระบบ" data-it="ออกจากระบบ|Log out"><svg viewBox="0 0 24 24"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/></svg><span data-i="ออกจากระบบ|Log out">ออกจากระบบ</span></a>
   </aside>
   <div class="scrim" id="scrim"></div>
 
@@ -80,6 +84,6 @@
 <script async id="supabase-sdk" src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
 <script src="js/config.js?v=8"></script>
 <script src="js/study.js?v=4"></script>
-<script src="js/dash.js?v=6"></script>
+<script src="js/dash.js?v=7"></script>
 </body>
 </html>

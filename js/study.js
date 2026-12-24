@@ -10,7 +10,7 @@
   'use strict';
 
   /* ---------- Content (loaded once, the first time a subject is opened) ---------- */
-  const CONTENT_V = '2';                       // bump after every edit of data/content.js
+  const CONTENT_V = '3';                       // bump after every edit of data/content.js
   let content = null, loadingP = null;
   function loadContent() {
     if (content) return Promise.resolve();
@@ -134,6 +134,9 @@
       } else if (/^>\s*/.test(t)) {
         const s = t.replace(/^>\s*/, ''), p = lead(s, 34);
         html += '<div class="st-note nt-box">' + (p ? '<small class="nt-tag">' + esc(p[0]) + '</small>' + esc(p[1]) : esc(s)) + '</div>';
+      } else if (/^fig:\s*/i.test(t)) {
+        const fp = t.replace(/^fig:\s*/i, '').split('|'), svg = (window.MS_FIGS || {})[fp[0].trim()];
+        if (svg) html += '<figure class="nt-fig">' + svg + (fp[1] ? '<figcaption>' + esc(fp.slice(1).join('|').trim()) + '</figcaption>' : '') + '</figure>';
       } else if (/^img:\s*/i.test(t)) html += '<figure class="st-img"><img src="' + esc(t.replace(/^img:\s*/i, '').trim()) + '" alt="" loading="lazy"></figure>';
       else if (/^(ตัวอย่าง|Example)/i.test(t)) {
         const p = lead(t, 60);

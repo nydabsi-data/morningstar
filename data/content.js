@@ -13,6 +13,7 @@
        '- ข้อที่ 1',                        //   ขึ้นต้นด้วย - = รายการแบบจุด
        '> สูตร: F = ma',                   //   ขึ้นต้นด้วย > = กล่องเน้น (สูตร / ข้อควรจำ)
        'img: img/learn/force.png'          //   ขึ้นต้นด้วย img: = รูปภาพ (วางไฟล์ไว้ในโฟลเดอร์ img/)
+       // 'fig: geo-pyth | คำบรรยาย'     //   ขึ้นต้นด้วย fig: = รูปวาด SVG จาก window.MS_FIGS ท้ายไฟล์นี้
      ] }
 
    ---------- ทำข้อสอบ (exam) : 1 ชุด = 1 รายการ ----------
@@ -89,9 +90,13 @@ window.MS_CONTENT = {
       '- y ∝ 1/x ได้กราฟไฮเพอร์โบลา, y ∝ x² ได้พาราโบลา; นิยมเปลี่ยนแกนเป็น 1/x หรือ x² เพื่อให้ได้เส้นตรงแล้วหาความชัน',
       '## เรขาคณิตเบื้องต้น',
       '- มุมภายในสามเหลี่ยมรวม 180°, สี่เหลี่ยมรวม 360°; มุมตรงข้ามจากเส้นตัดกันเท่ากัน; เส้นขนานถูกตัด มุมแย้งเท่ากัน',
+      'fig: geo-angles | มุมในรูปสามเหลี่ยม · สี่เหลี่ยม · มุมตรงข้าม · มุมแย้ง',
       '> วงกลม: เส้นรอบวง 2πr, พื้นที่ πr² | ทรงกลม: ปริมาตร (4/3)πr³ | สามเหลี่ยม ½ × ฐาน × สูง | สี่เหลี่ยมคางหมู ½ × (ผลบวกด้านคู่ขนาน) × สูง | ปริซึม/ทรงกระบอก = พื้นที่ฐาน × สูง | พีระมิด/กรวย = ⅓ × พื้นที่ฐาน × สูง',
+      'fig: geo-shapes | พื้นที่ (A) และปริมาตร (V) ของรูปทรงที่ใช้บ่อย',
       '> ปีทาโกรัส: c² = a² + b²  (c = ด้านตรงข้ามมุมฉาก)',
+      'fig: geo-pyth | พื้นที่สี่เหลี่ยมบนด้านตรงข้ามมุมฉาก = ผลบวกพื้นที่อีก 2 รูป',
       '- สามเหลี่ยมคล้าย มุมเท่ากันทุกมุม ด้านเป็นสัดส่วนเดียวกัน เช่น 3-4-5 กับ 6-8-10 ใช้ประหยัดเวลาแทนการถอดราก',
+      'fig: geo-similar | สามเหลี่ยมคล้าย: ขยายทุกด้านเท่ากัน มุมไม่เปลี่ยน',
       '## มุมและฟังก์ชันตรีโกณมิติ',
       '> θ (rad) = ความยาวส่วนโค้ง l (m) ÷ รัศมี r (m) | 360° = 2π rad, 180° = π rad',
       '- 30° = π/6, 45° = π/4, 60° = π/3, 90° = π/2; มุมอื่นใช้เทียบ 180° = π rad',
@@ -677,4 +682,85 @@ window.MS_CONTENT = {
   english:  { learn: [], exam: [] },
   aviation: { learn: [], exam: [] },
   aptitude: { learn: [], exam: [] }
+};
+
+/* ---------- รูปประกอบ (SVG) ใช้ในบทเรียนด้วยบรรทัด  'fig: ชื่อรูป | คำบรรยายใต้รูป'
+   คลาสในรูป: ln = เส้นปากกา, dash = เส้นประ, k0–k4 = สีไฮไลต์ (เหลือง ชมพู ม่วง เขียว ฟ้า), sm = ตัวหนังสือเล็ก
+   สีเปลี่ยนตามโหมดสว่าง/มืดเอง ---------- */
+window.MS_FIGS = {
+  'geo-angles':
+    '<svg viewBox="0 0 520 420" role="img" aria-label="มุมในสามเหลี่ยม สี่เหลี่ยม มุมตรงข้าม และมุมแย้ง">' +
+    '<path class="ln th dash" d="M260 10V410M10 210H510"/>' +
+    /* A: triangle 180 */
+    '<path class="k0" d="M40 170L64 170A24 24 0 0 0 51.7 149.1Z"/><path class="k1" d="M220 170L196 170A24 24 0 0 1 204.1 152Z"/><path class="k3" d="M110 45L125.9 63A24 24 0 0 1 98.3 65.9Z"/>' +
+    '<path class="ln" d="M40 170L220 170L110 45Z"/>' +
+    '<text x="70" y="163">a</text><text x="184" y="163">b</text><text x="104" y="92">c</text>' +
+    '<text x="130" y="198" text-anchor="middle">a + b + c = 180°</text>' +
+    /* B: quadrilateral 360 */
+    '<path class="k1" d="M300 170L480 170L320 70Z"/><path class="k3" d="M480 170L450 50L320 70Z"/>' +
+    '<path class="ln" d="M300 170L480 170L450 50L320 70Z"/><path class="ln dash" d="M480 170L320 70"/>' +
+    '<text x="360" y="150" class="sm">180°</text><text x="420" y="92" class="sm">180°</text>' +
+    '<text x="390" y="198" text-anchor="middle">2 × 180° = 360°</text>' +
+    /* C: vertical angles */
+    '<path class="k1" d="M130 315L150.8 299.4A26 26 0 0 1 152.7 327.6Z"/><path class="k1" d="M130 315L109.2 330.6A26 26 0 0 1 107.3 302.4Z"/>' +
+    '<path class="ln" d="M40 265L220 365M50 375L210 255"/>' +
+    '<text x="160" y="320">x</text><text x="88" y="320">x</text>' +
+    '<text x="130" y="405" text-anchor="middle">มุมตรงข้าม เท่ากัน</text>' +
+    /* D: parallel lines, alternate angles */
+    '<path class="k3" d="M422 270L407 288.7A24 24 0 0 1 398 270Z"/><path class="k3" d="M358 350L373 331.3A24 24 0 0 1 382 350Z"/>' +
+    '<path class="ln" d="M290 270H490M290 350H490M330 385L450 235"/>' +
+    '<path class="ln th" d="M466 264l7 6-7 6M466 344l7 6-7 6"/>' +
+    '<text x="380" y="295">y</text><text x="388" y="342">y</text>' +
+    '<text x="390" y="405" text-anchor="middle">เส้นขนาน: มุมแย้ง เท่ากัน</text>' +
+    '</svg>',
+
+  'geo-shapes':
+    '<svg viewBox="0 0 540 400" role="img" aria-label="สูตรพื้นที่และปริมาตรของรูปทรงพื้นฐาน">' +
+    '<path class="ln th dash" d="M180 10V390M360 10V390M10 200H530"/>' +
+    /* circle */
+    '<circle class="k0 ln" cx="90" cy="85" r="55"/><path class="ln" d="M90 85H145"/><circle cx="90" cy="85" r="3" class="dot"/><text x="112" y="78">r</text>' +
+    '<text x="90" y="165" text-anchor="middle" class="sm">วงกลม</text><text x="90" y="188" text-anchor="middle">C = 2πr · A = πr²</text>' +
+    /* triangle */
+    '<path class="k1 ln" d="M210 140L340 140L250 40Z"/><path class="ln dash" d="M250 40V140"/><path class="ln th" d="M250 130h10v10"/>' +
+    '<text x="236" y="98">h</text><text x="290" y="132" class="sm">ฐาน b</text>' +
+    '<text x="270" y="165" text-anchor="middle" class="sm">สามเหลี่ยม</text><text x="270" y="188" text-anchor="middle">A = ½ × b × h</text>' +
+    /* trapezoid */
+    '<path class="k2 ln" d="M380 140L520 140L490 50L420 50Z"/><path class="ln dash" d="M440 50V140"/>' +
+    '<text x="455" y="44" text-anchor="middle">a</text><text x="480" y="132">b</text><text x="446" y="100">h</text>' +
+    '<text x="450" y="165" text-anchor="middle" class="sm">สี่เหลี่ยมคางหมู</text><text x="450" y="188" text-anchor="middle">A = ½(a + b) × h</text>' +
+    /* sphere */
+    '<circle class="k3 ln" cx="90" cy="280" r="55"/><path class="ln dash" d="M35 280A55 14 0 0 0 145 280"/><path class="ln th dash" d="M35 280A55 14 0 0 1 145 280"/>' +
+    '<path class="ln" d="M90 280H145"/><circle cx="90" cy="280" r="3" class="dot"/><text x="112" y="273">r</text>' +
+    '<text x="90" y="365" text-anchor="middle" class="sm">ทรงกลม</text><text x="90" y="388" text-anchor="middle">V = ⁴⁄₃ πr³</text>' +
+    /* cylinder */
+    '<path class="k4" d="M225 235V320A45 12 0 0 0 315 320V235Z"/><ellipse class="k4 ln" cx="270" cy="235" rx="45" ry="12"/>' +
+    '<path class="ln" d="M225 235V320A45 12 0 0 0 315 320V235"/><path class="ln th dash" d="M225 320A45 12 0 0 1 315 320"/>' +
+    '<path class="ln th" d="M270 235H315"/><text x="285" y="229" class="sm">r</text><text x="322" y="285">h</text>' +
+    '<text x="270" y="365" text-anchor="middle" class="sm">ปริซึม / ทรงกระบอก</text><text x="270" y="388" text-anchor="middle">V = พื้นที่ฐาน × สูง</text>' +
+    /* cone */
+    '<path class="k0" d="M450 222L400 322A50 13 0 0 0 500 322Z"/><path class="ln" d="M400 322L450 222L500 322A50 13 0 0 1 400 322"/>' +
+    '<path class="ln th dash" d="M400 322A50 13 0 0 1 500 322M450 222V322"/><text x="456" y="290">h</text>' +
+    '<text x="450" y="365" text-anchor="middle" class="sm">พีระมิด / กรวย</text><text x="450" y="388" text-anchor="middle">V = ⅓ × ฐาน × สูง</text>' +
+    '</svg>',
+
+  'geo-pyth':
+    '<svg viewBox="0 0 540 370" role="img" aria-label="ทฤษฎีบทปีทาโกรัส สามเหลี่ยม 3-4-5 พร้อมสี่เหลี่ยมบนแต่ละด้าน">' +
+    '<path class="k1 ln th" d="M60 140H150V230H60Z"/><path class="k3 ln th" d="M150 230H270V350H150Z"/><path class="k0 ln th" d="M150 140L270 230L360 110L240 20Z"/>' +
+    '<path class="ln thick" d="M150 140L270 230L150 230Z"/><path class="ln th" d="M150 218h12v12"/>' +
+    '<text x="105" y="190" text-anchor="middle">a² = 9</text><text x="210" y="295" text-anchor="middle">b² = 16</text><text x="255" y="130" text-anchor="middle">c² = 25</text>' +
+    '<text x="158" y="192" class="sm">a</text><text x="206" y="224" class="sm">b</text><text x="196" y="202" class="sm">c</text>' +
+    '<text x="390" y="200" class="big">c² = a² + b²</text><text x="390" y="232">25 = 9 + 16</text><text x="390" y="262">c = 5</text>' +
+    '<text x="390" y="300" class="sm">c = ด้านตรงข้ามมุมฉาก</text><text x="390" y="320" class="sm">(ด้านที่ยาวที่สุด)</text>' +
+    '</svg>',
+
+  'geo-similar':
+    '<svg viewBox="0 0 540 225" role="img" aria-label="สามเหลี่ยมคล้าย 3-4-5 และ 6-8-10">' +
+    '<path class="k4 ln" d="M40 190V130L120 190Z"/><path class="k4 ln" d="M200 190V70L360 190Z"/>' +
+    '<path class="k1" d="M120 190L102 190A18 18 0 0 1 105.6 179.2Z"/><path class="k1" d="M360 190L342 190A18 18 0 0 1 345.6 179.2Z"/>' +
+    '<path class="ln th" d="M40 180h10v10M200 180h10v10"/>' +
+    '<text x="26" y="166">3</text><text x="76" y="210">4</text><text x="86" y="152">5</text>' +
+    '<text x="184" y="136">6</text><text x="276" y="210">8</text><text x="286" y="122">10</text>' +
+    '<path class="ln th dash" d="M92 118Q140 52 196 62"/><path class="ln th" d="M186 55l10 7-11 5"/><text x="100" y="80">× 2</text>' +
+    '<text x="385" y="110" class="sm">มุมเท่ากันทุกมุม</text><text x="385" y="138" class="sm">ด้าน × 2 ทุกด้าน</text><text x="385" y="172">3 : 4 : 5</text><text x="385" y="198">= 6 : 8 : 10</text>' +
+    '</svg>'
 };

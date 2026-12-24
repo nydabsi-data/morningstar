@@ -12,7 +12,8 @@
   const EXACT = {
     'เข้า': 'Enter', 'เข้าใช้วันนี้': 'Active today', 'เข้าสู่ระบบ': 'Sign in',
     'เข้าสู่ระบบ / สมัคร': 'Sign in / Sign up', 'เข้าสู่ระบบ / สมัครสมาชิก': 'Sign in / Sign up',
-    'เข้าสู่ระบบ · Morning Star': 'Sign in · Morning Star',
+    'เข้าสู่ระบบ · MORNING STAR': 'Sign in · MORNING STAR',
+    'จดจำอีเมล/ชื่อผู้ใช้': 'Remember my email / username',
     'เข้าสู่ระบบเพื่อเก็บ XP และบทเรียนไว้ในบัญชี ใช้ต่อได้ทุกอุปกรณ์': 'Sign in to keep your XP and lessons in your account, on every device.',
     'เข้าสู่ระบบเพื่อบันทึกความคืบหน้า': 'Sign in to save your progress',
     'เช่น captain01': 'e.g. captain01',

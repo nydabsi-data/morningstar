@@ -67,7 +67,7 @@ svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width:
 .brand { flex: none; display: flex; align-items: center; gap: 10px; text-decoration: none; color: var(--ink); padding: 2px 4px 8px; }
 .brand-logo { width: 36px; height: 36px; flex: none; }
 :root.dark .brand-logo { filter: invert(1); }
-.brand > span:last-child { font-size: 23px; padding-left: 2px; background: var(--pri-grad); -webkit-background-clip: text; background-clip: text; color: transparent; font-weight: 800; letter-spacing: -.02em; }
+.brand > span:last-child { font-size: 17px; letter-spacing: .06em !important; white-space: nowrap; padding-left: 2px; background: var(--pri-grad); -webkit-background-clip: text; background-clip: text; color: transparent; font-weight: 800; letter-spacing: -.02em; }
 .search { flex: none; display: flex; align-items: center; gap: 8px; padding: 0 12px; height: 40px; border: 1px solid var(--line); border-radius: 12px; color: var(--muted); }
 .search input { border: 0; outline: 0; background: none; width: 100%; color: var(--ink); }
 .search:focus-within { border-color: var(--pri); box-shadow: 0 0 0 3px var(--pri-ll); }

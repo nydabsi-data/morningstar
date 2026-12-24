@@ -22,6 +22,7 @@
     'Email rate limit exceeded': 'ส่งอีเมลบ่อยเกินไป กรุณารอสักครู่แล้วลองใหม่'
   };
   let mode = 'in';
+  const REMEMBER = 'ms_login_id';
 
   function say(text, kind) { const m = $('#msg'); m.textContent = text || ''; m.className = 'form-msg' + (kind ? ' ' + kind : ''); }
   const go = () => location.replace(APP);
@@ -33,6 +34,7 @@
     $('#email-wrap').classList.toggle('hidden', !up);
     $('#pw2-wrap').classList.toggle('hidden', !up);
     $('#user-hint').classList.toggle('hidden', !up);
+    $('#remember-wrap').classList.toggle('hidden', up);
     $('#user-label').textContent = up ? 'ตั้งชื่อผู้ใช้ (Username)' : 'ชื่อผู้ใช้หรืออีเมล';
     $('#user').placeholder = up ? 'เช่น captain01' : 'ชื่อผู้ใช้ หรือ you@example.com';
     $('#pw').autocomplete = up ? 'new-password' : 'current-password';
@@ -55,6 +57,7 @@
     }
     const { error } = await sb.auth.signInWithPassword({ email, password: pw });
     if (error) return say(ERR[error.message] || error.message, 'err');
+    try { if ($('#remember').checked) localStorage.setItem(REMEMBER, id); else localStorage.removeItem(REMEMBER); } catch (e) { /* ignore */ }
     try { localStorage.removeItem('ohh_guest'); } catch (e) { /* ignore */ }
     go();
   }
@@ -104,4 +107,6 @@
   }
 
   setMode('in');
+  // Fill in the email / username saved last time, then go straight to the password
+  try { const saved = localStorage.getItem(REMEMBER); if (saved) { $('#user').value = saved; $('#pw').focus(); } else $('#remember').checked = true; } catch (e) { /* ignore */ }
 })();

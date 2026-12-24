@@ -13,9 +13,9 @@ html:has(body.auth-body) { background: #17181C; }
 
 /* Wordmark: white on the dark gradient */
 .auth-body .auth-hero { display: flex; flex-direction: column; align-items: center; gap: 14px; }
-.auth-body .auth-hero h1.auth-wordmark-t { display: block; margin: 0; padding: 0; line-height: 1.2; height: auto; font-size: 44px; font-weight: 800; letter-spacing: -.03em;
+.auth-body .auth-hero h1.auth-wordmark-t { display: block; margin: 0; padding: 0; line-height: 1.2; height: auto; font-size: 40px; font-weight: 800; letter-spacing: .05em;
   color: #FFFFFF; background: none; -webkit-background-clip: border-box; background-clip: border-box; -webkit-text-fill-color: #FFFFFF; text-shadow: 0 6px 22px rgba(0, 0, 0, .35); filter: none; }
-@media (max-width: 900px) { .auth-body .auth-hero h1.auth-wordmark-t { font-size: 36px; } }
+@media (max-width: 900px) { .auth-body .auth-hero h1.auth-wordmark-t { font-size: 32px; } }
 
 /* Card */
 .auth-body .auth-card {
@@ -54,3 +54,10 @@ html:has(body.auth-body) { background: #17181C; }
 /* Star logo on a white tile above the wordmark */
 .auth-body .auth-logo { display: inline-grid; place-items: center; width: 72px; height: 72px; margin: 0; border-radius: 20px; background: #FFFFFF; box-shadow: 0 14px 34px rgba(0, 0, 0, .35); }
 .auth-body .auth-logo img { width: 50px; height: 50px; display: block; }
+/* Remember my email / username */
+.auth-body .form label.remember { display: flex; align-items: center; gap: 10px; margin: 2px 0 4px; font-size: 13px; color: #43464F; cursor: pointer; user-select: none; }
+.auth-body .form label.remember input { appearance: none; -webkit-appearance: none; flex: none; width: 20px; height: 20px; margin: 0; padding: 0; border-radius: 6px;
+  border: 1.5px solid #C9CCD3; background: #fff; box-shadow: none; display: grid; place-items: center; cursor: pointer; }
+.auth-body .form label.remember input:checked { border-color: transparent; background: linear-gradient(135deg, #565A64 0%, #2A2C32 55%, #17181C 100%); }
+.auth-body .form label.remember input:checked::after { content: ''; width: 5px; height: 10px; margin-top: -2px; border: solid #fff; border-width: 0 2px 2px 0; transform: rotate(45deg); }
+.auth-body .form label.remember input:focus-visible { box-shadow: 0 0 0 4px rgba(46, 48, 54, .12); }

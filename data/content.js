@@ -80,14 +80,19 @@ window.MS_CONTENT = {
       '- รูปแบบแฝง เช่น x − 5√x + 6 = 0 ให้มอง √x เป็นตัวแปรใหม่ จะได้สมการกำลังสองธรรมดา',
       '- หลายตัวแปร: กำจัดตัวแปรด้วยการบวก/ลบสมการ หรือจัดรูปตัวหนึ่งแล้วแทนลงอีกสมการ จนเหลือตัวแปรเดียว',
       '## การแปรผันและกราฟ',
+      '> ∝ คืออะไร: อ่านว่า “แปรผันกับ” แปลว่า 2 ปริมาณเปลี่ยนไปด้วยกันตามสัดส่วน เช่น a ∝ b คือ b เพิ่ม 2 เท่า a ก็เพิ่ม 2 เท่า (a = kb) ส่วน a ∝ 1/b คือ b เพิ่ม 2 เท่า a ลดเหลือครึ่ง (a = k/b) โดย k คือค่าคงที่',
       '> แปรผันตรง a ∝ b → a = kb → a₁/a₂ = b₁/b₂ | แปรผกผัน a ∝ 1/b → a = k/b → a₁b₁ = a₂b₂',
+      'fig: var-types | แปรผันตรง = เส้นตรงผ่าน 0 · แปรผกผัน = เส้นโค้ง',
       '- ตัวอย่าง: F ∝ 1/r² ถ้า r เพิ่มเป็น 3 เท่า แรงจะเหลือ 1/9 เท่า',
       '> สมการเส้นตรง y = mx + c  (m = ความชัน = Δy/Δx = (y₂ − y₁)/(x₂ − x₁), c = จุดตัดแกน y)',
       '- m > 0 เส้นเอียงขึ้น, m < 0 เอียงลง, m = 0 เส้นนอน; วาดเส้นตรงใช้แค่ 2 จุด หรือ 1 จุดกับความชัน',
+      'fig: line-slope | ความชัน m = Δy ÷ Δx และ c = จุดที่เส้นตัดแกน y',
       '- ความชันของกราฟ = ปริมาณที่เป็น “แกนตั้ง ÷ แกนนอน” เช่น ความชันกราฟ s–t คือความเร็ว',
       '- พื้นที่ใต้กราฟ = ปริมาณที่เป็น “แกนตั้ง × แกนนอน” เช่น พื้นที่ใต้กราฟ v–t คือการกระจัด (พื้นที่ใต้แกน x มีค่าเป็นลบ)',
+      'fig: graph-area | ความชัน = แกนตั้ง ÷ แกนนอน · พื้นที่ = แกนตั้ง × แกนนอน',
       '- เทียบกับ y = mx + c ได้: กราฟ v² กับ s จาก v² = u² + 2as มีความชัน 2a และจุดตัดแกน y = u²',
       '- y ∝ 1/x ได้กราฟไฮเพอร์โบลา, y ∝ x² ได้พาราโบลา; นิยมเปลี่ยนแกนเป็น 1/x หรือ x² เพื่อให้ได้เส้นตรงแล้วหาความชัน',
+      'fig: var-linearize | y ∝ x² วาดเทียบ x² แทน x จะได้เส้นตรง ความชัน = k',
       '## เรขาคณิตเบื้องต้น',
       '- มุมภายในสามเหลี่ยมรวม 180°, สี่เหลี่ยมรวม 360°; มุมตรงข้ามจากเส้นตัดกันเท่ากัน; เส้นขนานถูกตัด มุมแย้งเท่ากัน',
       'fig: geo-angles | มุมในรูปสามเหลี่ยม · สี่เหลี่ยม · มุมตรงข้าม · มุมแย้ง',
@@ -762,5 +767,71 @@ window.MS_FIGS = {
     '<text x="184" y="136">6</text><text x="276" y="210">8</text><text x="286" y="122">10</text>' +
     '<path class="ln th dash" d="M92 118Q140 52 196 62"/><path class="ln th" d="M186 55l10 7-11 5"/><text x="100" y="80">× 2</text>' +
     '<text x="385" y="110" class="sm">มุมเท่ากันทุกมุม</text><text x="385" y="138" class="sm">ด้าน × 2 ทุกด้าน</text><text x="385" y="172">3 : 4 : 5</text><text x="385" y="198">= 6 : 8 : 10</text>' +
+    '</svg>',
+
+  'var-types':
+    '<svg viewBox="0 0 540 245" role="img" aria-label="กราฟแปรผันตรงเป็นเส้นตรงผ่านจุดกำเนิด กราฟแปรผกผันเป็นเส้นโค้งไฮเพอร์โบลา">' +
+    '<path class="ln th dash" d="M270 10V235"/>' +
+    /* direct */
+    '<path class="ln th" d="M40 200H250M40 200V20M244 195l6 5-6 5M35 26l5-6 5 6"/><text x="30" y="16" class="sm">y</text><text x="254" y="205" class="sm">x</text>' +
+    '<path class="ln th dash" d="M100 149.5V200M160 99V200"/><path class="ln thick c0" d="M40 200L230 40"/>' +
+    '<circle class="k1 ln th" cx="100" cy="149.5" r="5"/><circle class="k1 ln th" cx="160" cy="99" r="5"/>' +
+    '<text x="100" y="218" text-anchor="middle" class="sm">x</text><text x="160" y="218" text-anchor="middle" class="sm">2x</text>' +
+    '<text x="56" y="52" class="sm">x × 2 → y × 2</text><text x="145" y="240" text-anchor="middle">แปรผันตรง y = kx</text>' +
+    /* inverse */
+    '<path class="ln th" d="M310 200H520M310 200V20M514 195l6 5-6 5M305 26l5-6 5 6"/><text x="300" y="16" class="sm">y</text><text x="524" y="205" class="sm">x</text>' +
+    '<path class="ln th dash" d="M350 125V200M390 162.5V200"/>' +
+    '<polyline class="ln thick c2" points="328,33.3 332,63.6 338,92.9 345,114.3 355,133.3 370,150 390,162.5 420,172.7 460,180 510,185"/>' +
+    '<circle class="k1 ln th" cx="350" cy="125" r="5"/><circle class="k1 ln th" cx="390" cy="162.5" r="5"/>' +
+    '<text x="350" y="218" text-anchor="middle" class="sm">x</text><text x="390" y="218" text-anchor="middle" class="sm">2x</text>' +
+    '<text x="380" y="70" class="sm">x × 2 → y ÷ 2</text><text x="415" y="240" text-anchor="middle">แปรผกผัน y = k/x</text>' +
+    '</svg>',
+
+  'line-slope':
+    '<svg viewBox="0 0 540 250" role="img" aria-label="เส้นตรง y = mx + c ความชันคือ Δy หาร Δx และเส้นที่มีความชันบวก ลบ และศูนย์">' +
+    '<path class="ln th dash" d="M270 10V240"/>' +
+    /* slope triangle */
+    '<path class="ln th" d="M40 210H250M40 210V20M244 205l6 5-6 5M35 26l5-6 5 6"/><text x="30" y="16" class="sm">y</text><text x="254" y="215" class="sm">x</text>' +
+    '<path class="k0" d="M90 132.5H190V77.5Z"/><path class="ln th dash" d="M90 132.5H190V77.5"/>' +
+    '<path class="ln thick" d="M40 160L240 50"/><circle class="dot" cx="40" cy="160" r="4"/>' +
+    '<text x="22" y="165" class="sm">c</text><text x="140" y="150" text-anchor="middle">Δx</text><text x="196" y="110">Δy</text>' +
+    '<text x="56" y="56">m = Δy / Δx</text><text x="145" y="242" text-anchor="middle">y = mx + c</text>' +
+    /* three slopes */
+    '<path class="ln th" d="M300 210H520M300 210V20M514 205l6 5-6 5M295 26l5-6 5 6"/>' +
+    '<path class="ln thick c3" d="M320 190L500 60"/><path class="ln thick c1" d="M320 60L500 190"/><path class="ln thick c4" d="M320 125H500"/>' +
+    '<text x="512" y="50" text-anchor="end" class="tc3">m &gt; 0</text><text x="318" y="50" class="tc1">m &lt; 0</text><text x="328" y="117" class="tc4">m = 0</text>' +
+    '<text x="410" y="242" text-anchor="middle">เอียงขึ้น · เอียงลง · นอน</text>' +
+    '</svg>',
+
+  'graph-area':
+    '<svg viewBox="0 0 540 250" role="img" aria-label="ความชันของกราฟ s–t คือความเร็ว และพื้นที่ใต้กราฟ v–t คือการกระจัด">' +
+    '<path class="ln th dash" d="M270 10V240"/>' +
+    /* slope of s-t */
+    '<path class="ln th" d="M40 210H250M40 210V20M244 205l6 5-6 5M35 26l5-6 5 6"/><text x="30" y="16" class="sm">s</text><text x="254" y="215" class="sm">t</text>' +
+    '<path class="k0" d="M130 179.4H200V108Z"/>' +
+    '<polyline class="ln thick" points="40,210 80,203.2 120,182.8 160,148.8 200,101.2 240,40"/>' +
+    '<path class="ln c1" d="M110 199.8L215 92.7"/><circle class="k1 ln th" cx="160" cy="148.8" r="5"/>' +
+    '<text x="165" y="197" text-anchor="middle" class="sm">Δt</text><text x="206" y="148" class="sm">Δs</text>' +
+    '<text x="56" y="56" class="tc1">ความชัน = v</text><text x="145" y="242" text-anchor="middle">ความชันกราฟ s–t = ความเร็ว</text>' +
+    /* area under v-t */
+    '<path class="k3" d="M310 140V50L424 140Z"/><path class="k1" d="M424 140L500 200V140Z"/>' +
+    '<path class="ln th" d="M310 140H520M310 230V20M514 135l6 5-6 5M305 26l5-6 5 6"/><text x="300" y="16" class="sm">v</text><text x="524" y="145" class="sm">t</text>' +
+    '<path class="ln thick" d="M310 50L500 200"/><path class="ln th dash" d="M500 200V140"/>' +
+    '<text x="330" y="125" class="big">+</text><text x="474" y="168" class="big">−</text>' +
+    '<text x="430" y="226" class="sm">ใต้แกน t = ค่าลบ</text><text x="415" y="248" text-anchor="middle">พื้นที่ใต้ v–t = การกระจัด</text>' +
+    '</svg>',
+
+  'var-linearize':
+    '<svg viewBox="0 0 540 245" role="img" aria-label="กราฟ y กับ x เป็นเส้นโค้ง เปลี่ยนแกนนอนเป็น x กำลังสองจะได้เส้นตรง">' +
+    /* curve */
+    '<path class="ln th" d="M40 200H230M40 200V20M224 195l6 5-6 5M35 26l5-6 5 6"/><text x="30" y="16" class="sm">y</text><text x="234" y="205" class="sm">x</text>' +
+    '<polyline class="ln thick c2" points="40,200 78,193.6 116,174.4 154,142.4 192,97.6 220,58"/>' +
+    '<text x="135" y="240" text-anchor="middle">y กับ x → เส้นโค้ง</text>' +
+    /* arrow */
+    '<path class="ln" d="M250 120H288M281 114l7 6-7 6"/><text x="269" y="104" text-anchor="middle" class="sm">เปลี่ยนแกน</text>' +
+    /* straight line */
+    '<path class="ln th" d="M320 200H510M320 200V20M504 195l6 5-6 5M315 26l5-6 5 6"/><text x="310" y="16" class="sm">y</text><text x="514" y="205" class="sm">x²</text>' +
+    '<path class="ln thick c3" d="M320 200L495 50"/>' +
+    '<text x="340" y="60" class="sm">ความชัน = k</text><text x="415" y="240" text-anchor="middle">y กับ x² → เส้นตรง</text>' +
     '</svg>'
 };

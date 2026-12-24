@@ -21,7 +21,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/dash.css?v=11">
+  <link rel="stylesheet" href="css/dash.css?v=12">
 </head>
 <body>
 <div class="shell">
@@ -56,10 +56,11 @@
       </div>
       <div class="top-r">
         <button class="ic-btn" data-act="add-log" aria-label="เพิ่มบันทึก" data-ia="เพิ่มบันทึก|Add entry"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button>
-        <div class="me">
+        <button type="button" class="me" data-act="profile" title="แก้ไขชื่อ" data-it="แก้ไขชื่อ|Edit name">
           <span class="avatar" id="avatar">?</span>
-          <div class="me-t"><b id="me-name">ผู้เยี่ยมชม</b><small id="me-handle">@guest</small></div>
-        </div>
+          <span class="me-t"><b id="me-name">ผู้เยี่ยมชม</b><small id="me-handle">@guest</small></span>
+          <svg class="me-edit" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="m13.5 6.5 4 4"/></svg>
+        </button>
         <div class="seg" role="group" aria-label="Language"><button data-lang="th">TH</button><button data-lang="en">EN</button></div>
         <div class="theme-sw" role="group" aria-label="ธีม" data-ia="ธีม|Theme">
           <button data-theme="dark" aria-label="โหมดมืด" data-ia="โหมดมืด|Dark mode"><svg viewBox="0 0 24 24"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9z"/></svg></button>
@@ -78,6 +79,6 @@
 
 <script async id="supabase-sdk" src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
 <script src="js/config.js?v=8"></script>
-<script src="js/dash.js?v=4"></script>
+<script src="js/dash.js?v=5"></script>
 </body>
 </html>

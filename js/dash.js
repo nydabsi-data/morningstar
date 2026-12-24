@@ -273,6 +273,7 @@
     document.querySelectorAll('[data-i]').forEach((el) => { el.textContent = el.dataset.i.split('|')[lang === 'en' ? 1 : 0]; });
     document.querySelectorAll('[data-ip]').forEach((el) => { el.placeholder = el.dataset.ip.split('|')[lang === 'en' ? 1 : 0]; });
     document.querySelectorAll('[data-ia]').forEach((el) => { el.setAttribute('aria-label', el.dataset.ia.split('|')[lang === 'en' ? 1 : 0]); });
+    document.querySelectorAll('[data-it]').forEach((el) => { el.title = el.dataset.it.split('|')[lang === 'en' ? 1 : 0]; });
     document.querySelectorAll('[data-lang]').forEach((b) => { b.classList.toggle('on', b.dataset.lang === lang); b.setAttribute('aria-pressed', String(b.dataset.lang === lang)); });
     showUser(curUser);
   }
@@ -305,6 +306,7 @@
       const a = act.dataset.act;
       if (a === 'add-log') return logForm();
       if (a === 'add-ev') return evForm();
+      if (a === 'profile') return nameForm();
       if (a === 'theme') return setTheme(document.documentElement.classList.contains('dark') ? 'light' : 'dark');
       if (a === 'export') return exportData();
       if (a === 'wipe') return confirmBox(L('ล้างข้อมูลทั้งหมด?', 'Clear all data?'), L('บันทึกและตารางในเครื่องนี้จะถูกลบ และกู้คืนไม่ได้', 'The log and schedule on this device will be deleted and cannot be recovered'), L('ล้างข้อมูล', 'Clear data'), () => { S = { logs: [], events: [] }; save(); render(); toast(L('ล้างข้อมูลแล้ว', 'Data cleared')); });
@@ -382,6 +384,29 @@
     });
   }
 
+  /* Display name: the person can change it from the profile button at the top.
+     Signed in -> saved to Supabase user_metadata.full_name (follows the account to every device);
+     guest -> this device only (localStorage ms_display_name). A signed-in account never reads that key. */
+  const NAME_KEY = 'ms_display_name';
+  function nameForm() {
+    const cur = $('#me-name').textContent;
+    openModal('<h3>' + L('แก้ไขชื่อ', 'Edit name') + '</h3>' +
+      '<label class="fld"><span>' + L('ชื่อที่แสดง', 'Display name') + '</span><input name="name" maxlength="40" value="' + esc(cur) + '" required></label>' +
+      '<p class="c-sub" style="margin:0 0 6px">' + (curUser ? L('ชื่อนี้จะแสดงทุกเครื่องที่คุณเข้าสู่ระบบ', 'Shown on every device you sign in on') : L('ผู้เยี่ยมชม: ชื่อนี้เก็บไว้ในเครื่องนี้เท่านั้น', 'Guest: this name is kept on this device only')) + '</p>' + acts(L('บันทึก', 'Save')),
+    (fd) => {
+      const name = String(fd.get('name')).replace(/\s+/g, ' ').trim().slice(0, 40); if (!name) return false;
+      const prev = curUser && curUser.user_metadata;
+      if (curUser) curUser.user_metadata = Object.assign({}, curUser.user_metadata, { full_name: name });
+      else { try { localStorage.setItem(NAME_KEY, name); } catch (e) { /* ignore */ } }
+      showUser(curUser);
+      if (curUser && sb) {
+        sb.auth.updateUser({ data: { full_name: name } })
+          .then(({ data, error }) => { if (error) throw error; if (data && data.user) curUser = data.user; toast(L('บันทึกชื่อแล้ว', 'Name saved')); })
+          .catch(() => { curUser.user_metadata = prev; showUser(curUser); toast(L('บันทึกชื่อในบัญชีไม่สำเร็จ ลองอีกครั้ง', 'Could not save the name to your account - try again')); });
+      } else toast(L('บันทึกชื่อแล้ว', 'Name saved'));
+    });
+  }
+
   function confirmBox(title, body, ok, fn) {
     openModal('<h3>' + title + '</h3>' + (body ? '<p class="c-sub">' + body + '</p>' : '') + acts(ok), () => { fn(); });
   }
@@ -406,7 +431,9 @@
   let sb = null, curUser = null;
   function showUser(user) {
     const handle = user ? ((user.user_metadata && user.user_metadata.username) || (user.email || '').split('@')[0]) : '';
-    const name = user ? ((user.user_metadata && user.user_metadata.full_name) || handle) : L('ผู้เยี่ยมชม', 'Guest');
+    let saved = ''; try { saved = localStorage.getItem(NAME_KEY) || ''; } catch (e) { /* ignore */ }
+    const meta = (user && user.user_metadata && user.user_metadata.full_name) || '';
+    const name = user ? (meta || handle) : (saved || L('ผู้เยี่ยมชม', 'Guest'));
     $('#me-name').textContent = name;
     $('#me-handle').textContent = '@' + (handle || 'guest');
     $('#avatar').textContent = (name || '?').trim().charAt(0).toUpperCase();

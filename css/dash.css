@@ -701,3 +701,21 @@ nav { flex: 1 1 auto; min-height: 120px; display: flex; flex-direction: column; 
 .nt-sec.nt-c-purple .nt-card, .nt-sec.nt-c-purple .nt-tl, .nt-sec.nt-c-purple .nt-tip { --ac: #6B2C91; }
 .nt-fig text.pie-l { font-size: 14px; font-weight: 500; }
 .nt-fig text.pie-v { font-size: 13.5px; font-weight: 400; fill: var(--ink2); font-variant-numeric: tabular-nums; }
+/* THAI fleet donut: purple ramp, darkest = most aircraft */
+.nt-fig .pf0 { fill: #3B0F57; } .nt-fig .pf1 { fill: #56207E; } .nt-fig .pf2 { fill: #7136A1; } .nt-fig .pf3 { fill: #8C52BD; }
+.nt-fig .pf4 { fill: #A873D2; } .nt-fig .pf5 { fill: #C49AE2; } .nt-fig .pf6 { fill: #DDC2EF; }
+:root.dark .nt-fig .pf0 { fill: #F1E3FC; } :root.dark .nt-fig .pf1 { fill: #DDBFF3; } :root.dark .nt-fig .pf2 { fill: #C79DE8; } :root.dark .nt-fig .pf3 { fill: #AF7DD9; }
+:root.dark .nt-fig .pf4 { fill: #9561C6; } :root.dark .nt-fig .pf5 { fill: #7A49AE; } :root.dark .nt-fig .pf6 { fill: #613893; }
+.nt-fig .pie-s { stroke: var(--paper); stroke-width: 2.5; stroke-linejoin: round; transition: opacity .15s; }
+.nt-fig svg:hover .pie-s { opacity: .55; } .nt-fig svg .pie-s:hover { opacity: 1; }
+.nt-fig .pie-halo { fill: color-mix(in srgb, #6B2C91 7%, transparent); stroke: none; }
+.nt-fig .pie-tr { fill: color-mix(in srgb, var(--pen) 9%, transparent); }
+.nt-fig text.pie-in { font-size: 13px; font-weight: 600; fill: #fff; pointer-events: none; }
+.nt-fig text.pie-in2 { font-size: 12px; font-weight: 600; fill: #2A0A40; pointer-events: none; }
+:root.dark .nt-fig text.pie-in { fill: #2A0A40; } :root.dark .nt-fig text.pie-in2 { fill: #fff; }
+.nt-fig text.pie-c { font-size: 40px; font-weight: 700; letter-spacing: -1px; font-variant-numeric: tabular-nums; }
+.nt-fig text.pie-cs { font-size: 12.5px; font-weight: 400; fill: var(--ink2); }
+.nt-fig text.pie-h { font-size: 11.5px; font-weight: 600; fill: var(--ink2); letter-spacing: .3px; }
+.nt-fig text.pie-tag { font-size: 10.5px; font-weight: 600; fill: #7136A1; }
+:root.dark .nt-fig text.pie-tag { fill: #C79DE8; }
+.nt-fig tspan.pie-n { font-weight: 600; fill: var(--pen); }

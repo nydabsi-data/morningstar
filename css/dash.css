@@ -20,6 +20,7 @@
   --good: #16A34A;
   --shadow: 0 1px 2px rgba(20, 20, 40, .04), 0 8px 24px rgba(20, 20, 40, .04);
   --r: 18px;
+  --frame: 16px; --gap: 20px; --pad: 22px; --px: 28px;
   font-family: 'Plus Jakarta Sans', 'IBM Plex Sans Thai', system-ui, sans-serif;
   color: var(--ink);
 }
@@ -55,13 +56,13 @@ svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width:
 /* Shell */
 .shell {
   display: grid; grid-template-columns: 264px minmax(0, 1fr);
-  gap: 14px; padding: 14px;
+  gap: var(--frame); padding: var(--frame);
   width: 100%; min-height: 100vh; min-height: 100dvh;
 }
 
 /* Sidebar: a floating panel that stays in view while the page scrolls */
-.side { display: flex; flex-direction: column; gap: 14px; padding: 22px 16px; background: var(--card); border-radius: 22px;
-  position: sticky; top: 14px; height: calc(100vh - 28px); height: calc(100dvh - 28px); overflow-y: auto;
+.side { display: flex; flex-direction: column; gap: 14px; padding: 24px 18px; background: var(--card); border-radius: 22px;
+  position: sticky; top: var(--frame); height: calc(100vh - 2 * var(--frame)); height: calc(100dvh - 2 * var(--frame)); overflow-y: auto;
   box-shadow: 0 20px 50px rgba(0, 0, 0, .25); }
 .brand { display: flex; align-items: center; gap: 10px; text-decoration: none; color: var(--ink); padding: 2px 4px 8px; }
 .brand > span:last-child { font-size: 23px; padding-left: 2px; background: var(--pri-grad); -webkit-background-clip: text; background-clip: text; color: transparent; font-weight: 800; letter-spacing: -.02em; }
@@ -104,7 +105,7 @@ nav { display: flex; flex-direction: column; gap: 2px; overflow-y: auto; overflo
 
 /* Main */
 .main { background: color-mix(in srgb, var(--panel) 94%, transparent); min-width: 0; display: flex; flex-direction: column; border-radius: 22px; overflow: hidden; box-shadow: 0 20px 50px rgba(0, 0, 0, .25); -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); }
-.top { display: flex; align-items: center; gap: 16px; padding: 20px 28px; background: var(--card); border-bottom: 1px solid var(--line); }
+.top { display: flex; align-items: center; gap: 16px; padding: 20px var(--px); background: var(--card); border-bottom: 1px solid var(--line); }
 .menu-btn { display: none; }
 .hello h1 { margin: 0; font-size: 22px; font-weight: 600; letter-spacing: -.02em; }
 .hello p { margin: 2px 0 0; color: var(--ink2); font-size: 12px; }
@@ -120,12 +121,15 @@ nav { display: flex; flex-direction: column; gap: 2px; overflow-y: auto; overflo
 .seg button { min-width: 38px; height: 34px; padding: 0 8px; border: 0; border-radius: 10px; background: none; font-size: 12px; font-weight: 700; letter-spacing: .04em; color: var(--ink2); }
 .seg button.on { background: var(--pri-grad); color: var(--on-pri); }
 
-#view { padding: 20px 28px 28px; }
-.grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) minmax(300px, .95fr); gap: 16px; align-items: start; }
-.col-r { grid-column: 3; grid-row: 1 / span 3; display: flex; flex-direction: column; gap: 16px; }
+#view { padding: var(--gap) var(--px) calc(var(--px) + env(safe-area-inset-bottom)); }
+.grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) minmax(300px, .95fr); gap: var(--gap); align-items: start; }
+.col-r { grid-column: 3; grid-row: 1 / span 3; display: flex; flex-direction: column; gap: var(--gap); }
 .span2 { grid-column: 1 / span 2; }
-.card { background: var(--card); border-radius: var(--r); padding: 18px 18px 16px; box-shadow: var(--shadow); min-width: 0; }
-.c-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 10px; }
+.card { background: var(--card); border-radius: var(--r); padding: var(--pad); box-shadow: var(--shadow); min-width: 0; }
+/* The two top cards share one height; their footer sits on the bottom edge */
+.grid > .card.eq { display: flex; flex-direction: column; align-self: stretch; }
+.card.eq .row-end, .card.eq .legend { margin-top: auto; }
+.c-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 12px; }
 .c-head h2 { margin: 0; font-size: 17px; font-weight: 600; letter-spacing: -.01em; }
 .kebab { border: 0; background: none; color: var(--muted); padding: 4px; border-radius: 8px; }
 .kebab:hover { background: var(--panel); }
@@ -249,48 +253,44 @@ nav { display: flex; flex-direction: column; gap: 2px; overflow-y: auto; overflo
 
 /* Responsive */
 /* Large screens: more air, wider schedule column */
+/* Spacing scale per screen: --frame = outer frame + gap between the two panels, --gap = between cards, --pad = inside cards, --px = page side padding */
 @media (min-width: 1700px) {
+  :root { --frame: 20px; --gap: 24px; --pad: 24px; --px: 36px; }
   .shell { grid-template-columns: 288px minmax(0, 1fr); }
-  .top { padding: 22px 40px; }
-  #view { padding: 24px 40px 40px; }
-  .grid { gap: 20px; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) minmax(380px, .9fr); }
-  .col-r { gap: 20px; }
+  .grid { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) minmax(380px, .9fr); }
   .chart svg { max-height: 320px; }
 }
 /* Laptops: two columns, the right column moves below */
 @media (max-width: 1280px) {
+  :root { --gap: 18px; --px: 24px; }
   .grid { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
   .col-r { grid-column: 1 / span 2; grid-row: auto; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: start; }
 }
-/* Tablets and phones: the sidebar becomes a drawer (☰) */
+/* Tablets: the sidebar becomes a drawer (☰) */
 @media (max-width: 1024px) {
-  .shell { grid-template-columns: minmax(0, 1fr); padding: 10px; }
-  .side { position: fixed; inset: 0 auto 0 0; width: 280px; height: auto; border-radius: 0 22px 22px 0; z-index: 40; transform: translateX(-105%); transition: transform .25s; box-shadow: 10px 0 40px rgba(0, 0, 0, .15); border-right: 0; padding-top: max(24px, env(safe-area-inset-top)); padding-bottom: max(24px, env(safe-area-inset-bottom)); }
+  :root { --frame: 12px; --gap: 16px; --pad: 20px; --px: 20px; }
+  .shell { grid-template-columns: minmax(0, 1fr); }
+  .side { position: fixed; inset: 0 auto 0 0; width: 280px; height: auto; border-radius: 0 22px 22px 0; z-index: 40; transform: translateX(-105%); transition: transform .25s; box-shadow: 10px 0 40px rgba(0, 0, 0, .15); padding-top: max(24px, env(safe-area-inset-top)); padding-bottom: max(24px, env(safe-area-inset-bottom)); }
   .side.open { transform: none; }
   .scrim { position: fixed; inset: 0; z-index: 39; background: rgba(15, 15, 25, .3); display: none; }
   .side.open + .scrim { display: block; }
   .menu-btn { display: grid; }
-  .top { padding: max(16px, env(safe-area-inset-top)) max(20px, env(safe-area-inset-right)) 16px max(20px, env(safe-area-inset-left)); }
-  #view { padding: 18px max(20px, env(safe-area-inset-right)) calc(24px + env(safe-area-inset-bottom)) max(20px, env(safe-area-inset-left)); }
+  .top { padding: max(16px, env(safe-area-inset-top)) max(var(--px), env(safe-area-inset-right)) 16px max(var(--px), env(safe-area-inset-left)); }
 }
-/* Phones: one column */
+/* Phones: one column, edge to edge, the gradient moves into the header */
 @media (max-width: 720px) {
-  .top { flex-wrap: wrap; gap: 10px; padding: max(14px, env(safe-area-inset-top)) 16px 14px; }
+  :root { --frame: 0px; --gap: 12px; --pad: 18px; --px: 12px; }
+  .main { border-radius: 0; box-shadow: none; }
+  .top { flex-wrap: wrap; gap: 10px; padding: max(14px, env(safe-area-inset-top)) 16px 18px; background: var(--page-grad); color: #fff; border-bottom: 0; }
   .hello { order: 3; width: 100%; }
   .hello h1 { font-size: 20px; }
   .me-t, .top-r > [data-act] { display: none; }
-  #view { padding: 14px 14px calc(24px + env(safe-area-inset-bottom)); }
-  .grid, .col-r { grid-template-columns: minmax(0, 1fr); gap: 14px; }
+  .grid, .col-r { grid-template-columns: minmax(0, 1fr); }
   .span2, .col-r { grid-column: 1; }
+  .card { border-radius: 16px; }
   .bars, .bar-x { gap: 5px; }
   .bar b em { left: 4px; font-size: 9px; }
   .chart .yl { font-size: 16px; }
-}
-/* Phones: edge to edge, the gradient moves into the header */
-@media (max-width: 720px) {
-  .shell { padding: 0; }
-  .main { border-radius: 0; box-shadow: none; }
-  .top { background: var(--page-grad); color: #fff; border-bottom: 0; }
   .top .hello p { color: rgba(255, 255, 255, .75); }
   .top .ic-btn, .top .seg, .top .theme-sw { background: rgba(255, 255, 255, .12); border-color: rgba(255, 255, 255, .18); color: #fff; }
   .top .seg button, .top .theme-sw button { color: rgba(255, 255, 255, .8); }

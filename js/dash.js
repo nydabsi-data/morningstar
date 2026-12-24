@@ -105,7 +105,7 @@
     const n = 48, on = Math.round(pct / 100 * n);
     const tag = cur == null ? [L('ยังไม่มีคะแนน', 'No scores yet'), 'soft'] : pct >= 80 ? [L('ยอดเยี่ยม', 'Excellent'), ''] : pct >= PASS ? [L('ดี', 'Good'), ''] : [L('ต้องฝึกเพิ่ม', 'Needs practice'), 'soft'];
     const diff = cur != null && prev != null ? Math.round(cur - prev) : null;
-    return '<section class="card"><div class="c-head"><h2>' + L('ความพร้อมโดยรวม', 'Overall readiness') + '</h2><a class="kebab" href="#log" aria-label="' + L('ดูบันทึก', 'View log') + '">' + ic('<circle cx="12" cy="5" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="12" cy="19" r="1"/>') + '</a></div>' +
+    return '<section class="card eq"><div class="c-head"><h2>' + L('ความพร้อมโดยรวม', 'Overall readiness') + '</h2><a class="kebab" href="#log" aria-label="' + L('ดูบันทึก', 'View log') + '">' + ic('<circle cx="12" cy="5" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="12" cy="19" r="1"/>') + '</a></div>' +
       '<p class="c-sub">' + L('คะแนนเฉลี่ยจากการทำโจทย์และสอบจำลองใน 30 วันล่าสุด', 'Average score from practice and mock exams in the last 30 days') + '</p>' +
       '<div class="ticks">' + Array.from({ length: n }, (_, i) => '<i' + (i < on ? ' class="on"' : '') + '></i>').join('') +
       (cur != null ? '<span class="pin" style="left:' + pct + '%"></span>' : '') + '</div>' +
@@ -121,7 +121,7 @@
     const by = KIND.map((k) => ({ k, n: logs.filter((l) => l.kind === k.id).length }));
     const tot = logs.length;
     const bar = tot ? by.filter((x) => x.n).map((x) => '<span class="' + x.k.cls + '" style="flex:' + x.n + '" title="' + nm(x.k) + ' ' + x.n + '"></span>').join('') : '<span class="s0"></span>';
-    return '<section class="card"><div class="c-head"><h2>' + L('สถานะการเรียนเดือนนี้', 'Study status this month') + '</h2><button class="kebab" data-act="add-log" aria-label="' + L('เพิ่มบันทึก', 'Add entry') + '">' + ic('<path d="M12 5v14M5 12h14"/>') + '</button></div>' +
+    return '<section class="card eq"><div class="c-head"><h2>' + L('สถานะการเรียนเดือนนี้', 'Study status this month') + '</h2><button class="kebab" data-act="add-log" aria-label="' + L('เพิ่มบันทึก', 'Add entry') + '">' + ic('<path d="M12 5v14M5 12h14"/>') + '</button></div>' +
       '<div class="big">' + tot + '<small>' + L('ครั้ง', tot === 1 ? 'session' : 'sessions') + ' · ' + hrs(mins) + ' ' + L('ชม.', 'h') + '</small></div>' +
       '<div class="stack">' + bar + '</div>' +
       '<div class="legend">' + by.map((x) => '<div><i class="sw" style="background:' + x.k.c + '"></i>' + nm(x.k) + '<small>' + (tot ? Math.round(x.n / tot * 100) : 0) + '%</small></div>').join('') + '</div></section>';

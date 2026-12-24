@@ -427,4 +427,38 @@
   }
 
   window.STUDY = { render };
+
+  /* Every "→" on the site is shown as a rounded chevron icon (user request 2026-12-24).
+     HTML text: <span class="arw">; inside SVG figures (no HTML allowed): a "›" tspan. */
+  const ARW_SKIP = /^(SCRIPT|STYLE|TEXTAREA|INPUT|title)$/;
+  function arrows(root) {
+    if (!root) return;
+    if (root.nodeType === 3) root = root.parentNode;
+    if (!root || root.nodeType !== 1 || !root.textContent.includes('→')) return;
+    const w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT), list = [];
+    while (w.nextNode()) if (w.currentNode.nodeValue.includes('→')) list.push(w.currentNode);
+    list.forEach((n) => {
+      const p = n.parentNode;
+      if (!p || ARW_SKIP.test(p.nodeName) || (p.closest && p.closest('[contenteditable]'))) return;
+      const svg = p.closest && p.closest('svg'), frag = document.createDocumentFragment();
+      n.nodeValue.split('→').forEach((s, i) => {
+        if (i) {
+          let ic;
+          if (svg) { ic = document.createElementNS('http://www.w3.org/2000/svg', 'tspan'); ic.setAttribute('class', 'arw-t'); ic.textContent = '›'; }
+          else { ic = document.createElement('span'); ic.className = 'arw'; ic.setAttribute('aria-hidden', 'true'); }
+          frag.appendChild(ic);
+        }
+        if (s) frag.appendChild(document.createTextNode(s));
+      });
+      p.replaceChild(frag, n);
+    });
+  }
+  function arrowsOn() {
+    arrows(document.body);
+    new MutationObserver((ms) => ms.forEach((m) => {
+      if (m.type === 'characterData') arrows(m.target);
+      else m.addedNodes.forEach(arrows);
+    })).observe(document.body, { childList: true, subtree: true, characterData: true });
+  }
+  if (document.body) arrowsOn(); else document.addEventListener('DOMContentLoaded', arrowsOn);
 })();

@@ -10,7 +10,7 @@
   'use strict';
 
   /* ---------- Content (loaded once, the first time a subject is opened) ---------- */
-  const CONTENT_V = '15';                       // bump after every edit of data/content.js
+  const CONTENT_V = '16';                       // bump after every edit of data/content.js
   let content = null, loadingP = null;
   function loadContent() {
     if (content) return Promise.resolve();
@@ -127,6 +127,9 @@
     /* 'ppl: Wikipedia_Title | name | role | note' = person card; the photo comes from Wikipedia when the page opens */
     ppl: (r) => '<div class="nt-ppl">' + r.map((x) => { const p = x.split('|').map((y) => y.trim());
       return '<figure class="nt-person"' + (p[0] ? ' data-wiki="' + esc(p[0]) + '"' : '') + '><div class="ph"><span>' + esc((p[1] || '').replace(/[^A-Za-zก-๙ ]/g, '').split(' ').map((w) => w[0] || '').join('').slice(0, 2)) + '</span></div><figcaption><b>' + esc(p[1] || '') + '</b>' + (p[2] ? '<small>' + esc(p[2]) + '</small>' : '') + (p[3] ? '<span>' + esc(p.slice(3).join(' | ')) + '</span>' : '') + '</figcaption></figure>'; }).join('') + '</div>',
+    /* 'photo: File:Name.jpg | caption' = real photo from Wikimedia Commons (free licence), loaded with its credit when the page opens */
+    photo: (r) => '<div class="nt-photos' + (r.length === 1 ? ' one' : '') + '">' + r.map((x) => { const p = x.split('|').map((y) => y.trim());
+      return '<figure class="nt-photo" data-file="' + esc(p[0]) + '"><div class="pimg"></div>' + (p[1] ? '<figcaption>' + esc(p.slice(1).join(' | ')) + '</figcaption>' : '<figcaption></figcaption>') + '</figure>'; }).join('') + '</div>',
   };
   const SINGLE = {
     vs: (s) => '<div class="nt-vs">' + s.split('|').slice(0, 2).map((x) => { const p = lead(x.trim(), 50); return '<div><b>' + esc(p ? p[0] : '') + '</b><p>' + esc(p ? p[1] : x.trim()) + '</p></div>'; }).join('<i>VS</i>') + '</div>',
@@ -136,12 +139,13 @@
     globe: (s) => '<div class="nt-globe" data-set="' + esc(s.trim() || 'geo') + '"></div>',     // 'globe: geo' / 'globe: war' = 3D globe (js/globe.js)
     plane3d: (s) => '<div class="nt-plane3d" data-set="' + esc(s.trim() || 'airbus') + '"></div>',   // 'plane3d: airbus' = 3D aircraft viewer (js/plane3d.js)
   };
-  const KIND_RE = /^(tbl|step|card|vs|qa|tip|key|ppl|globe|plane3d):\s*/i;
+  const KIND_RE = /^(tbl|step|card|vs|qa|tip|key|ppl|photo|globe|plane3d):\s*/i;
   function bodyHtml(lines) {
     let html = '', list = false, open = false, n = 0, grp = null, rows = [];
     const flush = () => { if (grp) { html += GROUPS[grp](rows); grp = null; rows = []; } };
     const endList = () => { if (list) { html += '</ul>'; list = false; } flush(); };
     const sec = (cls) => { endList(); if (open) html += '</div>'; html += '<div class="nt-sec hl' + (n++ % 5) + (cls ? ' ' + cls : '') + '">'; open = true; };
+    const wide = () => { const k = html.lastIndexOf('<div class="nt-sec'); if (k >= 0 && !html.slice(k, k + 80).includes('nt-wide')) html = html.slice(0, k) + html.slice(k).replace('class="nt-sec', 'class="nt-sec nt-wide'); };   // full-width section (globe, 3D, photos, wide figures)
     (Array.isArray(lines) ? lines : [lines]).forEach((raw) => {
       const t = String(raw == null ? '' : raw);
       const isLi = /^\s*-\s+/.test(t), km = t.match(KIND_RE), kind = km ? km[1].toLowerCase() : null;
@@ -157,8 +161,8 @@
       if (!open && t.trim()) sec('');
       if (kind) {
         const s = t.replace(KIND_RE, '');
+        if (kind === 'globe' || kind === 'plane3d' || kind === 'photo') wide();
         if (GROUPS[kind]) { grp = kind; rows.push(s); return; }
-        if (kind === 'globe' || kind === 'plane3d') { const k = html.lastIndexOf('<div class="nt-sec'); if (k >= 0) html = html.slice(0, k) + html.slice(k).replace('class="nt-sec', 'class="nt-sec nt-wide'); }
         html += SINGLE[kind](s);
         return;
       }
@@ -171,6 +175,7 @@
         html += '<div class="st-note nt-box">' + (p ? '<small class="nt-tag">' + esc(p[0]) + '</small>' + esc(p[1]) : esc(s)) + '</div>';
       } else if (/^fig:\s*/i.test(t)) {
         const fp = t.replace(/^fig:\s*/i, '').split('|'), svg = (window.MS_FIGS || {})[fp[0].trim()];
+        if (svg && svg.includes('fig-wide')) wide();
         if (svg) html += '<figure class="nt-fig">' + svg + (fp[1] ? '<figcaption>' + esc(fp.slice(1).join('|').trim()) + '</figcaption>' : '') + '</figure>';
       } else if (/^img:\s*/i.test(t)) html += '<figure class="st-img"><img src="' + esc(t.replace(/^img:\s*/i, '').trim()) + '" alt="" loading="lazy"></figure>';
       else if (/^(ตัวอย่าง|Example)/i.test(t)) {
@@ -249,8 +254,37 @@
   window.MSWiki = { photos };
   let globeP = null, planeP = null;
   const lazy = (src, done) => new Promise((ok, bad) => { const s = document.createElement('script'); s.src = src; s.onload = ok; s.onerror = () => { done(); bad(); }; document.head.appendChild(s); });
+  /* Wikimedia Commons photo + credit (artist · licence), cached a week */
+  const CKEY = 'ms_cm_v2';
+  let CM = {};
+  try { CM = JSON.parse(localStorage.getItem(CKEY) || '{}'); } catch (e) { /* ignore */ }
+  function commons(file) {
+    const hit = CM[file];
+    if (hit && Date.now() - hit.t < 7 * 864e5) return Promise.resolve(hit);
+    const u = 'https://commons.wikimedia.org/w/api.php?action=query&format=json&origin=*&prop=imageinfo&iiprop=url|extmetadata&iiextmetadatafilter=LicenseShortName|Artist&iiurlwidth=960&titles=' + encodeURIComponent(file);
+    return fetch(u).then((r) => r.ok ? r.json() : null).then((j) => {
+      const pg = j && j.query && j.query.pages ? Object.values(j.query.pages)[0] : null, ii = pg && pg.imageinfo ? pg.imageinfo[0] : null;
+      if (!ii) return null;
+      const md = ii.extmetadata || {}, strip = (s) => String(s || '').replace(/<[^>]*>/g, '').replace(/\s+/g, ' ').trim();
+      const v = { src: ii.thumburl || ii.url, orig: ii.url, url: ii.descriptionurl, by: strip(md.Artist && md.Artist.value).replace(/\(?https?:\/\/\S+\)?/g, '').trim().slice(0, 60), lic: strip(md.LicenseShortName && md.LicenseShortName.value), t: Date.now() };
+      CM[file] = v; try { localStorage.setItem(CKEY, JSON.stringify(CM)); } catch (e) { /* ignore */ }
+      return v;
+    }).catch(() => null);
+  }
+  function commonsFill(f) {
+    if (f.dataset.done) return; f.dataset.done = '1';
+    commons(f.dataset.file).then((v) => {
+      if (!v || !v.src) { f.classList.add('nt-photo-off'); return; }
+      f.querySelector('.pimg').innerHTML = '<a href="' + esc(v.url) + '" target="_blank" rel="noopener"><img src="' + esc(v.src) + '" alt="' + esc(f.querySelector('figcaption').textContent) + '" loading="lazy" referrerpolicy="no-referrer"></a>';
+      const img = f.querySelector('.pimg img');   // thumbnail failed (busy server) → try the original file once, then hide
+      img.addEventListener('error', () => { if (v.orig && img.src !== v.orig && !img.dataset.retry) { img.dataset.retry = '1'; img.src = v.orig; } else f.classList.add('nt-photo-off'); });
+      f.querySelector('figcaption').insertAdjacentHTML('beforeend', '<small class="nt-credit">' + L('ภาพ: ', 'Photo: ') + esc(v.by || 'Wikimedia Commons') + (v.lic ? ' · ' + esc(v.lic) : '') + ' · Wikimedia Commons</small>');
+    });
+  }
+  window.MSCommons = { fill: commonsFill };
   function hydrate(root) {
     photos(root);
+    root.querySelectorAll(".nt-photo[data-file]").forEach(commonsFill);
     if (root.querySelector('.nt-plane3d')) {
       if (!planeP) planeP = lazy('js/plane3d.js?v=1', () => { planeP = null; });
       planeP.then(() => window.MSPlane3D && window.MSPlane3D.mount(root)).catch(() => { /* offline */ });

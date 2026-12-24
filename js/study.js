@@ -101,27 +101,54 @@
     el.innerHTML = html;
   }
 
-  /* ---------- Learn: one lesson ---------- */
+  /* ---------- Learn: one lesson (notebook style) ----------
+     each "## " heading opens a note block with its own highlighter colour;
+     "> label: text" = formula box with a small tag; "- term: text" = highlighted term;
+     a paragraph starting with "ตัวอย่าง" = example box; sections about mistakes / memory tips = Quick notes box */
+  const QUICK_RE = /ข้อผิดพลาด|ช่วยจำ|ข้อควรรู้|mistake|remember/i;
+  function lead(t, max) {            // split "label: rest" when the label is short and is not part of a formula
+    const k = t.indexOf(': ');
+    if (k < 1 || k > max) return null;
+    const a = t.slice(0, k);
+    return /[=<>]/.test(a) ? null : [a, t.slice(k + 2)];
+  }
   function bodyHtml(lines) {
-    let html = '', list = false;
+    let html = '', list = false, open = false, n = 0;
+    const endList = () => { if (list) { html += '</ul>'; list = false; } };
+    const sec = (cls) => { endList(); if (open) html += '</div>'; html += '<div class="nt-sec hl' + (n++ % 5) + (cls ? ' ' + cls : '') + '">'; open = true; };
     (Array.isArray(lines) ? lines : [lines]).forEach((raw) => {
       const t = String(raw == null ? '' : raw);
       const isLi = /^\s*-\s+/.test(t);
-      if (list && !isLi) { html += '</ul>'; list = false; }
-      if (isLi) { if (!list) { html += '<ul>'; list = true; } html += '<li>' + esc(t.replace(/^\s*-\s+/, '')) + '</li>'; }
-      else if (/^##\s*/.test(t)) html += '<h3>' + esc(t.replace(/^##\s*/, '')) + '</h3>';
-      else if (/^>\s*/.test(t)) html += '<div class="st-note">' + esc(t.replace(/^>\s*/, '')) + '</div>';
-      else if (/^img:\s*/i.test(t)) html += '<figure class="st-img"><img src="' + esc(t.replace(/^img:\s*/i, '').trim()) + '" alt="" loading="lazy"></figure>';
-      else if (t.trim()) html += '<p>' + esc(t) + '</p>';
+      if (!isLi) endList();
+      if (/^##\s*/.test(t)) {
+        const h = t.replace(/^##\s*/, '');
+        sec(QUICK_RE.test(h) ? 'nt-quick' + (/ข้อผิดพลาด|mistake/i.test(h) ? ' nt-warn' : '') : '');
+        html += '<h3><span>' + esc(h) + '</span></h3>';
+        return;
+      }
+      if (!open && t.trim()) sec('');
+      if (isLi) {
+        if (!list) { html += '<ul>'; list = true; }
+        const s = t.replace(/^\s*-\s+/, ''), p = lead(s, 40);
+        html += '<li>' + (p ? '<b class="nt-term">' + esc(p[0]) + '</b> ' + esc(p[1]) : esc(s)) + '</li>';
+      } else if (/^>\s*/.test(t)) {
+        const s = t.replace(/^>\s*/, ''), p = lead(s, 34);
+        html += '<div class="st-note nt-box">' + (p ? '<small class="nt-tag">' + esc(p[0]) + '</small>' + esc(p[1]) : esc(s)) + '</div>';
+      } else if (/^img:\s*/i.test(t)) html += '<figure class="st-img"><img src="' + esc(t.replace(/^img:\s*/i, '').trim()) + '" alt="" loading="lazy"></figure>';
+      else if (/^(ตัวอย่าง|Example)/i.test(t)) {
+        const p = lead(t, 60);
+        html += '<div class="nt-ex"><small class="nt-tag">' + esc(p ? p[0] : L('ตัวอย่าง', 'Example')) + '</small>' + esc(p ? p[1] : t) + '</div>';
+      } else if (t.trim()) html += '<p>' + esc(t) + '</p>';
     });
-    return html + (list ? '</ul>' : '');
+    endList();
+    return html + (open ? '</div>' : '');
   }
   function renderRead(el, s, id) {
     const c = C(s.id), i = c.learn.findIndex((l, k) => String(l.id || k) === id), l = c.learn[i];
     if (!l) { location.replace('#subject/' + s.id); return; }
     const prev = c.learn[i - 1], next = c.learn[i + 1], href = (x, k) => '#subject/' + s.id + '/read/' + encodeURIComponent(x.id || k);
     el.innerHTML = back('#subject/' + s.id, H.nm(s)) +
-      '<section class="card st-read"><small class="st-kick">' + esc(H.nm(s)) + ' · ' + L('บทเรียน ', 'Lesson ') + (i + 1) + ' / ' + c.learn.length + '</small><h2>' + esc(tName(l)) + '</h2>' + bodyHtml(l.body) + '</section>' +
+      '<section class="card st-read nt-paper"><small class="st-kick">' + esc(H.nm(s)) + ' · ' + L('บทเรียน ', 'Lesson ') + (i + 1) + ' / ' + c.learn.length + '</small><h2><span>' + esc(tName(l)) + '</span></h2><div class="nt-cols">' + bodyHtml(l.body) + '</div></section>' +
       '<div class="st-pn">' + (prev ? '<a class="btn-g" href="' + href(prev, i - 1) + '">← ' + esc(tName(prev)) + '</a>' : '<span></span>') +
       (next ? '<a class="btn-p" href="' + href(next, i + 1) + '">' + esc(tName(next)) + ' →</a>' : '<a class="btn-p" href="#subject/' + s.id + '/exam">' + L('ไปทำข้อสอบ', 'Go to exams') + ' →</a>') + '</div>';
   }

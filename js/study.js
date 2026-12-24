@@ -10,7 +10,7 @@
   'use strict';
 
   /* ---------- Content (loaded once, the first time a subject is opened) ---------- */
-  const CONTENT_V = '10';                       // bump after every edit of data/content.js
+  const CONTENT_V = '13';                       // bump after every edit of data/content.js
   let content = null, loadingP = null;
   function loadContent() {
     if (content) return Promise.resolve();
@@ -87,7 +87,7 @@
     if (tab === 'learn') {
       html += c.learn.length
         ? '<div class="st-units">' + c.learn.map((l, i) => '<a class="card st-tile" href="#subject/' + s.id + '/read/' + encodeURIComponent(l.id || i) + '"><i class="st-num">' + (i + 1) + '</i><span><b>' + esc(tName(l)) + '</b><small>' +
-            (l.sub ? esc(l.sub) : L('อ่านบทเรียน', 'Read the lesson')) + '</small></span>' + ic('<path d="m9 6 6 6-6 6"/>') + '</a>').join('') + '</div>'
+            (l.sub ? esc(l.sub) : l.cards ? esc(l.cards.map(tName).join(' · ')) : L('อ่านบทเรียน', 'Read the lesson')) + '</small></span>' + ic('<path d="m9 6 6 6-6 6"/>') + '</a>').join('') + '</div>'
         : emptyBox(L('ยังไม่มีบทเรียน', 'No lessons yet'), L('บทเรียนของวิชานี้จะแสดงที่นี่เมื่อเพิ่มเนื้อหาแล้ว', 'Lessons for this subject will show here once they are added'));
     } else {
       const nQ = c.exam.reduce((t, x) => t + x.questions.filter(okQ).length, 0), mb = P.best['mock-' + s.id];
@@ -124,14 +124,19 @@
     tbl: (r) => '<div class="nt-tblw"><table class="nt-tbl"><thead><tr>' + cells(r[0], 'th') + '</tr></thead><tbody>' + r.slice(1).map((x) => '<tr>' + cells(x, 'td') + '</tr>').join('') + '</tbody></table></div>',
     step: (r) => '<ol class="nt-steps">' + r.map((x) => '<li>' + termHtml(x, 40) + '</li>').join('') + '</ol>',
     card: (r) => '<div class="nt-cards">' + r.map((x) => { const p = x.split('|').map((y) => y.trim()); return '<div class="nt-card"><small>' + esc(p[0]) + '</small><b>' + esc(p[1] || '') + '</b>' + (p[2] ? '<span>' + esc(p.slice(2).join(' | ')) + '</span>' : '') + '</div>'; }).join('') + '</div>',
+    /* 'ppl: Wikipedia_Title | name | role | note' = person card; the photo comes from Wikipedia when the page opens */
+    ppl: (r) => '<div class="nt-ppl">' + r.map((x) => { const p = x.split('|').map((y) => y.trim());
+      return '<figure class="nt-person"' + (p[0] ? ' data-wiki="' + esc(p[0]) + '"' : '') + '><div class="ph"><span>' + esc((p[1] || '').replace(/[^A-Za-zก-๙ ]/g, '').split(' ').map((w) => w[0] || '').join('').slice(0, 2)) + '</span></div><figcaption><b>' + esc(p[1] || '') + '</b>' + (p[2] ? '<small>' + esc(p[2]) + '</small>' : '') + (p[3] ? '<span>' + esc(p.slice(3).join(' | ')) + '</span>' : '') + '</figcaption></figure>'; }).join('') + '</div>',
   };
   const SINGLE = {
     vs: (s) => '<div class="nt-vs">' + s.split('|').slice(0, 2).map((x) => { const p = lead(x.trim(), 50); return '<div><b>' + esc(p ? p[0] : '') + '</b><p>' + esc(p ? p[1] : x.trim()) + '</p></div>'; }).join('<i>VS</i>') + '</div>',
     qa: (s) => { const k = s.indexOf('|'); return '<div class="nt-qa"><p><i>Q</i>' + esc(k < 0 ? s : s.slice(0, k).trim()) + '</p>' + (k < 0 ? '' : '<p><i>A</i>' + esc(s.slice(k + 1).trim()) + '</p>') + '</div>'; },
     tip: (s) => '<div class="nt-tip">' + termHtml(s, 30) + '</div>',
     key: (s) => '<div class="nt-keys">' + s.split(/\s*[·|]\s*/).filter(Boolean).map((x) => '<span>' + esc(x) + '</span>').join('') + '</div>',
+    globe: (s) => '<div class="nt-globe" data-set="' + esc(s.trim() || 'geo') + '"></div>',     // 'globe: geo' / 'globe: war' = 3D globe (js/globe.js)
+    plane3d: (s) => '<div class="nt-plane3d" data-set="' + esc(s.trim() || 'airbus') + '"></div>',   // 'plane3d: airbus' = 3D aircraft viewer (js/plane3d.js)
   };
-  const KIND_RE = /^(tbl|step|card|vs|qa|tip|key):\s*/i;
+  const KIND_RE = /^(tbl|step|card|vs|qa|tip|key|ppl|globe|plane3d):\s*/i;
   function bodyHtml(lines) {
     let html = '', list = false, open = false, n = 0, grp = null, rows = [];
     const flush = () => { if (grp) { html += GROUPS[grp](rows); grp = null; rows = []; } };
@@ -143,15 +148,18 @@
       if (!isLi) { if (list) { html += '</ul>'; list = false; } }
       if (grp && kind !== grp) flush();
       if (/^##\s*/.test(t)) {
-        const h = t.replace(/^##\s*/, '');
-        sec(QUICK_RE.test(h) ? 'nt-quick' + (/ข้อผิดพลาด|mistake/i.test(h) ? ' nt-warn' : '') : '');
+        /* '## title {purple}' = colour the whole section (e.g. Thai Airways purple) */
+        const cm = t.match(/\s*\{(purple)\}\s*$/), h = t.replace(/^##\s*/, '').replace(/\s*\{purple\}\s*$/, '');
+        sec((QUICK_RE.test(h) ? 'nt-quick' + (/ข้อผิดพลาด|mistake/i.test(h) ? ' nt-warn' : '') : '') + (cm ? ' nt-c-' + cm[1] : ''));
         html += '<h3 data-n="' + n + '"><span>' + esc(h) + '</span></h3>';
         return;
       }
       if (!open && t.trim()) sec('');
       if (kind) {
         const s = t.replace(KIND_RE, '');
-        if (GROUPS[kind]) { grp = kind; rows.push(s); } else html += SINGLE[kind](s);
+        if (GROUPS[kind]) { grp = kind; rows.push(s); return; }
+        if (kind === 'globe' || kind === 'plane3d') { const k = html.lastIndexOf('<div class="nt-sec'); if (k >= 0) html = html.slice(0, k) + html.slice(k).replace('class="nt-sec', 'class="nt-sec nt-wide'); }
+        html += SINGLE[kind](s);
         return;
       }
       if (isLi) {
@@ -173,16 +181,81 @@
     endList();
     return html + (open ? '</div>' : '');
   }
-  function renderRead(el, s, id) {
-    const c = C(s.id), i = c.learn.findIndex((l, k) => String(l.id || k) === id), l = c.learn[i];
-    if (!l) { location.replace('#subject/' + s.id); return; }
-    const prev = c.learn[i - 1], next = c.learn[i + 1], href = (x, k) => '#subject/' + s.id + '/read/' + encodeURIComponent(x.id || k);
+  /* A lesson can be a topic with cards: { id, title, cards: [ { id, title, en, note, body: [...] }, ... ] }
+     → its page shows one big card per item; each card opens like a normal lesson. */
+  function findLesson(c, id) {
+    const i = c.learn.findIndex((l, k) => String(l.id || k) === id);
+    if (i >= 0) return { l: c.learn[i], list: c.learn, i, parent: null };
+    for (const p of c.learn) {
+      const j = (p.cards || []).findIndex((x) => String(x.id) === id);
+      if (j >= 0) return { l: p.cards[j], list: p.cards, i: j, parent: p };
+    }
+    return null;
+  }
+  function renderTopic(el, s, l, i, c) {
+    const href = (x) => '#subject/' + s.id + '/read/' + encodeURIComponent(x.id);
     el.innerHTML = back('#subject/' + s.id, H.nm(s)) +
-      '<section class="card st-read nt-paper' + (l.look ? ' nt-look-' + esc(l.look) : '') + '">' + zoomBar() + '<div class="nt-zoom"><small class="st-kick">' + esc(H.nm(s)) + ' · ' + L('บทเรียน ', 'Lesson ') + (i + 1) + ' / ' + c.learn.length + '</small><h2><span>' + esc(tName(l)) + '</span></h2><div class="nt-cols">' + bodyHtml(l.body) + '</div></div></section>' +
+      '<section class="card st-topic"><small class="st-kick">' + esc(H.nm(s)) + ' · ' + L('บทเรียน ', 'Lesson ') + (i + 1) + ' / ' + c.learn.length + '</small><h2>' + esc(tName(l)) + '</h2>' +
+      (l.note ? '<p class="st-topic-note">' + esc(l.note) + '</p>' : '') +
+      '<div class="st-topic-cards">' + l.cards.map((x) => '<a class="card st-tcard" href="' + href(x) + '"><b>' + esc(tName(x)) + '</b><small>' + esc(x.note || '') + '</small>' +
+        '<i>' + ((x.body || []).length ? L('อ่านบทเรียน', 'Read') : L('ยังไม่มีเนื้อหา', 'Coming soon')) + ' →</i></a>').join('') + '</div></section>';
+    dropFab();
+  }
+  function renderRead(el, s, id) {
+    const c = C(s.id), f = findLesson(c, id);
+    if (!f) { location.replace('#subject/' + s.id); return; }
+    const { l, list, i, parent } = f;
+    if (!parent && Array.isArray(l.cards)) return renderTopic(el, s, l, i, c);
+    const prev = list[i - 1], next = list[i + 1], href = (x, k) => '#subject/' + s.id + '/read/' + encodeURIComponent(x.id || k);
+    const up = parent ? href(parent, 0) : '#subject/' + s.id, upName = parent ? tName(parent) : H.nm(s);
+    const body = Array.isArray(l.body) && l.body.length ? l.body : ['tip: ' + L('ยังไม่มีเนื้อหาในหัวข้อนี้ — เพิ่มได้ใน data/content.js', 'Nothing here yet.')];
+    el.innerHTML = back(up, upName) +
+      '<section class="card st-read nt-paper' + (l.look ? ' nt-look-' + esc(l.look) : '') + '">' + zoomBar() + '<div class="nt-zoom"><small class="st-kick">' + esc(H.nm(s)) + ' · ' + (parent ? esc(tName(parent)) + ' · ' + (i + 1) + ' / ' + list.length : L('บทเรียน ', 'Lesson ') + (i + 1) + ' / ' + list.length) + '</small><h2><span>' + esc(tName(l)) + '</span></h2><div class="nt-cols">' + bodyHtml(body) + '</div></div></section>' +
       '<div class="st-pn">' + (prev ? '<a class="btn-g" href="' + href(prev, i - 1) + '">← ' + esc(tName(prev)) + '</a>' : '<span></span>') +
-      (next ? '<a class="btn-p" href="' + href(next, i + 1) + '">' + esc(tName(next)) + ' →</a>' : '<a class="btn-p" href="#subject/' + s.id + '/exam">' + L('ไปทำข้อสอบ', 'Go to exams') + ' →</a>') + '</div>';
+      (next ? '<a class="btn-p" href="' + href(next, i + 1) + '">' + esc(tName(next)) + ' →</a>' : parent ? '<a class="btn-p" href="' + up + '">' + esc(upName) + ' →</a>' : '<a class="btn-p" href="#subject/' + s.id + '/exam">' + L('ไปทำข้อสอบ', 'Go to exams') + ' →</a>') + '</div>';
     dropFab(); document.body.insertAdjacentHTML('beforeend', quizFab(s, l, i));   // on body: .main has backdrop-filter, which would trap position:fixed
     bindZoom(el.querySelector('.nt-paper'));
+    hydrate(el);
+  }
+
+  /* ---------- Photos from Wikipedia (person cards) + 3D globe, filled in after a lesson renders ---------- */
+  const WKEY = 'ms_wiki_v1';
+  let WIKI = {};
+  try { WIKI = JSON.parse(localStorage.getItem(WKEY) || '{}'); } catch (e) { /* ignore */ }
+  function wikiPhoto(title) {
+    const hit = WIKI[title];
+    if (hit && Date.now() - hit.t < 7 * 864e5) return Promise.resolve(hit);
+    return fetch('https://en.wikipedia.org/api/rest_v1/page/summary/' + encodeURIComponent(title))
+      .then((r) => r.ok ? r.json() : null)
+      .then((j) => {
+        const v = { src: j && j.thumbnail ? j.thumbnail.source : '', url: j && j.content_urls ? j.content_urls.desktop.page : 'https://en.wikipedia.org/wiki/' + encodeURIComponent(title), t: Date.now() };
+        WIKI[title] = v; try { localStorage.setItem(WKEY, JSON.stringify(WIKI)); } catch (e) { /* ignore */ }
+        return v;
+      }).catch(() => null);
+  }
+  function photos(root) {
+    root.querySelectorAll('.nt-person[data-wiki]:not([data-done])').forEach((f) => {
+      f.dataset.done = '1';
+      wikiPhoto(f.dataset.wiki).then((v) => {
+        if (!v || !v.src) return;
+        const ph = f.querySelector('.ph');
+        ph.innerHTML = '<img src="' + esc(v.src) + '" alt="' + esc(f.querySelector('b').textContent) + '" loading="lazy" referrerpolicy="no-referrer">';
+        f.querySelector('figcaption').insertAdjacentHTML('beforeend', '<a class="nt-credit" href="' + esc(v.url) + '" target="_blank" rel="noopener">' + L('ภาพ: Wikipedia', 'Photo: Wikipedia') + '</a>');
+      });
+    });
+  }
+  window.MSWiki = { photos };
+  let globeP = null, planeP = null;
+  const lazy = (src, done) => new Promise((ok, bad) => { const s = document.createElement('script'); s.src = src; s.onload = ok; s.onerror = () => { done(); bad(); }; document.head.appendChild(s); });
+  function hydrate(root) {
+    photos(root);
+    if (root.querySelector('.nt-plane3d')) {
+      if (!planeP) planeP = lazy('js/plane3d.js?v=1', () => { planeP = null; });
+      planeP.then(() => window.MSPlane3D && window.MSPlane3D.mount(root)).catch(() => { /* offline */ });
+    }
+    if (!root.querySelector('.nt-globe')) return;
+    if (!globeP) globeP = lazy('js/globe.js?v=4', () => { globeP = null; });
+    globeP.then(() => window.MSGlobe && window.MSGlobe.mount(root)).catch(() => { /* offline */ });
   }
 
 
@@ -246,7 +319,7 @@
      questions: window.MS_QUIZ['<lesson id>'] (end of data/content.js) or lesson.quiz; best score key 'lq-<lesson id>' */
   const lessonQs = (l) => ((window.MS_QUIZ || {})[l.id] || l.quiz || []).filter(okQ);
   function renderLessonQuiz(el, s, path, id) {
-    const c = C(s.id), k = c.learn.findIndex((x, j) => String(x.id || j) === id), l = c.learn[k], qs = l ? lessonQs(l) : [];
+    const c = C(s.id), f = findLesson(c, id), l = f && f.l, k = f ? f.i : -1, qs = l ? lessonQs(l) : [];
     const read = '#subject/' + s.id + '/read/' + encodeURIComponent(id);
     if (!qs.length) { location.replace(l ? read : '#subject/' + s.id); return; }
     renderQuiz(el, s, path, null, { id: 'lq-' + (l.id || k), title: L('ควิซ', 'Quiz') + ' · ' + (l.title || ''), en: 'Quiz · ' + (l.en || l.title || ''), questions: qs.length > 10 ? qs.slice().sort(() => Math.random() - 0.5).slice(0, 10) : qs, back: read });

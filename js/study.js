@@ -1,0 +1,218 @@
+/* MORNING STAR - subject pages: "เรียนรู้" (learn) + "ทำข้อสอบ" (exam) for each subject.
+   Content comes from data/content.js (window.MS_CONTENT, filled in by the site owner; format is described there).
+   Routes (all under #subject/<id>):
+     #subject/<s>            -> learn tab          #subject/<s>/exam       -> exam tab
+     #subject/<s>/read/<id>  -> one learn lesson   #subject/<s>/quiz/<id>  -> one exam set
+     #subject/<s>/mock       -> mock exam: 20 random questions from every exam set of the subject
+   A finished exam is added to the study log through host.addLog, so the dashboard charts follow.
+   Best scores: localStorage ms_study_v1 = { best: { <exam set id | 'mock-<s>'>: pct } }. */
+(function () {
+  'use strict';
+
+  /* ---------- Content (loaded once, the first time a subject is opened) ---------- */
+  const CONTENT_V = '1';                       // bump after every edit of data/content.js
+  let content = null, loadingP = null;
+  function loadContent() {
+    if (content) return Promise.resolve();
+    if (loadingP) return loadingP;
+    loadingP = new Promise((ok, bad) => {
+      const s = document.createElement('script');
+      s.src = 'data/content.js?v=' + CONTENT_V;
+      s.onload = () => { content = window.MS_CONTENT || {}; ok(); };
+      s.onerror = () => { loadingP = null; bad(new Error('content')); };
+      document.head.appendChild(s);
+    });
+    return loadingP;
+  }
+  const C = (sid) => {
+    const c = (content && content[sid]) || {};
+    return { learn: Array.isArray(c.learn) ? c.learn : [], exam: (Array.isArray(c.exam) ? c.exam : []).filter((x) => x && Array.isArray(x.questions)) };
+  };
+
+  /* ---------- Progress ---------- */
+  const PKEY = 'ms_study_v1';
+  let P = { best: {} };
+  try { const r = localStorage.getItem(PKEY); if (r) P = Object.assign(P, JSON.parse(r)); } catch (e) { /* ignore */ }
+  const saveP = () => { try { localStorage.setItem(PKEY, JSON.stringify(P)); } catch (e) { /* ignore */ } };
+  const setBest = (k, pct) => { const was = P.best[k]; if (was == null || pct > was) { P.best[k] = pct; saveP(); return true; } return false; };
+
+  /* ---------- Helpers ---------- */
+  let H = null, lang = 'th';
+  const L = (th, en) => lang === 'en' ? en : th;
+  const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const ic = (d) => '<svg viewBox="0 0 24 24">' + d + '</svg>';
+  const shuffle = (a) => { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+  const tName = (x) => lang === 'en' ? (x.en || x.title || '') : (x.title || x.en || '');
+  const DIFF = { 1: ['ง่าย', 'Easy'], 2: ['ปานกลาง', 'Medium'], 3: ['ยาก', 'Hard'] };
+  const answerText = (q) => q.type === 'tf' ? (q.a ? L('ถูก', 'True') : L('ผิด', 'False')) : q.type === 'mc' ? (q.o || [])[q.a] : '';
+  const fmtT = (s) => Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0');
+  const back = (href, label) => '<a class="st-back" href="' + href + '">' + ic('<path d="m15 6-6 6 6 6"/>') + '<span>' + esc(label) + '</span></a>';
+  const okQ = (q) => q && q.q != null && ((q.type === 'mc' && Array.isArray(q.o) && q.o[q.a] != null) || q.type === 'tf' || (q.type === 'match' && Array.isArray(q.pairs) && q.pairs.length > 1));
+
+  /* ---------- Entry: render(el, path, host) ---------- */
+  let Q = null, timer = 0;                      // running exam
+  function render(el, path, host) {
+    H = host; lang = host.lang;
+    const parts = path.split('/').slice(1);    // ['physics', 'quiz', 'phy-e1']
+    const sid = parts[0], view = parts[1] || 'learn', arg = decodeURIComponent(parts.slice(2).join('/'));
+    const s = H.subj(sid);
+    if (!s) { el.innerHTML = '<section class="card"><p>' + L('ไม่พบวิชานี้', 'Subject not found') + '</p></section>'; return; }
+    // An exam keeps going while its route is shown (a language switch redraws it); leaving the route drops it
+    if (Q && Q.path !== path) { Q = null; clearInterval(timer); }
+    if (!content) {
+      el.innerHTML = '<section class="card st-load"><span class="spin"></span>' + L('กำลังโหลดเนื้อหา…', 'Loading content…') + '</section>';
+      loadContent().then(() => { if ('#' + path === location.hash) render(el, path, host); })
+        .catch(() => { el.innerHTML = '<section class="card"><p>' + L('โหลดเนื้อหาไม่สำเร็จ ตรวจสอบอินเทอร์เน็ตแล้วลองใหม่', 'Could not load the content. Check your connection and try again.') + '</p></section>'; });
+      return;
+    }
+    el.onclick = null;
+    if (view === 'read') return renderRead(el, s, arg);
+    if (view === 'quiz' || view === 'mock') return renderQuiz(el, s, path, view === 'mock' ? null : arg);
+    return renderHome(el, s, view === 'exam' ? 'exam' : 'learn');
+  }
+
+  /* ---------- Subject home: tabs Learn / Exam ---------- */
+  function head(s, tab) {
+    const base = '#subject/' + s.id;
+    return back('#subjects', L('วิชาทั้งหมด', 'All subjects')) +
+      '<div class="st-head"><h2><i class="sw" style="background:' + s.c + '"></i>' + esc(H.nm(s)) + '</h2>' +
+      '<div class="tabs st-tabs"><a href="' + base + '"' + (tab === 'learn' ? ' class="on"' : '') + '>' + ic('<path d="M4 19.5V5a2 2 0 0 1 2-2h13v16H6.5A2.5 2.5 0 0 0 4 21.5"/><path d="M8 7h7M8 11h5"/>') + L('เรียนรู้', 'Learn') + '</a>' +
+      '<a href="' + base + '/exam"' + (tab === 'exam' ? ' class="on"' : '') + '>' + ic('<path d="M9 11l3 3 8-8"/><path d="M20 12v7a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h9"/>') + L('ทำข้อสอบ', 'Take an exam') + '</a></div></div>';
+  }
+  const emptyBox = (t, sub) => '<section class="card st-empty">' + ic('<path d="M4 19.5V5a2 2 0 0 1 2-2h13v16H6.5A2.5 2.5 0 0 0 4 21.5"/><path d="M12 7v6M9 10h6"/>') + '<b>' + esc(t) + '</b><p>' + esc(sub) + '</p></section>';
+  function renderHome(el, s, tab) {
+    const c = C(s.id);
+    let html = head(s, tab);
+    if (tab === 'learn') {
+      html += c.learn.length
+        ? '<div class="st-units">' + c.learn.map((l, i) => '<a class="card st-tile" href="#subject/' + s.id + '/read/' + encodeURIComponent(l.id || i) + '"><i class="st-num">' + (i + 1) + '</i><span><b>' + esc(tName(l)) + '</b><small>' +
+            (l.sub ? esc(l.sub) : L('อ่านบทเรียน', 'Read the lesson')) + '</small></span>' + ic('<path d="m9 6 6 6-6 6"/>') + '</a>').join('') + '</div>'
+        : emptyBox(L('ยังไม่มีบทเรียน', 'No lessons yet'), L('บทเรียนของวิชานี้จะแสดงที่นี่เมื่อเพิ่มเนื้อหาแล้ว', 'Lessons for this subject will show here once they are added'));
+    } else {
+      const nQ = c.exam.reduce((t, x) => t + x.questions.filter(okQ).length, 0), mb = P.best['mock-' + s.id];
+      if (nQ) html += '<section class="card st-mock"><div><h3>' + L('สอบจำลอง', 'Mock exam') + '</h3><p>' + L('สุ่ม ' + Math.min(20, nQ) + ' ข้อจากข้อสอบทุกชุด (' + nQ + ' ข้อ)', Math.min(20, nQ) + ' random questions from every set (' + nQ + ' questions)') +
+        (mb != null ? ' · ' + L('ดีที่สุด', 'Best') + ' <b>' + mb + '%</b>' : '') + '</p></div><a class="btn-p" href="#subject/' + s.id + '/mock">' + L('เริ่มสอบ', 'Start') + '</a></section>';
+      html += c.exam.length
+        ? '<div class="st-units">' + c.exam.map((x, i) => { const b = P.best[x.id || String(i)], n = x.questions.filter(okQ).length;
+            return '<a class="card st-tile' + (b != null ? (b >= 60 ? ' pass' : ' low') : '') + '" href="#subject/' + s.id + '/quiz/' + encodeURIComponent(x.id || i) + '"><i class="st-num">' + (i + 1) + '</i><span><b>' + esc(tName(x)) + '</b><small>' + n + ' ' + L('ข้อ', 'questions') +
+              (b != null ? ' · ' + L('ดีที่สุด', 'best') + ' ' + b + '%' : '') + '</small></span>' + (b != null ? '<i class="st-score">' + b + '%</i>' : '<i class="st-go">' + L('เริ่ม', 'Start') + '</i>') + '</a>'; }).join('') + '</div>'
+        : emptyBox(L('ยังไม่มีข้อสอบ', 'No exams yet'), L('ชุดข้อสอบของวิชานี้จะแสดงที่นี่เมื่อเพิ่มแล้ว คะแนนจะถูกบันทึกลง "บันทึกการอ่าน" ให้อัตโนมัติ', 'Exam sets for this subject will show here once they are added. Scores go to your study log automatically'));
+    }
+    el.innerHTML = html;
+  }
+
+  /* ---------- Learn: one lesson ---------- */
+  function bodyHtml(lines) {
+    let html = '', list = false;
+    (Array.isArray(lines) ? lines : [lines]).forEach((raw) => {
+      const t = String(raw == null ? '' : raw);
+      const isLi = /^\s*-\s+/.test(t);
+      if (list && !isLi) { html += '</ul>'; list = false; }
+      if (isLi) { if (!list) { html += '<ul>'; list = true; } html += '<li>' + esc(t.replace(/^\s*-\s+/, '')) + '</li>'; }
+      else if (/^##\s*/.test(t)) html += '<h3>' + esc(t.replace(/^##\s*/, '')) + '</h3>';
+      else if (/^>\s*/.test(t)) html += '<div class="st-note">' + esc(t.replace(/^>\s*/, '')) + '</div>';
+      else if (/^img:\s*/i.test(t)) html += '<figure class="st-img"><img src="' + esc(t.replace(/^img:\s*/i, '').trim()) + '" alt="" loading="lazy"></figure>';
+      else if (t.trim()) html += '<p>' + esc(t) + '</p>';
+    });
+    return html + (list ? '</ul>' : '');
+  }
+  function renderRead(el, s, id) {
+    const c = C(s.id), i = c.learn.findIndex((l, k) => String(l.id || k) === id), l = c.learn[i];
+    if (!l) { location.replace('#subject/' + s.id); return; }
+    const prev = c.learn[i - 1], next = c.learn[i + 1], href = (x, k) => '#subject/' + s.id + '/read/' + encodeURIComponent(x.id || k);
+    el.innerHTML = back('#subject/' + s.id, H.nm(s)) +
+      '<section class="card st-read"><small class="st-kick">' + esc(H.nm(s)) + ' · ' + L('บทที่ ', 'Lesson ') + (i + 1) + '</small><h2>' + esc(tName(l)) + '</h2>' + bodyHtml(l.body) + '</section>' +
+      '<div class="st-pn">' + (prev ? '<a class="btn-g" href="' + href(prev, i - 1) + '">← ' + esc(tName(prev)) + '</a>' : '<span></span>') +
+      (next ? '<a class="btn-p" href="' + href(next, i + 1) + '">' + esc(tName(next)) + ' →</a>' : '<a class="btn-p" href="#subject/' + s.id + '/exam">' + L('ไปทำข้อสอบ', 'Go to exams') + ' →</a>') + '</div>';
+  }
+
+  /* ---------- Exam runner ---------- */
+  function startQuiz(s, path, set) {
+    const qs = set ? shuffle(set.questions.filter(okQ)) : shuffle([].concat(...C(s.id).exam.map((x) => x.questions.filter(okQ)))).slice(0, 20);
+    Q = { path, sid: s.id, set, items: qs.map((q) => ({ q, opts: q.type === 'mc' ? shuffle(q.o.map((t, j) => ({ t, c: j === q.a }))) : null })),
+      i: 0, ok: 0, done: false, picked: null, start: Date.now(), wrong: [], match: null };
+    clearInterval(timer);
+    timer = setInterval(() => { const t = document.getElementById('st-time'); if (!t || !Q || Q.done) return clearInterval(timer); t.textContent = fmtT(Math.floor((Date.now() - Q.start) / 1000)); }, 1000);
+  }
+  function renderQuiz(el, s, path, id) {
+    const c = C(s.id), set = id != null ? c.exam.find((x, k) => String(x.id || k) === id) : null;
+    if ((id != null && !set) || (!Q || Q.path !== path) && !(set ? set.questions.filter(okQ).length : c.exam.some((x) => x.questions.some(okQ)))) { location.replace('#subject/' + s.id + '/exam'); return; }
+    if (!Q || Q.path !== path) startQuiz(s, path, set);
+    const draw = () => { el.innerHTML = Q.done ? resultHtml(s) : questionHtml(s); };
+    draw();
+    el.onclick = (e) => {
+      const t = e.target;
+      if (t.closest('[data-quit]') && !Q.done && (Q.i > 0 || Q.picked != null) && !window.confirm(L('ออกจากการสอบ? คะแนนรอบนี้จะไม่ถูกบันทึก', 'Leave the exam? This attempt will not be saved'))) { e.preventDefault(); return; }
+      if (Q.done) { if (t.closest('[data-again]')) { e.preventDefault(); Q = null; render(el, path, H); } return; }
+      const it = Q.items[Q.i], q = it.q;
+      const o = t.closest('[data-opt]');
+      if (o && Q.picked == null) {
+        const j = +o.dataset.opt; Q.picked = j;
+        grade(q.type === 'mc' ? it.opts[j].c : ([true, false][j] === q.a));
+        return draw();
+      }
+      const m = t.closest('[data-side]');
+      if (m && Q.picked == null) {
+        const M = Q.match, side = m.dataset.side, j = +m.dataset.j; M.bad = null;
+        if (!M.sel || M.sel.side === side) { M.sel = { side, j }; return draw(); }
+        const a = side === 'l' ? M.left[j] : M.left[M.sel.j], b = side === 'r' ? M.right[j] : M.right[M.sel.j];
+        if (a.k === b.k) M.done[a.k] = true; else { M.miss++; M.bad = { side, j }; }
+        M.sel = null;
+        if (Object.keys(M.done).length === q.pairs.length) { Q.picked = 0; grade(M.miss === 0); }
+        return draw();
+      }
+      if (t.closest('[data-next]')) { Q.picked = null; Q.i++; if (Q.i >= Q.items.length) finish(s); return draw(); }
+    };
+  }
+  function grade(right) { const it = Q.items[Q.i]; it.right = right; if (right) Q.ok++; else Q.wrong.push(it.q); }
+  function questionHtml(s) {
+    const it = Q.items[Q.i], q = it.q, n = Q.items.length, answered = Q.picked != null;
+    let body = '';
+    if (q.type === 'mc' || q.type === 'tf') {
+      const opts = q.type === 'mc' ? it.opts.map((o) => ({ t: o.t, c: o.c })) : [{ t: L('ถูก', 'True'), c: q.a === true }, { t: L('ผิด', 'False'), c: q.a !== true }];
+      body = '<div class="qz-opts' + (q.type === 'tf' ? ' tf' : '') + '">' + opts.map((o, j) => {
+        const cls = answered ? (o.c ? ' good' : (j === Q.picked ? ' bad' : ' dim')) : '';
+        return '<button class="qz-opt' + cls + '" data-opt="' + j + '"' + (answered ? ' disabled' : '') + '>' + (q.type === 'mc' ? '<i>' + 'ABCDEFGH'[j] + '</i>' : '') + '<span>' + esc(o.t) + '</span></button>';
+      }).join('') + '</div>';
+    } else {
+      if (!Q.match || Q.match.i !== Q.i) Q.match = { i: Q.i, left: shuffle(q.pairs.map((p, k) => ({ t: p[0], k }))), right: shuffle(q.pairs.map((p, k) => ({ t: p[1], k }))), sel: null, done: {}, miss: 0, bad: null };
+      const M = Q.match;
+      const col = (side, arr) => '<div class="mt-col">' + arr.map((x, j) => {
+        const st = M.done[x.k] ? ' good' : (M.sel && M.sel.side === side && M.sel.j === j ? ' on' : '') + (M.bad && M.bad.side === side && M.bad.j === j ? ' bad' : '');
+        return '<button class="qz-opt mt' + st + '" data-side="' + side + '" data-j="' + j + '"' + (M.done[x.k] || answered ? ' disabled' : '') + '><span>' + esc(x.t) + '</span></button>';
+      }).join('') + '</div>';
+      body = '<p class="c-sub">' + L('กดซ้าย 1 ช่อง แล้วกดขวาที่เป็นคู่กัน', 'Tap one on the left, then its pair on the right') + '</p><div class="mt-grid">' + col('l', M.left) + col('r', M.right) + '</div>';
+    }
+    const good = answered && it.right;
+    const fb = answered ? '<div class="qz-fb ' + (good ? 'ok' : 'no') + '"><b>' + (good ? L('ถูกต้อง', 'Correct') : q.type === 'match' ? L('จับคู่ครบแล้ว แต่มีครั้งที่จับผิด', 'All matched, with some wrong tries') : L('ยังไม่ถูก', 'Not quite')) + '</b>' +
+      (!good && q.type !== 'match' ? '<p>' + L('คำตอบ', 'Answer') + ': <strong>' + esc(answerText(q)) + '</strong></p>' : '') + (q.ex ? '<p>' + esc(q.ex) + '</p>' : '') +
+      '<button class="btn-p" data-next>' + (Q.i + 1 < n ? L('ข้อต่อไป', 'Next') : L('ดูผลสอบ', 'See results')) + '</button></div>' : '';
+    const d = DIFF[q.d];
+    return '<div class="qz-top"><a class="st-x" href="#subject/' + s.id + '/exam" data-quit aria-label="' + L('ออก', 'Exit') + '">' + ic('<path d="M6 6l12 12M18 6 6 18"/>') + '</a>' +
+      '<div class="qz-prog"><b style="width:' + Math.round(Q.i / n * 100) + '%"></b></div><span class="qz-n">' + (Q.i + 1) + '/' + n + '</span>' +
+      '<span class="qz-time" id="st-time">' + fmtT(Math.floor((Date.now() - Q.start) / 1000)) + '</span></div>' +
+      '<section class="card qz"><small class="st-kick">' + esc(H.nm(s)) + ' · ' + esc(Q.set ? tName(Q.set) : L('สอบจำลอง', 'Mock exam')) + (d ? ' · ' + L(d[0], d[1]) : '') + '</small>' +
+      '<p class="qz-q">' + esc(q.q) + '</p>' + body + fb + '</section>';
+  }
+  function finish(s) {
+    Q.done = true; clearInterval(timer);
+    const n = Q.items.length; Q.pct = Math.round(Q.ok / n * 100); Q.secs = Math.round((Date.now() - Q.start) / 1000);
+    Q.record = setBest(Q.set ? (Q.set.id || String(C(s.id).exam.indexOf(Q.set))) : 'mock-' + s.id, Q.pct);
+    H.addLog(s.id, Q.set ? 'practice' : 'mock', Math.max(1, Math.round(Q.secs / 60)), Q.pct);
+  }
+  function resultHtml(s) {
+    const n = Q.items.length;
+    return back('#subject/' + s.id + '/exam', L('กลับไปหน้าข้อสอบ', 'Back to exams')) +
+      '<section class="card qz-res"><small class="st-kick">' + esc(H.nm(s)) + ' · ' + esc(Q.set ? tName(Q.set) : L('สอบจำลอง', 'Mock exam')) + '</small>' +
+      '<div class="qz-big">' + Q.pct + '%</div><p>' + L('ถูก ' + Q.ok + ' จาก ' + n + ' ข้อ · ใช้เวลา ' + fmtT(Q.secs), Q.ok + ' of ' + n + ' correct · time ' + fmtT(Q.secs)) + '</p>' +
+      '<p class="qz-pass ' + (Q.pct >= 60 ? 'ok' : 'no') + '">' + (Q.pct >= 60 ? L('ผ่านเกณฑ์ 60%', 'Passed the 60% mark') : L('ยังไม่ถึงเกณฑ์ 60% ทบทวนแล้วลองใหม่', 'Below the 60% mark. Review and try again')) + (Q.record ? ' · ' + L('สถิติใหม่!', 'New best!') : '') + '</p>' +
+      '<p class="c-sub">' + L('บันทึกลง "บันทึกการอ่าน" แล้ว', 'Saved to your study log') + '</p>' +
+      '<div class="m-act"><a class="btn-g" href="#subject/' + s.id + '/exam">' + L('กลับ', 'Back') + '</a><a class="btn-p" href="#' + Q.path + '" data-again>' + L('ทำอีกครั้ง', 'Try again') + '</a></div></section>' +
+      (Q.wrong.length ? '<section class="card"><h3 class="st-h3">' + L('ทบทวนข้อที่ผิด (' + Q.wrong.length + ')', 'Review your mistakes (' + Q.wrong.length + ')') + '</h3><ol class="st-sum">' +
+        Q.wrong.map((q) => '<li><p class="st-q">' + esc(q.q) + '</p>' + (q.type === 'match'
+          ? '<table class="st-pairs">' + q.pairs.map((p) => '<tr><td>' + esc(p[0]) + '</td><td>' + esc(p[1]) + '</td></tr>').join('') + '</table>'
+          : '<p class="st-a">' + ic('<path d="m5 12 5 5 9-10"/>') + '<b>' + esc(answerText(q)) + '</b></p>') + (q.ex ? '<p class="st-ex">' + esc(q.ex) + '</p>' : '') + '</li>').join('') + '</ol></section>' : '');
+  }
+
+  window.STUDY = { render };
+})();

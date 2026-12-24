@@ -59,7 +59,7 @@
     ] },
     { th: 'การเรียน', en: 'Learning', items: [
       { id: 'subjects', th: 'วิชาเรียน', en: 'Subjects', i: '<path d="M2 7l10-4 10 4-10 4z"/><path d="M6 9v5c3 2 9 2 12 0V9"/>' },
-      { id: 'aptitude', th: 'แบบทดสอบความถนัด', en: 'Aptitude tests', i: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 3"/>' },
+      { id: 'aptitude', href: 'subject/aptitude', th: 'แบบทดสอบความถนัด', en: 'Aptitude tests', i: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 3"/>' },
       { id: 'flash', th: 'Flash Card', en: 'Flash Cards', i: '<rect x="3" y="6" width="14" height="14" rx="2"/><path d="M7 3h12a2 2 0 0 1 2 2v12"/>' },
       { id: 'bank', th: 'คลังข้อสอบ', en: 'Question bank', i: '<path d="M9 11l3 3 8-8"/><path d="M20 12v7a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h9"/>' }
     ] },
@@ -70,7 +70,8 @@
   ];
   const closedSecs = {};
   function renderNav() {
-    const cur = (location.hash || '#overview').slice(1);
+    let cur = (location.hash || '#overview').slice(1);
+    if (cur.indexOf('subject/') === 0) cur = cur.indexOf('subject/aptitude') === 0 ? 'aptitude' : 'subjects';
     const q = ($('#q').value || '').trim().toLowerCase();
     $('#nav').innerHTML = NAV.map((g, gi) => {
       const items = g.items.filter((it) => !q || (it.th + ' ' + it.en).toLowerCase().includes(q));
@@ -78,7 +79,7 @@
       return '<button class="nav-sec' + (closedSecs[gi] && !q ? ' closed' : '') + '" data-sec="' + gi + '">' + nm(g) + ic('<path d="m6 9 6 6 6-6"/>') + '</button><div class="nav-grp">' +
         items.map((it) => {
           const b = it.badge ? it.badge() : 0;
-          return '<a class="nav-a' + (it.id === cur ? ' on' : '') + (it.out ? ' out' : '') + '" href="#' + it.id + '">' + ic(it.i) + '<span>' + nm(it) + '</span>' +
+          return '<a class="nav-a' + (it.id === cur ? ' on' : '') + (it.out ? ' out' : '') + '" href="#' + (it.href || it.id) + '">' + ic(it.i) + '<span>' + nm(it) + '</span>' +
             (b ? '<span class="badge">' + (b > 9 ? '9+' : b) + '</span>' : '') + '</a>';
         }).join('') + '</div>';
     }).join('');
@@ -241,10 +242,12 @@
     return '<div class="grid" style="grid-template-columns:repeat(auto-fill,minmax(240px,1fr))">' + SUBJ.map((s) => {
       const logs = S.logs.filter((l) => l.subject === s.id), a = avg(scored(logs).map((l) => +l.score));
       const mins = logs.reduce((t, l) => t + (+l.minutes || 0), 0);
-      return '<section class="card"><div class="c-head"><h2><i class="sw" style="background:' + s.c + '"></i>' + nm(s) + '</h2></div>' +
+      // The whole card opens the subject (learn tab); the two buttons go straight to Learn / Take an exam
+      return '<section class="card subj-card"><div class="c-head"><h2><a class="subj-link" href="#subject/' + s.id + '"><i class="sw" style="background:' + s.c + '"></i>' + nm(s) + '</a></h2>' + ic('<path d="m9 6 6 6-6 6"/>') + '</div>' +
         '<div class="big">' + (a == null ? '–' : Math.round(a) + '%') + '<small>' + L('คะแนนเฉลี่ย', 'average') + '</small></div>' +
         '<div class="hbar" style="margin:10px 0"><b style="width:' + (a || 0) + '%;--cc:' + s.c + '"></b></div>' +
-        '<div class="lbl">' + logs.length + ' ' + L('ครั้ง', 'sessions') + ' · ' + hrs(mins) + ' ' + L('ชม.', 'h') + '</div></section>';
+        '<div class="lbl">' + logs.length + ' ' + L('ครั้ง', 'sessions') + ' · ' + hrs(mins) + ' ' + L('ชม.', 'h') + '</div>' +
+        '<div class="subj-act"><a class="btn-g" href="#subject/' + s.id + '">' + L('เรียนรู้', 'Learn') + '</a><a class="btn-p" href="#subject/' + s.id + '/exam">' + L('ทำข้อสอบ', 'Take an exam') + '</a></div></section>';
     }).join('') + '</div>';
   }
 
@@ -264,7 +267,7 @@
   }
 
   const PAGES = { overview: pageOverview, log: pageLog, schedule: () => cardCal(true), subjects: pageSubjects,
-    aptitude: () => pageSoon(L('แบบทดสอบความถนัด', 'Aptitude tests')), flash: () => pageSoon('Flash Cards'), bank: () => pageSoon(L('คลังข้อสอบ', 'Question bank')),
+    flash: () => pageSoon('Flash Cards'), bank: () => pageSoon(L('คลังข้อสอบ', 'Question bank')),
     settings: pageSettings, help: pageHelp };
 
   /* Static text in index.html: data-i="ไทย|English", data-ip = placeholder, data-ia = aria-label */
@@ -281,15 +284,26 @@
   function render() {
     let id = (location.hash || '#overview').slice(1);
     if (id === 'logout') { signOut(); return; }
-    if (!PAGES[id]) id = 'overview';
-    $('#view').innerHTML = PAGES[id]();
+    if (id === 'aptitude') { location.replace('#subject/aptitude'); return; }
+    // Subject pages (learn / exam) live in js/study.js
+    if (id.indexOf('subject/') === 0 && window.STUDY) window.STUDY.render($('#view'), id, STUDY_HOST());
+    else {
+      if (!PAGES[id]) id = 'overview';
+      $('#view').innerHTML = PAGES[id]();
+    }
     renderNav();
     applyStatic();
     const nx = upcoming(60)[0];
     $('#an-text').textContent = nx ? evType(nx.type) + ': ' + nx.title + ' — ' + fDate(nx.date) : L('เริ่มบันทึกการอ่านหนังสือ แล้วแดชบอร์ดจะสรุปความพร้อมให้เอง', 'Start logging your study sessions and the dashboard will sum up your readiness');
     $('#an-sub').textContent = nx ? L('รายการถัดไป', 'Next up') : L('อัปเดตล่าสุด', 'Latest update');
   }
-  window.addEventListener('hashchange', render);
+  // What js/study.js needs from the dashboard: language, subject list, and a way to add a finished quiz to the study log
+  const STUDY_HOST = () => ({
+    lang, nm,
+    subj: (id) => SUBJ.find((s) => s.id === id),
+    addLog: (subject, kind, minutes, score) => { S.logs.push({ id: uid(), date: today(), subject, kind, minutes, score }); save(); }
+  });
+  window.addEventListener('hashchange', () => { render(); window.scrollTo(0, 0); });
 
   function setLang(l) {
     lang = l === 'en' ? 'en' : 'th';

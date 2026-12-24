@@ -148,11 +148,69 @@
     if (!l) { location.replace('#subject/' + s.id); return; }
     const prev = c.learn[i - 1], next = c.learn[i + 1], href = (x, k) => '#subject/' + s.id + '/read/' + encodeURIComponent(x.id || k);
     el.innerHTML = back('#subject/' + s.id, H.nm(s)) +
-      '<section class="card st-read nt-paper"><small class="st-kick">' + esc(H.nm(s)) + ' · ' + L('บทเรียน ', 'Lesson ') + (i + 1) + ' / ' + c.learn.length + '</small><h2><span>' + esc(tName(l)) + '</span></h2><div class="nt-cols">' + bodyHtml(l.body) + '</div></section>' +
+      '<section class="card st-read nt-paper">' + zoomBar() + '<div class="nt-zoom"><small class="st-kick">' + esc(H.nm(s)) + ' · ' + L('บทเรียน ', 'Lesson ') + (i + 1) + ' / ' + c.learn.length + '</small><h2><span>' + esc(tName(l)) + '</span></h2><div class="nt-cols">' + bodyHtml(l.body) + '</div></div></section>' +
       '<div class="st-pn">' + (prev ? '<a class="btn-g" href="' + href(prev, i - 1) + '">← ' + esc(tName(prev)) + '</a>' : '<span></span>') +
       (next ? '<a class="btn-p" href="' + href(next, i + 1) + '">' + esc(tName(next)) + ' →</a>' : '<a class="btn-p" href="#subject/' + s.id + '/exam">' + L('ไปทำข้อสอบ', 'Go to exams') + ' →</a>') + '</div>';
+    bindZoom(el.querySelector('.nt-paper'));
   }
 
+
+  /* ---------- Lesson zoom: tool on → left click = zoom in, right click (or Shift+click) = zoom out, at the clicked spot.
+     The page reflows (CSS zoom), so nothing runs off the side. Level + tool state kept in localStorage. ---------- */
+  const ZOOMS = [0.8, 0.9, 1, 1.15, 1.3, 1.5, 1.75, 2, 2.5];
+  const ZKEY = 'ms_zoom_v1';
+  let Z = { i: 2, on: null };
+  try { Z = Object.assign(Z, JSON.parse(localStorage.getItem(ZKEY) || '{}')); } catch (e) { /* ignore */ }
+  if (Z.on == null) Z.on = !!(window.matchMedia && matchMedia('(hover: hover) and (pointer: fine)').matches);   // off by default on touch screens
+  const saveZ = () => { try { localStorage.setItem(ZKEY, JSON.stringify(Z)); } catch (e) { /* ignore */ } };
+  function zoomBar() {
+    return '<div class="nt-zbar" role="toolbar" aria-label="' + L('ซูม', 'Zoom') + '">' +
+      '<button type="button" class="nt-zt' + (Z.on ? ' on' : '') + '" data-z="tool" aria-pressed="' + Z.on + '" title="' + L('เครื่องมือซูม: คลิกซ้าย = ขยาย · คลิกขวา = ย่อ', 'Zoom tool: left click = in · right click = out') + '">' +
+        ic('<circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5M11 8v6M8 11h6"/>') + '<span>' + L('ซูม', 'Zoom') + '</span></button>' +
+      '<button type="button" data-z="-" aria-label="' + L('ย่อ', 'Zoom out') + '" title="' + L('ย่อ', 'Zoom out') + '">' + ic('<path d="M6 12h12"/>') + '</button>' +
+      '<button type="button" class="nt-zp" data-z="0" title="' + L('กลับเป็น 100%', 'Reset to 100%') + '">' + Math.round(ZOOMS[Z.i] * 100) + '%</button>' +
+      '<button type="button" data-z="+" aria-label="' + L('ขยาย', 'Zoom in') + '" title="' + L('ขยาย', 'Zoom in') + '">' + ic('<path d="M12 6v12M6 12h12"/>') + '</button></div>';
+  }
+  function applyZoom(paper) {
+    const z = ZOOMS[Z.i], box = paper.querySelector('.nt-zoom');
+    box.style.zoom = z === 1 ? '' : String(z);
+    paper.classList.toggle('nt-big', z >= 1.3);        // big text → one column so lines stay readable
+    paper.classList.toggle('nt-tool', Z.on);
+    const p = paper.querySelector('.nt-zp'); if (p) p.textContent = Math.round(z * 100) + '%';
+    const t = paper.querySelector('.nt-zt'); if (t) { t.classList.toggle('on', Z.on); t.setAttribute('aria-pressed', String(Z.on)); }
+  }
+  function stepZoom(paper, d, x, y) {
+    const ni = Math.max(0, Math.min(ZOOMS.length - 1, Z.i + d));
+    if (ni === Z.i) return;
+    let anchor = null, top0 = 0;                        // keep the clicked line under the pointer
+    if (x != null) { anchor = document.elementFromPoint(x, y); if (anchor && paper.contains(anchor)) top0 = anchor.getBoundingClientRect().top; else anchor = null; }
+    Z.i = ni; saveZ(); applyZoom(paper);
+    if (anchor) window.scrollBy(0, anchor.getBoundingClientRect().top - top0);
+  }
+  function bindZoom(paper) {
+    applyZoom(paper);
+    let down = null;
+    paper.addEventListener('mousedown', (e) => { down = [e.clientX, e.clientY]; });
+    paper.addEventListener('click', (e) => {
+      const b = e.target.closest('[data-z]');
+      if (b) { const k = b.dataset.z; if (k === 'tool') { Z.on = !Z.on; saveZ(); applyZoom(paper); } else if (k === '0') { Z.i = 2; saveZ(); applyZoom(paper); } else stepZoom(paper, k === '+' ? 1 : -1); return; }
+      if (!Z.on || e.target.closest('a, button, input, .nt-zbar')) return;
+      if (down && Math.hypot(e.clientX - down[0], e.clientY - down[1]) > 5) return;   // a drag (selecting text) is not a zoom click
+      const sel = window.getSelection && String(window.getSelection()); if (sel) return;
+      stepZoom(paper, e.shiftKey || e.altKey ? -1 : 1, e.clientX, e.clientY);
+    });
+    paper.addEventListener('contextmenu', (e) => {
+      if (!Z.on || e.target.closest('.nt-zbar')) return;
+      e.preventDefault(); stepZoom(paper, -1, e.clientX, e.clientY);
+    });
+  }
+  document.addEventListener('keydown', (e) => {
+    const paper = document.querySelector('.nt-paper'); if (!paper || e.target.closest('input, textarea, select')) return;
+    if (e.key === 'Escape' && Z.on) { Z.on = false; saveZ(); applyZoom(paper); }
+    else if ((e.key === '+' || e.key === '=') && !e.ctrlKey && !e.metaKey) stepZoom(paper, 1);
+    else if (e.key === '-' && !e.ctrlKey && !e.metaKey) stepZoom(paper, -1);
+    else if (e.key === '0' && !e.ctrlKey && !e.metaKey) { Z.i = 2; saveZ(); applyZoom(paper); }
+  });
   /* ---------- Exam runner ---------- */
   function startQuiz(s, path, set) {
     const qs = set ? shuffle(set.questions.filter(okQ)) : shuffle([].concat(...C(s.id).exam.map((x) => x.questions.filter(okQ)))).slice(0, 20);

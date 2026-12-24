@@ -10,7 +10,7 @@
   'use strict';
 
   /* ---------- Content (loaded once, the first time a subject is opened) ---------- */
-  const CONTENT_V = '8';                       // bump after every edit of data/content.js
+  const CONTENT_V = '9';                       // bump after every edit of data/content.js
   let content = null, loadingP = null;
   function loadContent() {
     if (content) return Promise.resolve();
@@ -113,21 +113,47 @@
     const a = t.slice(0, k);
     return /[=<>]/.test(a) ? null : [a, t.slice(k + 2)];
   }
+  /* extra note formats (consecutive lines of the same kind join into one block):
+     'tbl: head | head | head' then 'tbl: cell | cell | cell'  = table (first row = header)
+     'step: text'          = numbered step flow          'card: label | formula | note' = formula card grid
+     'vs: A: text | B: text' = side-by-side comparison    'qa: question | answer'         = Q & A card
+     'tip: text'           = sticky note                  'key: word · word · word'       = keyword chips */
+  const cells = (s, tag) => s.split('|').map((x) => '<' + tag + '>' + esc(x.trim()) + '</' + tag + '>').join('');
+  const termHtml = (s, max) => { const p = lead(s, max); return p ? '<b class="nt-term">' + esc(p[0]) + '</b> ' + esc(p[1]) : esc(s); };
+  const GROUPS = {
+    tbl: (r) => '<div class="nt-tblw"><table class="nt-tbl"><thead><tr>' + cells(r[0], 'th') + '</tr></thead><tbody>' + r.slice(1).map((x) => '<tr>' + cells(x, 'td') + '</tr>').join('') + '</tbody></table></div>',
+    step: (r) => '<ol class="nt-steps">' + r.map((x) => '<li>' + termHtml(x, 40) + '</li>').join('') + '</ol>',
+    card: (r) => '<div class="nt-cards">' + r.map((x) => { const p = x.split('|').map((y) => y.trim()); return '<div class="nt-card"><small>' + esc(p[0]) + '</small><b>' + esc(p[1] || '') + '</b>' + (p[2] ? '<span>' + esc(p.slice(2).join(' | ')) + '</span>' : '') + '</div>'; }).join('') + '</div>',
+  };
+  const SINGLE = {
+    vs: (s) => '<div class="nt-vs">' + s.split('|').slice(0, 2).map((x) => { const p = lead(x.trim(), 50); return '<div><b>' + esc(p ? p[0] : '') + '</b><p>' + esc(p ? p[1] : x.trim()) + '</p></div>'; }).join('<i>VS</i>') + '</div>',
+    qa: (s) => { const k = s.indexOf('|'); return '<div class="nt-qa"><p><i>Q</i>' + esc(k < 0 ? s : s.slice(0, k).trim()) + '</p>' + (k < 0 ? '' : '<p><i>A</i>' + esc(s.slice(k + 1).trim()) + '</p>') + '</div>'; },
+    tip: (s) => '<div class="nt-tip">' + termHtml(s, 30) + '</div>',
+    key: (s) => '<div class="nt-keys">' + s.split(/\s*[·|]\s*/).filter(Boolean).map((x) => '<span>' + esc(x) + '</span>').join('') + '</div>',
+  };
+  const KIND_RE = /^(tbl|step|card|vs|qa|tip|key):\s*/i;
   function bodyHtml(lines) {
-    let html = '', list = false, open = false, n = 0;
-    const endList = () => { if (list) { html += '</ul>'; list = false; } };
+    let html = '', list = false, open = false, n = 0, grp = null, rows = [];
+    const flush = () => { if (grp) { html += GROUPS[grp](rows); grp = null; rows = []; } };
+    const endList = () => { if (list) { html += '</ul>'; list = false; } flush(); };
     const sec = (cls) => { endList(); if (open) html += '</div>'; html += '<div class="nt-sec hl' + (n++ % 5) + (cls ? ' ' + cls : '') + '">'; open = true; };
     (Array.isArray(lines) ? lines : [lines]).forEach((raw) => {
       const t = String(raw == null ? '' : raw);
-      const isLi = /^\s*-\s+/.test(t);
-      if (!isLi) endList();
+      const isLi = /^\s*-\s+/.test(t), km = t.match(KIND_RE), kind = km ? km[1].toLowerCase() : null;
+      if (!isLi) { if (list) { html += '</ul>'; list = false; } }
+      if (grp && kind !== grp) flush();
       if (/^##\s*/.test(t)) {
         const h = t.replace(/^##\s*/, '');
         sec(QUICK_RE.test(h) ? 'nt-quick' + (/ข้อผิดพลาด|mistake/i.test(h) ? ' nt-warn' : '') : '');
-        html += '<h3><span>' + esc(h) + '</span></h3>';
+        html += '<h3 data-n="' + n + '"><span>' + esc(h) + '</span></h3>';
         return;
       }
       if (!open && t.trim()) sec('');
+      if (kind) {
+        const s = t.replace(KIND_RE, '');
+        if (GROUPS[kind]) { grp = kind; rows.push(s); } else html += SINGLE[kind](s);
+        return;
+      }
       if (isLi) {
         if (!list) { html += '<ul>'; list = true; }
         const s = t.replace(/^\s*-\s+/, ''), p = lead(s, 40);
@@ -152,7 +178,7 @@
     if (!l) { location.replace('#subject/' + s.id); return; }
     const prev = c.learn[i - 1], next = c.learn[i + 1], href = (x, k) => '#subject/' + s.id + '/read/' + encodeURIComponent(x.id || k);
     el.innerHTML = back('#subject/' + s.id, H.nm(s)) +
-      '<section class="card st-read nt-paper">' + zoomBar() + '<div class="nt-zoom"><small class="st-kick">' + esc(H.nm(s)) + ' · ' + L('บทเรียน ', 'Lesson ') + (i + 1) + ' / ' + c.learn.length + '</small><h2><span>' + esc(tName(l)) + '</span></h2><div class="nt-cols">' + bodyHtml(l.body) + '</div></div></section>' +
+      '<section class="card st-read nt-paper' + (l.look ? ' nt-look-' + esc(l.look) : '') + '">' + zoomBar() + '<div class="nt-zoom"><small class="st-kick">' + esc(H.nm(s)) + ' · ' + L('บทเรียน ', 'Lesson ') + (i + 1) + ' / ' + c.learn.length + '</small><h2><span>' + esc(tName(l)) + '</span></h2><div class="nt-cols">' + bodyHtml(l.body) + '</div></div></section>' +
       '<div class="st-pn">' + (prev ? '<a class="btn-g" href="' + href(prev, i - 1) + '">← ' + esc(tName(prev)) + '</a>' : '<span></span>') +
       (next ? '<a class="btn-p" href="' + href(next, i + 1) + '">' + esc(tName(next)) + ' →</a>' : '<a class="btn-p" href="#subject/' + s.id + '/exam">' + L('ไปทำข้อสอบ', 'Go to exams') + ' →</a>') + '</div>';
     dropFab(); document.body.insertAdjacentHTML('beforeend', quizFab(s, l, i));   // on body: .main has backdrop-filter, which would trap position:fixed

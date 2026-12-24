@@ -750,7 +750,7 @@ window.MS_FIGS = {
     '<text x="105" y="190" text-anchor="middle">a² = 9</text><text x="210" y="295" text-anchor="middle">b² = 16</text><text x="255" y="130" text-anchor="middle">c² = 25</text>' +
     '<text x="158" y="192" class="sm">a</text><text x="206" y="224" class="sm">b</text><text x="196" y="202" class="sm">c</text>' +
     '<text x="390" y="200" class="big">c² = a² + b²</text><text x="390" y="232">25 = 9 + 16</text><text x="390" y="262">c = 5</text>' +
-    '<text x="390" y="300" class="sm">c = ด้านตรงข้ามมุมฉาก</text><text x="390" y="320" class="sm">(ด้านที่ยาวที่สุด)</text>' +
+    '<text x="390" y="300" class="sm">c = ด้านตรงข้าม</text><text x="390" y="320" class="sm">มุมฉาก (ยาวสุด)</text>' +
     '</svg>',
 
   'geo-similar':

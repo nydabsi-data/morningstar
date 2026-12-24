@@ -495,18 +495,18 @@ nav { flex: 1 1 auto; min-height: 120px; display: flex; flex-direction: column; 
 .nt-warn h3 span::before { content: '⚠ '; color: var(--a1); }
 .nt-warn li::before { content: '✘'; color: var(--a1); }
 /* Lesson figures (inline SVG, follow light/dark) */
-.nt-fig { margin: 4px 0 14px; padding: 10px 10px 8px; border-radius: 12px; background: color-mix(in srgb, var(--paper) 86%, transparent); border: 1.5px solid color-mix(in srgb, var(--pen) 18%, transparent); break-inside: avoid; }
-.nt-fig svg { display: block; width: 100%; height: auto; overflow: visible; }
+.nt-fig { width: fit-content; max-width: 100%; margin: 4px auto 14px; padding: 8px 10px 6px; border-radius: 12px; background: color-mix(in srgb, var(--paper) 86%, transparent); border: 1.5px solid color-mix(in srgb, var(--pen) 18%, transparent); break-inside: avoid; }
+.nt-fig svg { display: block; width: 400px; max-width: 100%; height: auto; overflow: visible; margin: 0 auto; }
 .nt-fig .ln { fill: none; stroke: var(--pen); stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
 .nt-fig .ln.th { stroke-width: 1.4; }
 .nt-fig .ln.thick { stroke-width: 3; }
 .nt-fig .dash { stroke-dasharray: 6 5; }
 .nt-fig .k0 { fill: var(--h0); } .nt-fig .k1 { fill: var(--h1); } .nt-fig .k2 { fill: var(--h2); } .nt-fig .k3 { fill: var(--h3); } .nt-fig .k4 { fill: var(--h4); }
 .nt-fig .dot { fill: var(--pen); }
-.nt-fig text { font-family: var(--hand); font-size: 16px; font-weight: 600; fill: var(--pen); }
-.nt-fig text.sm { font-size: 13.5px; font-weight: 500; fill: var(--ink2); }
-.nt-fig text.big { font-size: 20px; font-weight: 700; }
-.nt-fig figcaption { margin-top: 6px; text-align: center; font-family: var(--hand); font-size: 13px; color: var(--ink2); }
+.nt-fig text { font-family: var(--hand); font-size: 17px; font-weight: 600; fill: var(--pen); }
+.nt-fig text.sm { font-size: 14px; font-weight: 500; fill: var(--ink2); }
+.nt-fig text.big { font-size: 21px; font-weight: 700; }
+.nt-fig figcaption { max-width: 400px; margin: 6px auto 0; text-align: center; font-family: var(--hand); font-size: 13px; color: var(--ink2); }
 /* Lesson zoom bar (sticky while reading) + zoom cursor */
 .nt-zbar { position: sticky; top: 12px; z-index: 5; float: right; display: flex; align-items: center; gap: 2px; padding: 4px; margin: -8px -10px 6px 12px;
   border-radius: 12px; background: color-mix(in srgb, var(--card) 92%, transparent); border: 1px solid var(--line); box-shadow: 0 6px 18px rgba(0, 0, 0, .12);

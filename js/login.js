@@ -1,22 +1,30 @@
-/* Ohh-Exam — login page.
-   Sign up: email + username + password (Supabase sends a confirmation email).
-   Sign in: username OR email + password. A username is turned into its email
-   with the RPC public.email_for_username (see database/schema.sql). */
+/* MORNING STAR - login page.
+   Sign up: phone number + password. The phone (0XXXXXXXXX) becomes the username and the
+   account gets a placeholder email on the reserved .invalid domain (no email / SMS is sent).
+   Sign in: phone number (or, for older accounts, username / email) + password. A username
+   is turned into its email with the RPC public.email_for_username (see database/schema.sql). */
 (function () {
   'use strict';
 
   const $ = (s) => document.querySelector(s);
   const APP = new URL('./', location.href).href;
-  const HERE = location.origin + location.pathname;
   const USER_RE = /^[a-z0-9._-]{3,20}$/;
-  const EMAIL_RE = /^\S+@\S+\.\S+$/;
+  // Phone sign-up: the phone number (0XXXXXXXXX) is the username; the account gets a
+  // placeholder email on a reserved, undeliverable domain (.invalid), so no email or SMS is sent.
+  // Needs "Confirm email" switched off in Supabase (Authentication > Sign In / Providers > Email).
+  const PHONE_DOMAIN = '@phone.morningstar.invalid';
+  const phoneOf = (s) => {
+    let d = String(s || '').replace(/[\s\-().]/g, '');
+    if (/^\+?66\d{8,9}$/.test(d)) d = '0' + d.replace(/^\+?66/, '');
+    return /^0\d{8,9}$/.test(d) ? d : '';
+  };
 
   const CFG = window.PE_SUPABASE || {};
   const sb = CFG.url && CFG.key && window.supabase ? window.supabase.createClient(CFG.url, CFG.key) : null;
 
   const ERR = {
-    'Invalid login credentials': 'ชื่อผู้ใช้/อีเมล หรือรหัสผ่านไม่ถูกต้อง',
-    'User already registered': 'อีเมลนี้สมัครไว้แล้ว ลองเข้าสู่ระบบแทน',
+    'Invalid login credentials': 'เบอร์โทร หรือรหัสผ่านไม่ถูกต้อง',
+    'User already registered': 'เบอร์นี้สมัครไว้แล้ว ลองเข้าสู่ระบบแทน',
     'Email not confirmed': 'ยังไม่ได้ยืนยันอีเมล กรุณากดลิงก์ในอีเมลที่เราส่งไปก่อน',
     'Password should be at least 6 characters.': 'รหัสผ่านต้องมีอย่างน้อย 6 ตัว',
     'Email rate limit exceeded': 'ส่งอีเมลบ่อยเกินไป กรุณารอสักครู่แล้วลองใหม่'
@@ -31,28 +39,32 @@
     mode = m;
     const up = m === 'up';
     document.querySelectorAll('#tabs button').forEach((b) => b.classList.toggle('on', b.dataset.mode === m));
-    $('#email-wrap').classList.toggle('hidden', !up);
+    $('#email-wrap').classList.add('hidden');
     $('#pw2-wrap').classList.toggle('hidden', !up);
-    $('#user-hint').classList.toggle('hidden', !up);
+    $('#user-hint').classList.add('hidden');
     $('#remember-wrap').classList.toggle('hidden', up);
-    $('#user-label').textContent = up ? 'ตั้งชื่อผู้ใช้ (Username)' : 'ชื่อผู้ใช้หรืออีเมล';
-    $('#user').placeholder = up ? 'เช่น captain01' : 'ชื่อผู้ใช้ หรือ you@example.com';
+    $('#user-label').textContent = 'เบอร์โทรศัพท์';
+    $('#user').placeholder = 'เช่น 0812345678';
+    $('#user').setAttribute('inputmode', up ? 'tel' : 'text');
+    $('#user').autocomplete = up ? 'tel' : 'username';
     $('#pw').autocomplete = up ? 'new-password' : 'current-password';
     $('#pw').placeholder = up ? 'อย่างน้อย 6 ตัว' : 'รหัสผ่านของคุณ';
     $('#submit').textContent = up ? 'สมัครสมาชิก' : 'เข้าสู่ระบบ';
     say('');
-    (up ? $('#email') : $('#user')).focus();
+    $('#user').focus();
   }
 
   async function signIn() {
-    const id = $('#user').value.trim(), pw = $('#pw').value;
-    if (!id) return say('กรุณากรอกชื่อผู้ใช้หรืออีเมล', 'err');
+    const raw = $('#user').value.trim(), pw = $('#pw').value;
+    if (!raw) return say('กรุณากรอกเบอร์โทรศัพท์', 'err');
     if (pw.length < 6) return say('รหัสผ่านต้องมีอย่างน้อย 6 ตัว', 'err');
+    // A phone number, or (older accounts) a username or an email
+    const id = phoneOf(raw) || raw;
     let email = id;
     if (!id.includes('@')) {
       const { data, error } = await sb.rpc('email_for_username', { p_username: id.toLowerCase() });
       if (error) return say('เชื่อมต่อไม่ได้ ลองใหม่อีกครั้ง', 'err');
-      if (!data) return say('ไม่พบชื่อผู้ใช้นี้', 'err');
+      if (!data) return say('ไม่พบบัญชีของเบอร์นี้ ลองสมัครสมาชิกก่อน', 'err');
       email = data;
     }
     const { error } = await sb.auth.signInWithPassword({ email, password: pw });
@@ -63,19 +75,21 @@
   }
 
   async function signUp() {
-    const email = $('#email').value.trim(), username = $('#user').value.trim().toLowerCase(), pw = $('#pw').value, pw2 = $('#pw2').value;
-    if (!EMAIL_RE.test(email)) return say('กรุณากรอกอีเมลให้ถูกต้อง', 'err');
-    if (!USER_RE.test(username)) return say('ชื่อผู้ใช้ใช้ได้เฉพาะ a–z 0–9 . _ - ยาว 3–20 ตัว', 'err');
+    const phone = phoneOf($('#user').value), pw = $('#pw').value, pw2 = $('#pw2').value;
+    if (!phone || !USER_RE.test(phone)) return say('กรุณากรอกเบอร์โทรศัพท์ให้ถูกต้อง เช่น 0812345678', 'err');
     if (pw.length < 6) return say('รหัสผ่านต้องมีอย่างน้อย 6 ตัว', 'err');
     if (pw !== pw2) return say('รหัสผ่านทั้งสองช่องไม่ตรงกัน', 'err');
-    const avail = await sb.rpc('username_available', { p_username: username });
+    const avail = await sb.rpc('username_available', { p_username: phone });
     if (avail.error) return say('เชื่อมต่อไม่ได้ ลองใหม่อีกครั้ง', 'err');
-    if (!avail.data) return say('ชื่อผู้ใช้นี้มีคนใช้แล้ว ลองชื่ออื่น', 'err');
-    const { data, error } = await sb.auth.signUp({ email, password: pw, options: { data: { username }, emailRedirectTo: HERE } });
+    if (!avail.data) return say('เบอร์นี้สมัครไว้แล้ว ลองเข้าสู่ระบบแทน', 'err');
+    const { data, error } = await sb.auth.signUp({ email: phone + PHONE_DOMAIN, password: pw, options: { data: { username: phone, phone } } });
     if (error) return say(ERR[error.message] || error.message, 'err');
-    if (data && data.session) { try { localStorage.removeItem('ohh_guest'); } catch (e) { /* ignore */ } return go(); }
+    if (data && data.session) {
+      try { localStorage.removeItem('ohh_guest'); localStorage.setItem(REMEMBER, phone); } catch (e) { /* ignore */ }
+      return go();
+    }
     $('#pw').value = ''; $('#pw2').value = '';
-    say('สมัครเรียบร้อย ส่งลิงก์ยืนยันไปที่ ' + email + ' แล้ว กดลิงก์ในอีเมลเพื่อเปิดใช้บัญชี แล้วระบบจะพาเข้าแอปให้เอง', 'ok');
+    say('สร้างบัญชีแล้ว แต่ยังเข้าใช้ไม่ได้: ผู้ดูแลต้องปิด "Confirm email" ใน Supabase ก่อน', 'err');
   }
 
   async function submit(e) {

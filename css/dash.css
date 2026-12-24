@@ -734,3 +734,7 @@ svg tspan.arw-t { font-weight: 700; opacity: .75; }
 .nt-photo figcaption { padding: 7px 10px 8px; font-size: 13px; line-height: 1.45; color: var(--pen); }
 .nt-photo figcaption .nt-credit { display: block; margin-top: 2px; font-size: 10.5px; color: var(--ink2); opacity: .8; }
 .nt-photo-off .pimg { display: none; }
+.p3-gl { display: flex; justify-content: center; }
+.p3-gl canvas { display: block; max-width: 100%; touch-action: pan-y; cursor: grab; border-radius: 12px; background: radial-gradient(ellipse at 50% 35%, color-mix(in srgb, #BFD8F2 40%, transparent), transparent 70%); }
+.p3-load { padding: 60px 0; text-align: center; font-size: 13px; color: var(--ink2); }
+.p3-photo { margin-top: 10px; }

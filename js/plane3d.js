@@ -7,19 +7,19 @@
   /* L length, b span, d fuselage width, h height factor (A380 = 2 decks), e engines, ed engine fan, tip, fin height (x d), tail colour */
   const SETS = {
     airbus: [
-      { id: 'a220', n: 'A220-300', L: 38.7, b: 35.1, d: 3.7, e: 2, ed: 2.0, tip: 'none', fin: 1.6, sw: 24, spec: 'บินครั้งแรก 2015 · ~3,400 nm · สูงสุด 160 คน',
+      { id: 'a220', n: 'A220-300', ph: 'File:Airbus A220-300.jpg', liv: 'house', L: 38.7, b: 35.1, d: 3.7, e: 2, ed: 2.0, tip: 'none', fin: 1.6, sw: 24, spec: 'บินครั้งแรก 2015 · ~3,400 nm · สูงสุด 160 คน',
         t: ['เลข 2 น้อยสุด = ลำเล็กสุดของ Airbus · เดิมคือ Bombardier CS300 จากแคนาดา', 'เครื่องยนต์ดูใหญ่มากเมื่อเทียบกับลำตัว · ปลายปีกเรียบ ไม่มี sharklet', 'แถวที่นั่ง 2-3 · หน้าต่างผู้โดยสารบานใหญ่'] },
-      { id: 'a320', n: 'A320neo', L: 37.6, b: 35.8, d: 3.95, e: 2, ed: 2.2, tip: 'sharklet', fin: 1.55, sw: 25, spec: 'บินครั้งแรก 2014 · 3,400 nm · สูงสุด 180 คน',
+      { id: 'a320', n: 'A320neo', ph: 'File:IndiGo Airbus A320neo F-WWDG (to VT-ITI) (28915135713).jpg', liv: 'house', L: 37.6, b: 35.8, d: 3.95, e: 2, ed: 2.2, tip: 'sharklet', fin: 1.55, sw: 25, spec: 'บินครั้งแรก 2014 · 3,400 nm · สูงสุด 180 คน',
         t: ['ตระกูล A320: A318 < A319 < A320 < A321 เลขท้ายยิ่งมาก ลำยิ่งยาว', 'neo = New Engine Option · เครื่องยนต์ใหญ่ขึ้น + sharklet ปลายปีกตั้งขึ้น', 'ดูจากหาง: ปลายหาง Airbus เป็นกรวยกลม ส่วน 737 ปลายหางแบนเหมือนใบมีด'] },
-      { id: 'a321', n: 'A321neo', L: 44.5, b: 35.8, d: 3.95, e: 2, ed: 2.2, tip: 'sharklet', fin: 1.55, sw: 25, spec: 'บินครั้งแรก 2016 · 4,000 nm · สูงสุด 220 คน',
+      { id: 'a321', n: 'A321neo', ph: 'File:HS-TOJ (6 Oct 2026).jpg', liv: 'thai', L: 44.5, b: 35.8, d: 3.95, e: 2, ed: 2.2, tip: 'sharklet', fin: 1.55, sw: 25, spec: 'บินครั้งแรก 2016 · 4,000 nm · สูงสุด 220 คน',
         t: ['ปีกเท่า A320 แต่ลำตัวยาวกว่าเกือบ 7 m จึงดู “ผอมยาว”', 'มีประตูฉุกเฉินเหนือปีกและประตูเพิ่ม · การบินไทยใช้ A321neo บินในประเทศและภูมิภาค', 'รุ่น LR / XLR บินไกลจนข้ามทวีปได้ด้วยเครื่องลำตัวแคบ'] },
-      { id: 'a330', n: 'A330-900neo', L: 63.7, b: 64, d: 5.64, e: 2, ed: 2.8, tip: 'sharklet', fin: 1.45, sw: 30, spec: 'บินครั้งแรก 2017 · 7,200 nm · สูงสุด 335 คน',
+      { id: 'a330', n: 'A330-900neo', ph: 'File:Airbus A330neo F-WTTN 37.jpg', liv: 'house', L: 63.7, b: 64, d: 5.64, e: 2, ed: 2.8, tip: 'sharklet', fin: 1.45, sw: 30, spec: 'บินครั้งแรก 2017 · 7,200 nm · สูงสุด 335 คน',
         t: ['A330 = ลำตัวกว้าง 2 เครื่องยนต์ · พี่น้อง A340 มี 4 เครื่องยนต์ · จำว่า “A340 มีเลข 4 = 4 เครื่อง”', 'ลำตัวกว้างเท่ากับ A300 / A310 รุ่นพี่', 'neo มีปีกยาวขึ้นและ sharklet โค้ง'] },
-      { id: 'a350', n: 'A350-900', L: 66.8, b: 64.75, d: 5.96, e: 2, ed: 3.0, tip: 'curve', fin: 1.5, sw: 31, mask: 1, spec: 'บินครั้งแรก 2013 · 8,000 nm · สูงสุด 325 คน',
+      { id: 'a350', n: 'A350-900', ph: 'File:EGLF - Airbus A350-941 - F-WZNW.jpg', liv: 'thai', L: 66.8, b: 64.75, d: 5.96, e: 2, ed: 3.0, tip: 'curve', fin: 1.5, sw: 31, mask: 1, spec: 'บินครั้งแรก 2013 · 8,000 nm · สูงสุด 325 คน',
         t: ['“หน้ากากแรคคูน”: กรอบสีดำรอบหน้าต่างห้องนักบิน', 'ปลายปีกโค้งงอขึ้นเหมือนปีกนก · ลำตัวคาร์บอนคอมโพสิต · XWB = eXtra Wide Body', 'ฝูงบินหลักของการบินไทย'] },
-      { id: 'a35k', n: 'A350-1000', L: 73.8, b: 64.75, d: 5.96, e: 2, ed: 3.0, tip: 'curve', fin: 1.5, sw: 31, mask: 1, spec: 'บินครั้งแรก 2016 · 8,700 nm · สูงสุด 410 คน',
+      { id: 'a35k', n: 'A350-1000', ph: 'File:A350-1000 IFC.jpg', liv: 'house', L: 73.8, b: 64.75, d: 5.96, e: 2, ed: 3.0, tip: 'curve', fin: 1.5, sw: 31, mask: 1, spec: 'บินครั้งแรก 2016 · 8,700 nm · สูงสุด 410 คน',
         t: ['A350 ยืดยาวขึ้น 7 m · บินไกลที่สุดในตระกูล Airbus ที่ผลิตอยู่', 'ล้อหลักข้างละ 6 ล้อ (A350-900 ข้างละ 4) ใช้แยก 2 รุ่น', 'รุ่น ULR / Project Sunrise ของ Qantas บินซิดนีย์–ลอนดอนตรง'] },
-      { id: 'a380', n: 'A380-800', L: 72.7, b: 79.75, d: 7.14, h: 1.18, e: 4, ed: 3.0, tip: 'fence', fin: 1.3, sw: 33, deck: 1, spec: 'บินครั้งแรก 2005 · 8,000 nm · สูงสุด 853 คน',
+      { id: 'a380', n: 'A380-800', ph: 'File:A6-EDY A380 Emirates 31 jan 2013 jfk (8442269364) (cropped).jpg', liv: 'house', L: 72.7, b: 79.75, d: 7.14, h: 1.18, e: 4, ed: 3.0, tip: 'fence', fin: 1.3, sw: 33, deck: 1, spec: 'บินครั้งแรก 2005 · 8,000 nm · สูงสุด 853 คน',
         t: ['2 ชั้นเต็มลำ + 4 เครื่องยนต์ = A380 แน่นอน (747 มี “หนอก” 2 ชั้นแค่ช่วงหน้า)', 'ปีกกว้างเกือบ 80 m ใหญ่จนสนามบินต้องปรับทางขับและงวง 2 ชั้น', 'ผู้ใช้มากที่สุด Emirates · เลิกผลิตปี 2021'] }
     ]
   };
@@ -88,7 +88,7 @@
     dark: { body: [226, 230, 238], belly: [168, 176, 190], glass: [20, 26, 40], win: [60, 80, 118], wing: [190, 198, 210], wingb: [140, 148, 162], eng: [170, 178, 192], eng2: [128, 136, 150], fan: [36, 40, 52], tail: [92, 146, 230], shadow: 'rgba(0,0,0,.35)' }
   };
 
-  function mount(host) {
+  function mountLite(host) {
     if (host.dataset.ready) return;
     host.dataset.ready = '1';
     const list = SETS[(host.dataset.set || 'airbus').trim()] || SETS.airbus;
@@ -162,6 +162,304 @@
     if (window.ResizeObserver) new ResizeObserver(size).observe(stage); else window.addEventListener('resize', size);
     new MutationObserver(() => { st.dirty = true; }).observe(document.documentElement, { attributes: true, attributeFilter: ['class'] });
     size(); show(); raf = requestAnimationFrame(tick);
+  }
+  /* ---------- realistic viewer: three.js from a CDN on first use (offline / no WebGL -> mountLite above) ----------
+     The shapes are built from real dimensions: lofted airfoil wings with sweep, dihedral and trailing-edge kink,
+     winglets per type, nacelles, gear, tailplane and fin; a painted texture gives windows, doors, cockpit and livery. */
+  const THREE_URL = 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
+  let threeP = null;
+  const loadThree = () => threeP || (threeP = import(THREE_URL).catch((e) => { threeP = null; throw e; }));
+  const LIV = {
+    house: { tail: ['#0A2A6B', '#2A6FCC'], band: '#FFFFFF', s1: '#14408F', s2: '#6FA8E8', word: 'AIRBUS', wc: '#0A2A6B' },
+    thai: { tail: ['#3E1764', '#7B3FA8'], band: '#C9A227', s1: '#5B2A86', s2: '#C9A227', word: '', wc: '#5B2A86' }
+  };
+  /* NACA-style airfoil ring: TE upper -> LE -> TE lower; [x along chord, camber, half thickness sign] */
+  const AF = (() => {
+    const M = 14, up = [], lo = [];
+    for (let j = 0; j <= M; j++) {
+      const x = (1 - Math.cos(Math.PI * j / M)) / 2;
+      const yt = 5 * (0.2969 * Math.sqrt(x) - 0.126 * x - 0.3516 * x * x + 0.2843 * x * x * x - 0.1036 * x * x * x * x);
+      const yc = 0.08 * x * (1 - x);
+      up.push([x, yc, yt]); lo.push([x, yc, -yt]);
+    }
+    return up.reverse().concat(lo.slice(1));
+  })();
+  /* one airfoil section: leading edge x, chord, thickness ratio, centre (y, z), roll th (0 = flat wing, PI/2 = fin) */
+  const sect = (xLE, c, t, cy, cz, th, cam) => AF.map((p) => {
+    const off = ((cam ? p[1] : 0) + p[2] * t) * c;
+    return [xLE - p[0] * c, cy + off * Math.cos(th), cz - off * Math.sin(th)];
+  });
+
+  function buildGL(T, m, lv) {
+    const L = m.L, R = m.d / 2, H = R * (m.h || 1);
+    const nose = m.d * (m.deck ? 1.35 : 1.75), tail = m.d * (m.deck ? 2.6 : 3.05);
+    const G = new T.Group(), keep = [];
+    const geo = (pos, uv, idx) => { const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(pos, 3)); if (uv) g.setAttribute('uv', new T.Float32BufferAttribute(uv, 2)); g.setIndex(idx); g.computeVertexNormals(); return g; };
+    /* surface through rings (same point count); flip = mirrored side so normals still point out */
+    const loft = (secs, flip) => {
+      const n = secs[0].length, pos = [], uv = [], idx = [];
+      secs.forEach((s, i) => s.forEach((p, k) => { pos.push(p[0], p[1], p[2]); uv.push(k / (n - 1), i / (secs.length - 1)); }));
+      for (let i = 0; i < secs.length - 1; i++) for (let k = 0; k < n - 1; k++) {
+        const a = i * n + k, b = a + 1, c = a + n, d = c + 1;
+        if (flip) idx.push(a, b, c, b, d, c); else idx.push(a, c, b, b, c, d);
+      }
+      return geo(pos, uv, idx);
+    };
+    const shrink = (sec, k) => { const c3 = [0, 1, 2].map((q) => sec.reduce((s, p) => s + p[q], 0) / sec.length); return sec.map((p) => p.map((v, q) => c3[q] + (v - c3[q]) * k)); };
+    const mirror = (secs) => secs.map((s) => s.map((p) => [p[0], p[1], -p[2]]));
+    const mat = (o) => { const x = new T.MeshStandardMaterial(o); keep.push(x); return x; };
+    const add = (g, mt, cast) => { const me = new T.Mesh(g, mt); me.castShadow = cast !== false; me.receiveShadow = true; G.add(me); return me; };
+
+    /* ---- fuselage ---- */
+    const prof = (s) => {
+      if (s <= 0) return [0, -0.22 * H];
+      if (s < nose) { const u = s / nose; return [Math.pow(1 - Math.pow(1 - u, 2.3), 0.5), -0.22 * H * Math.pow(1 - u, 2)]; }
+      if (s >= L) return [0, H * 0.84];
+      if (s > L - tail) { const u = (s - (L - tail)) / tail, k = 1 - 0.9 * Math.pow(u, 1.25); return [k, H * (1 - k) * 0.84]; }
+      return [1, 0];
+    };
+    const ss = [];
+    for (let i = 0; i <= 26; i++) ss.push(nose * (1 - Math.cos(i / 26 * Math.PI / 2)));
+    for (let i = 1; i < 12; i++) ss.push(nose + (L - tail - nose) * i / 12);
+    for (let i = 0; i <= 24; i++) ss.push(L - tail + tail * Math.pow(i / 24, 0.9));
+    const NA = 72, fp = [], fu = [], fi = [];
+    ss.forEach((s) => { const p = prof(s);
+      for (let j = 0; j <= NA; j++) { const a = j / NA * 2 * Math.PI; fp.push(L / 2 - s, p[1] + Math.cos(a) * H * p[0], Math.sin(a) * R * p[0]); fu.push(s / L, 1 - j / NA); } });
+    for (let i = 0; i < ss.length - 1; i++) for (let j = 0; j < NA; j++) { const a = i * (NA + 1) + j, b = a + 1, c = a + NA + 1, d = c + 1; fi.push(a, c, b, b, c, d); }
+    const tex = livery(T, m, lv, L, R, H, nose, tail); keep.push(tex);
+    add(geo(fp, fu, fi), mat({ map: tex, roughness: 0.3, metalness: 0.06 }));
+    const cyAt = (s) => prof(s)[1], kAt = (s) => prof(s)[0];
+
+    /* ---- wings ---- */
+    const half = m.b / 2, z0 = R * 0.55, rc = m.b * 0.17, tc = rc * 0.25;
+    const sw = Math.tan(m.sw * Math.PI / 180), dih = Math.tan(5.5 * Math.PI / 180);
+    const xr = L / 2 - L * 0.37, yr = -H * 0.42;
+    const z1 = half - (m.tip === 'curve' ? 1.9 : m.tip === 'sharklet' ? 0.45 : m.tip === 'none' ? 0.9 : 0);
+    const zk = z0 + (z1 - z0) * 0.32;
+    const le = (z) => xr - (z - z0) * sw, yw = (z) => yr + (z - z0) * dih;
+    const teIn = (z) => xr - rc - (z - z0) * 0.07, ck = le(zk) - teIn(zk);
+    const chord = (z) => z <= zk ? le(z) - teIn(z) : ck + (tc - ck) * (z - zk) / (z1 - zk);
+    const thk = (z) => 0.15 - 0.05 * (z - z0) / (z1 - z0);
+    const ws = [];
+    for (let k = 0; k <= 16; k++) { const z = z0 + (z1 - z0) * k / 16; ws.push(sect(le(z), chord(z), thk(z), yw(z), z, 0, 1)); }
+    const xt = le(z1), yt = yw(z1);
+    if (m.tip === 'sharklet') {
+      const rr = 0.55 * m.b / 36, hg = 2.4 * m.b / 36;
+      [20, 40, 60, 75].forEach((d) => { const th = d * Math.PI / 180, p = d / 90; ws.push(sect(xt - tc * 0.45 * p, tc * (1 - 0.3 * p), 0.1, yt + rr * (1 - Math.cos(th)), z1 + rr * Math.sin(th), th, 0)); });
+      [0.45, 1].forEach((h) => ws.push(sect(xt - tc * (0.35 + 0.75 * h), tc * (0.7 - 0.35 * h), 0.09, yt + rr + (hg - rr) * h, z1 + rr + 0.12 * h, 86 * Math.PI / 180, 0)));
+    } else if (m.tip === 'curve') {
+      const rr = 3.4;
+      [10, 20, 32, 44, 56].forEach((d) => { const th = d * Math.PI / 180, p = d / 56; ws.push(sect(xt - tc * 1.1 * p, tc * (1 - 0.55 * p), 0.1, yt + rr * (1 - Math.cos(th)), z1 + rr * Math.sin(th) * 0.62, th, 0)); });
+    } else if (m.tip === 'none') {
+      ws.push(sect(xt - tc * 0.55, tc * 0.55, 0.1, yt + 0.06, z1 + 0.9, 0, 0));
+    }
+    const lst = ws[ws.length - 1], cx = lst.reduce((s, p) => s + p[0], 0) / lst.length, cy0 = lst.reduce((s, p) => s + p[1], 0) / lst.length, cz0 = lst.reduce((s, p) => s + p[2], 0) / lst.length;
+    ws.push(lst.map((p) => [cx + (p[0] - cx) * 0.05, cy0 + (p[1] - cy0) * 0.05, cz0 + (p[2] - cz0) * 0.05]));
+    const wingM = mat({ color: 0xCDD3DB, roughness: 0.42, metalness: 0.32 });
+    add(loft(ws), wingM); add(loft(mirror(ws), true), wingM);
+    if (m.tip === 'fence') [1, -1].forEach((s) => {
+      const fs = [-0.75, -0.2, 0.4, 1.05].map((y) => sect(xt + 0.3, tc * 0.85, 0.08, yt + y, s * (z1 + 0.05), Math.PI / 2, 0));
+      fs.unshift(shrink(fs[0], 0.05)); fs.push(shrink(fs[fs.length - 1], 0.05)); add(loft(fs, s < 0), mat({ color: 0xE8ECF1, roughness: 0.35 }));
+    });
+    /* belly fairing */
+    const fair = new T.Mesh(new T.SphereGeometry(1, 32, 16), mat({ color: 0xD6DADF, roughness: 0.35, metalness: 0.05 }));
+    fair.scale.set(rc * 0.78, H * 0.38, R * 0.86); fair.position.set(xr - rc * 0.42, -H * 0.66, 0); fair.castShadow = true; G.add(fair);
+
+    /* ---- tailplane + fin ---- */
+    const xT = -L / 2, hc = L * 0.09, hs = m.b * 0.18, hsw = Math.tan(32 * Math.PI / 180), hd = Math.tan(6 * Math.PI / 180);
+    const xh = xT + L * 0.18, sh = L / 2 - xh + hc * 0.4, yh = cyAt(sh) + H * kAt(sh) * 0.05;
+    const hsS = [];
+    for (let k = 0; k <= 8; k++) { const f = k / 8, z = 0.1 + (hs - 0.1) * f; hsS.push(sect(xh - (z - 0.1) * hsw, hc * (1 - 0.65 * f), 0.11 - 0.02 * f, yh + (z - 0.1) * hd, z, 0, 0)); }
+    hsS.push(shrink(hsS[hsS.length - 1], 0.05));
+    const hM = mat({ color: 0xD8DDE3, roughness: 0.4, metalness: 0.25 });
+    add(loft(hsS), hM); add(loft(mirror(hsS), true), hM);
+    const fc = L * 0.16, fh = m.d * m.fin, fsw = Math.tan(37 * Math.PI / 180), xf = xT + L * 0.235, yf0 = H * 0.55;
+    const finS = [];
+    for (let k = 0; k <= 10; k++) { const f = k / 10, y = yf0 + (H + fh - yf0) * f; finS.push(sect(xf - (y - yf0) * fsw, fc * (1 - 0.62 * f), 0.11 - 0.02 * f, y, 0, Math.PI / 2, 0)); }
+    finS.push(shrink(finS[finS.length - 1], 0.05));
+    const ttex = tailTex(T, lv); keep.push(ttex);
+    add(loft(finS), mat({ map: ttex, roughness: 0.3, metalness: 0.05 }));
+
+    /* ---- engines ---- */
+    const r = m.ed / 2 * 1.06, el = m.ed * 2.25;
+    let low = -H;
+    const engM = mat({ color: 0xF2F4F7, roughness: 0.28, metalness: 0.12 }), fanM = mat({ color: 0x2B2F36, roughness: 0.35, metalness: 0.8 }),
+      spM = mat({ color: 0xC9CED6, roughness: 0.22, metalness: 0.9 }), coreM = mat({ color: 0x5C6472, roughness: 0.5, metalness: 0.6 }), pyM = mat({ color: 0xDCE0E6, roughness: 0.4, metalness: 0.2 });
+    const nacG = new T.LatheGeometry([[0.84, el - 0.22], [0.9, el - 0.04], [0.97, el], [1.02, el - 0.3], [1.04, el * 0.62], [0.98, el * 0.32], [0.84, el * 0.1], [0.74, 0]].map((p) => new T.Vector2(p[0] * r, p[1])), 40);
+    nacG.rotateZ(-Math.PI / 2);
+    (m.e === 4 ? [0.3, 0.62] : [0.33]).forEach((f) => [1, -1].forEach((s) => {
+      const z = (z0 + (z1 - z0) * f) * s, za = Math.abs(z), front = le(za) + el * 0.5, cy = yw(za) - r * 1.08 - chord(za) * 0.05;
+      const n = new T.Mesh(nacG, engM); n.material.side = T.DoubleSide; n.position.set(front - el, cy, z); n.castShadow = true; G.add(n);
+      const fan = new T.Mesh(new T.CircleGeometry(r * 0.86, 36), fanM); fan.rotation.y = Math.PI / 2; fan.position.set(front - 0.32, cy, z); G.add(fan);
+      const spn = new T.Mesh(new T.ConeGeometry(r * 0.24, r * 0.55, 24), spM); spn.rotation.z = -Math.PI / 2; spn.position.set(front - 0.32 + r * 0.27, cy, z); G.add(spn);
+      const core = new T.Mesh(new T.ConeGeometry(r * 0.52, el * 0.32, 24), coreM); core.rotation.z = Math.PI / 2; core.position.set(front - el - el * 0.14, cy, z); core.castShadow = true; G.add(core);
+      const gap = yw(za) - (cy + r * 0.85);
+      const py = new T.Mesh(new T.BoxGeometry(el * 0.78, gap + 0.4, r * 0.28), pyM); py.position.set(front - el * 0.58, cy + r * 0.85 + gap / 2, z); py.castShadow = true; G.add(py);
+      low = Math.min(low, cy - r * 1.04);
+    }));
+
+    /* ---- landing gear + a 1.75 m person for scale ---- */
+    const g0 = Math.min(-H - (m.d > 5 ? 1.95 : 1.3), low - 0.55), rw = m.d > 5 ? 0.66 : 0.57;
+    const tireM = mat({ color: 0x1D1F24, roughness: 0.9 }), legM = mat({ color: 0xAEB4BE, roughness: 0.3, metalness: 0.7 });
+    const wheel = (x, z) => { const w = new T.Mesh(new T.CylinderGeometry(rw, rw, 0.42, 24), tireM); w.rotation.x = Math.PI / 2; w.position.set(x, g0 + rw, z); w.castShadow = true; G.add(w); };
+    const leg = (x, z, top) => { const l = new T.Mesh(new T.CylinderGeometry(0.13, 0.13, top - (g0 + rw), 12), legM); l.position.set(x, (top + g0 + rw) / 2, z); l.castShadow = true; G.add(l); };
+    const xn = L / 2 - nose * 1.1; leg(xn, 0, -H * kAt(nose * 1.1) * 0.8); wheel(xn, 0.32); wheel(xn, -0.32);
+    const zm = R + 0.39 * m.d, xm = le(zm) - chord(zm) * 0.62, six = m.id === 'a35k';
+    [1, -1].forEach((s) => {
+      leg(xm, s * zm, yw(zm));
+      if (m.d > 5) (six ? [-1.45, 0, 1.45] : [-0.75, 0.75]).forEach((dx) => { wheel(xm + dx, s * (zm + 0.55)); wheel(xm + dx, s * (zm - 0.55)); });
+      else { wheel(xm, s * (zm + 0.45)); wheel(xm, s * (zm - 0.45)); }
+      if (m.deck) { const zb = R * 0.5, xb = xm - 2.2; leg(xb, s * zb, -H * 0.8); [-1.45, 0, 1.45].forEach((dx) => { wheel(xb + dx, s * (zb + 0.5)); wheel(xb + dx, s * (zb - 0.5)); }); }
+    });
+    const pm = mat({ color: 0xF28C28, roughness: 0.6 }), px = L / 2 - nose * 0.2, pz = R + 3;
+    const body = new T.Mesh(new T.CylinderGeometry(0.2, 0.16, 1.48, 14), pm); body.position.set(px, g0 + 0.74, pz); body.castShadow = true; G.add(body);
+    const head = new T.Mesh(new T.SphereGeometry(0.13, 14, 10), mat({ color: 0xE9C3A0, roughness: 0.7 })); head.position.set(px, g0 + 1.62, pz); head.castShadow = true; G.add(head);
+    return { G, keep, ground: g0, top: H + fh, size: Math.max(m.b, m.L) };
+  }
+
+  /* fuselage paint: u = along the body (nose at 0), v = around (top at 0, right side 1/4, belly 1/2, left 3/4) */
+  function livery(T, m, lv, L, R, H, nose, tail) {
+    const W = 2048, HH = 512, c = document.createElement('canvas'); c.width = W; c.height = HH;
+    const g = c.getContext('2d'), U = (s) => s / L * W, V = (a) => a / (2 * Math.PI) * HH, dA = (mm) => mm / H;
+    g.fillStyle = '#F7F8FA'; g.fillRect(0, 0, W, HH);
+    const b0 = V(1.85), b1 = V(2 * Math.PI - 1.85), bg = g.createLinearGradient(0, b0, 0, b1);
+    bg.addColorStop(0, '#F7F8FA'); bg.addColorStop(0.12, '#D3D8DF'); bg.addColorStop(0.88, '#D3D8DF'); bg.addColorStop(1, '#F7F8FA');
+    g.fillStyle = bg; g.fillRect(0, b0, W, b1 - b0);
+    const aw = Math.acos(0.2), sides = [(a) => a, (a) => 2 * Math.PI - a];
+    const box = (s0, s1, a0, a1, side) => { const y0 = V(side(a0)), y1 = V(side(a1)); return [U(s0), Math.min(y0, y1), U(s1) - U(s0), Math.abs(y1 - y0)]; };
+    const rr = (x, y, w, h, r0) => { g.beginPath(); g.moveTo(x + r0, y); g.arcTo(x + w, y, x + w, y + h, r0); g.arcTo(x + w, y + h, x, y + h, r0); g.arcTo(x, y + h, x, y, r0); g.arcTo(x, y, x + w, y, r0); g.closePath(); };
+    /* cheat lines */
+    sides.forEach((sd) => {
+      g.fillStyle = lv.s1; let b = box(nose * 0.9, L - tail * 0.35, aw + dA(0.42), aw + dA(0.56), sd); g.fillRect(b[0], b[1], b[2], b[3]);
+      g.fillStyle = lv.s2; b = box(nose * 1.1, L - tail * 0.45, aw + dA(0.6), aw + dA(0.66), sd); g.fillRect(b[0], b[1], b[2], b[3]);
+    });
+    /* doors */
+    const wide = m.d > 5, doors = wide ? [nose + 0.9, L * 0.36, L * 0.6, L - tail - 0.2] : [nose + 0.9, L - tail - 0.2];
+    const exits = wide ? [] : (m.L > 42 ? [L * 0.31, L * 0.44, L * 0.47, L * 0.66] : [L * 0.45, L * 0.48]);
+    g.strokeStyle = '#98A1AE'; g.lineWidth = 2.2;
+    sides.forEach((sd) => {
+      doors.forEach((s) => { const b = box(s, s + 1.0, aw - dA(0.45), aw + dA(1.45), sd); rr(b[0], b[1], b[2], b[3], 4); g.stroke(); });
+      exits.forEach((s) => { const b = box(s, s + 0.55, aw - dA(0.3), aw + dA(0.75), sd); rr(b[0], b[1], b[2], b[3], 3); g.stroke(); });
+      if (m.deck) [nose + 1.6, L * 0.5, L - tail - 1.2].forEach((s) => { const b = box(s, s + 1.0, 0.62 - dA(0.4), 0.62 + dA(1.2), sd); rr(b[0], b[1], b[2], b[3], 4); g.stroke(); });
+    });
+    /* cabin windows (skip where a door is) */
+    const busy = doors.concat(exits).map((s) => [s - 0.35, s + 1.15]);
+    const row = (a, from, to) => sides.forEach((sd) => {
+      for (let s = from; s < to; s += 0.53) {
+        if (busy.some((q) => s > q[0] && s < q[1])) continue;
+        const b = box(s, s + 0.27, a - dA(0.2), a + dA(0.2), sd);
+        g.fillStyle = '#1B2432'; rr(b[0], b[1], b[2], b[3], Math.min(b[2], b[3]) * 0.45); g.fill();
+      }
+    });
+    row(aw, nose + 2.2, L - tail * 0.55);
+    if (m.deck) row(0.62, nose + 2.4, L - tail * 0.75);
+    /* cockpit: optional black "raccoon mask", then the windscreen panes */
+    if (m.mask) sides.forEach((sd) => { g.fillStyle = '#121418'; const b = box(nose * 0.56, nose * 0.88, 0.04, 0.86, sd); rr(b[0], b[1], b[2], b[3], 10); g.fill(); });
+    sides.forEach((sd) => {
+      g.fillStyle = m.mask ? '#2B3A52' : '#1E2A3C';
+      let b = box(nose * 0.62, nose * 0.72, 0.14, 0.44, sd); rr(b[0], b[1], b[2], b[3], 3); g.fill();
+      b = box(nose * 0.735, nose * 0.83, 0.48, 0.78, sd); rr(b[0], b[1], b[2], b[3], 3); g.fill();
+    });
+    /* name on the body: drawn in metres, flipped so it reads correctly on both sides */
+    if (lv.word) sides.forEach((sd, i) => {
+      g.save(); const s = L * 0.36, a = aw - dA(0.95);
+      g.translate(U(s), V(sd(a))); g.scale((W / L) * (i ? 1 : -1) / 100, (HH / (2 * Math.PI * H)) * (i ? -1 : 1) / 100);
+      g.font = '700 110px "Plus Jakarta Sans", Arial, sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillStyle = lv.wc;
+      g.fillText(lv.word, 0, 0); g.restore();
+    });
+    const t = new T.CanvasTexture(c); t.colorSpace = T.SRGBColorSpace; t.anisotropy = 8; return t;
+  }
+  function tailTex(T, lv) {
+    const c = document.createElement('canvas'); c.width = c.height = 256; const g = c.getContext('2d');
+    const gr = g.createLinearGradient(0, 256, 0, 0); gr.addColorStop(0, lv.tail[1]); gr.addColorStop(1, lv.tail[0]);
+    g.fillStyle = gr; g.fillRect(0, 0, 256, 256);
+    g.strokeStyle = lv.band; g.lineWidth = 14; g.globalAlpha = 0.85;
+    [0.25, 0.75].forEach((u) => { g.beginPath(); g.moveTo(u * 256 - 60, 256); g.quadraticCurveTo(u * 256, 150, u * 256 + 40, 0); g.stroke(); });
+    const t = new T.CanvasTexture(c); t.colorSpace = T.SRGBColorSpace; return t;
+  }
+
+  function mountGL(host, T) {
+    const list = SETS[(host.dataset.set || 'airbus').trim()] || SETS.airbus;
+    host.innerHTML = '<div class="p3-chips">' + list.map((m, i) => '<button type="button" class="gb-chip' + (i ? '' : ' on') + '" data-i="' + i + '">' + esc(m.n) + '</button>').join('') + '</div>' +
+      '<div class="p3-stage"><div class="p3-gl"></div>' +
+      '<div class="p3-tools"><button type="button" class="gb-b on" data-act="real">ขนาดเทียบกันจริง</button><button type="button" class="gb-b on" data-act="spin">หมุนเอง</button><button type="button" class="gb-b" data-act="in" aria-label="ซูมเข้า">+</button><button type="button" class="gb-b" data-act="out" aria-label="ซูมออก">−</button></div></div>' +
+      '<div class="p3-info" aria-live="polite"></div>' +
+      '<small class="p3-src">ลากเพื่อหมุน · ปุ่ม + / − ซูม · สร้างจากขนาดจริงของแต่ละรุ่น (ความยาว ปีก ลำตัว เครื่องยนต์) ลายสีเป็นแบบจำลอง · คนสีส้มสูง 1.75 m ไว้เทียบขนาด</small>';
+    const box = host.querySelector('.p3-gl'), info = host.querySelector('.p3-info'), stage = host.querySelector('.p3-stage');
+    const rd = new T.WebGLRenderer({ antialias: true, alpha: true });
+    rd.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2)); rd.outputColorSpace = T.SRGBColorSpace;
+    rd.toneMapping = T.ACESFilmicToneMapping; rd.toneMappingExposure = 1.05; rd.shadowMap.enabled = true; rd.shadowMap.type = T.PCFSoftShadowMap;
+    box.appendChild(rd.domElement); rd.domElement.className = 'p3-cv'; rd.domElement.setAttribute('aria-label', 'โมเดล 3 มิติ ลากเพื่อหมุน');
+    const sc = new T.Scene(), cam = new T.PerspectiveCamera(28, 1.6, 0.5, 2000);
+    /* soft sky-to-ground environment for reflections */
+    const env = new T.Scene(), sg = new T.SphereGeometry(50, 32, 16), col = [], cA = new T.Color('#9EC4EC'), cH = new T.Color('#F2F5F9'), cG = new T.Color('#5F6670');
+    for (let i = 0; i < sg.attributes.position.count; i++) { const y = sg.attributes.position.getY(i) / 50, cc = y > 0 ? cH.clone().lerp(cA, y) : cH.clone().lerp(cG, Math.min(1, -y * 2)); col.push(cc.r, cc.g, cc.b); }
+    sg.setAttribute('color', new T.Float32BufferAttribute(col, 3));
+    env.add(new T.Mesh(sg, new T.MeshBasicMaterial({ vertexColors: true, side: T.BackSide })));
+    const pm = new T.PMREMGenerator(rd); sc.environment = pm.fromScene(env, 0.03).texture; pm.dispose();
+    sc.add(new T.HemisphereLight(0xEAF2FF, 0x59606B, 0.7));
+    const sun = new T.DirectionalLight(0xFFFFFF, 2.1); sun.castShadow = true; sun.shadow.mapSize.set(2048, 2048); sun.shadow.bias = -0.0004; sun.shadow.normalBias = 0.04; sc.add(sun); sc.add(sun.target);
+    const fill = new T.DirectionalLight(0xBFD6FF, 0.5); fill.position.set(-40, 20, -50); sc.add(fill);
+    const gnd = new T.Mesh(new T.PlaneGeometry(600, 600), new T.ShadowMaterial({ opacity: 0.22 })); gnd.rotation.x = -Math.PI / 2; gnd.receiveShadow = true; sc.add(gnd);
+    const maxSize = Math.max.apply(null, list.map((m) => Math.max(m.b, m.L)));
+    const st = { i: 0, yaw: 0.75, pitch: 0.3, zoom: 1, spin: true, real: true, cur: null, dirty: true, seen: true, w: 0, h: 0 };
+    function load(i) {
+      if (st.cur) { sc.remove(st.cur.G); st.cur.G.traverse((o) => { if (o.geometry) o.geometry.dispose(); }); st.cur.keep.forEach((x) => x.dispose()); }
+      const m = list[i]; st.cur = buildGL(T, m, LIV[m.liv] || LIV.house); sc.add(st.cur.G);
+      gnd.position.y = st.cur.ground;
+      const s = st.cur.size * 0.75; Object.assign(sun.shadow.camera, { left: -s, right: s, top: s, bottom: -s, near: 1, far: 400 }); sun.shadow.camera.updateProjectionMatrix();
+      sun.position.set(40, 90, 30); sun.target.position.set(0, st.cur.ground, 0);
+      show(); st.dirty = true;
+    }
+    function show() {
+      const m = list[st.i];
+      info.innerHTML = '<div class="gb-card"><div class="gb-head"><b>' + esc(m.n) + '</b><small>ยาว ' + m.L + ' m · ปีกกว้าง ' + m.b + ' m · ' + (m.e === 4 ? '4' : '2') + ' เครื่องยนต์</small></div><p>' + esc(m.spec) + '</p>' +
+        '<p class="p3-trick"><b>ทริคจำ</b></p><ul>' + m.t.map((x) => '<li>' + esc(x) + '</li>').join('') + '</ul>' +
+        (m.ph ? '<figure class="nt-photo p3-photo" data-file="' + esc(m.ph) + '"><div class="pimg"></div><figcaption>ภาพเครื่องจริง: ' + esc(m.n) + (m.liv === 'thai' && m.id === 'a321' ? ' ของการบินไทย' : '') + '</figcaption></figure>' : '') + '</div>';
+      const f = info.querySelector('.p3-photo'); if (f && window.MSCommons) window.MSCommons.fill(f);
+    }
+    function size() {
+      const w = Math.min(stage.clientWidth || 360, 900), h = Math.round(w * 0.6);
+      rd.setSize(w, h); cam.aspect = w / h; cam.updateProjectionMatrix(); st.w = w; st.h = h; st.dirty = true;
+    }
+    function draw() {
+      const fit = (st.real ? maxSize : st.cur.size) * 1.36, a = Math.min(cam.aspect, 1.7);
+      const d = fit / (2 * Math.tan(cam.fov * Math.PI / 360) * a) / st.zoom, ty = st.cur.ground * 0.35;
+      cam.position.set(d * Math.cos(st.pitch) * Math.cos(st.yaw), ty + d * Math.sin(st.pitch), d * Math.cos(st.pitch) * Math.sin(st.yaw));
+      cam.lookAt(0, ty, 0); rd.render(sc, cam);
+    }
+    let last = 0, drag = null, raf = 0;
+    function tick(t) {
+      raf = requestAnimationFrame(tick);
+      if (!host.isConnected) { cancelAnimationFrame(raf); rd.dispose(); return; }
+      const dt = last ? Math.min(t - last, 50) : 16; last = t;
+      if (st.spin && !drag && st.seen) { st.yaw += dt * 0.00022; st.dirty = true; }
+      if (st.dirty && st.seen && st.w) { st.dirty = false; draw(); }
+    }
+    host.addEventListener('click', (e) => {
+      const b = e.target.closest('button'); if (!b) return;
+      if (b.dataset.i != null) { st.i = +b.dataset.i; host.querySelectorAll('.p3-chips .gb-chip').forEach((x) => x.classList.toggle('on', x === b)); load(st.i); }
+      const act = b.dataset.act;
+      if (act === 'real') { st.real = !st.real; b.classList.toggle('on', st.real); st.dirty = true; }
+      if (act === 'spin') { st.spin = !st.spin; b.classList.toggle('on', st.spin); }
+      if (act === 'in' || act === 'out') { st.zoom = Math.max(0.6, Math.min(3, st.zoom * (act === 'in' ? 1.25 : 0.8))); st.dirty = true; }
+    });
+    const cv = rd.domElement;
+    cv.addEventListener('pointerdown', (e) => { drag = { x: e.clientX, y: e.clientY, yaw: st.yaw, pitch: st.pitch }; cv.setPointerCapture(e.pointerId); });
+    cv.addEventListener('pointermove', (e) => { if (!drag) return; st.yaw = drag.yaw + (e.clientX - drag.x) * 0.008; st.pitch = Math.max(-0.05, Math.min(1.35, drag.pitch + (e.clientY - drag.y) * 0.008)); st.dirty = true; });
+    const up = () => { drag = null; }; cv.addEventListener('pointerup', up); cv.addEventListener('pointercancel', up);
+    cv.addEventListener('wheel', (e) => { if (!e.ctrlKey) return; e.preventDefault(); st.zoom = Math.max(0.6, Math.min(3, st.zoom * (e.deltaY < 0 ? 1.08 : 0.93))); st.dirty = true; }, { passive: false });
+    if (window.IntersectionObserver) new IntersectionObserver((es) => { st.seen = es[0].isIntersecting; if (st.seen) st.dirty = true; }).observe(stage);
+    if (window.ResizeObserver) new ResizeObserver(size).observe(stage); else window.addEventListener('resize', size);
+    size(); load(0); raf = requestAnimationFrame(tick);
+  }
+
+  function mount(host) {
+    if (host.dataset.ready) return;
+    host.dataset.ready = '1';
+    host.innerHTML = '<div class="p3-load">กำลังโหลดโมเดล 3 มิติ…</div>';
+    const lite = () => { host.innerHTML = ''; delete host.dataset.ready; mountLite(host); };
+    loadThree().then((T) => { try { host.innerHTML = ''; mountGL(host, T); } catch (e) { lite(); } }).catch(lite);
   }
   window.MSPlane3D = { mount: (root) => (root || document).querySelectorAll('.nt-plane3d').forEach(mount) };
 })();

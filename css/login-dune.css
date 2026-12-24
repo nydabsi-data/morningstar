@@ -12,10 +12,10 @@ html:has(body.auth-body) { background: #17181C; }
 .auth-body .or, .auth-body #guest, .auth-body .note.center { display: none !important; }
 
 /* Wordmark: white on the dark gradient */
-.auth-body .auth-wordmark-t { line-height: 1.1; margin: 0; font-size: 46px; font-weight: 800; letter-spacing: -.03em;
-  background: linear-gradient(180deg, #FFFFFF 0%, #C9CCD3 100%); -webkit-background-clip: text; background-clip: text; color: transparent;
-  filter: drop-shadow(0 6px 18px rgba(0, 0, 0, .35)); }
-@media (max-width: 900px) { .auth-body .auth-wordmark-t { font-size: 38px; } }
+.auth-body .auth-hero { display: flex; flex-direction: column; align-items: center; gap: 14px; }
+.auth-body .auth-hero h1.auth-wordmark-t { display: block; margin: 0; padding: 0; line-height: 1.2; height: auto; font-size: 44px; font-weight: 800; letter-spacing: -.03em;
+  color: #FFFFFF; background: none; -webkit-background-clip: border-box; background-clip: border-box; -webkit-text-fill-color: #FFFFFF; text-shadow: 0 6px 22px rgba(0, 0, 0, .35); filter: none; }
+@media (max-width: 900px) { .auth-body .auth-hero h1.auth-wordmark-t { font-size: 36px; } }
 
 /* Card */
 .auth-body .auth-card {
@@ -51,3 +51,6 @@ html:has(body.auth-body) { background: #17181C; }
   -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); box-shadow: none; }
 .auth-body .lang-sw button { color: rgba(255, 255, 255, .85); background: none; border: 0; border-radius: 10px; font-weight: 700; box-shadow: none; }
 .auth-body .lang-sw button.on { background: #FFFFFF; color: #17181C; }
+/* Star logo on a white tile above the wordmark */
+.auth-body .auth-logo { display: inline-grid; place-items: center; width: 72px; height: 72px; margin: 0; border-radius: 20px; background: #FFFFFF; box-shadow: 0 14px 34px rgba(0, 0, 0, .35); }
+.auth-body .auth-logo img { width: 50px; height: 50px; display: block; }

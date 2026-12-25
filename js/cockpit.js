@@ -169,7 +169,7 @@
   const ECP_KEYS = [['ENG', 'ENGINE'], ['BLEED'], ['PRESS'], ['ELEC'], ['HYD'], ['FUEL'], ['APU'], ['COND'], ['DOOR'], ['WHEEL'], ['F/CTL'], ['ALL', '*'], ['STS', 'STATUS'], ['CLR', '-'], ['RCL', '-']];
   const ECP_TH = { ENGINE: 'หน้าเครื่องยนต์ (น้ำมันหล่อลื่น แรงสั่น วาล์วสตาร์ต)', BLEED: 'หน้าระบบลม bleed: วาล์ว แรงดัน pack', PRESS: 'หน้าความดันห้องโดยสาร', ELEC: 'หน้าระบบไฟฟ้า: แบต บัส เครื่องปั่นไฟ', HYD: 'หน้าไฮดรอลิก 3 ระบบ เขียว น้ำเงิน เหลือง', FUEL: 'หน้าน้ำมัน: ปริมาณแต่ละถัง ปั๊ม X FEED', APU: 'หน้า APU: รอบ อุณหภูมิ ไฟและลม', COND: 'หน้าปรับอากาศ: อุณหภูมิแต่ละโซน', DOOR: 'หน้าประตูทุกบาน', WHEEL: 'หน้าล้อ: เบรก อุณหภูมิ ล้อลง', 'F/CTL': 'หน้าพื้นบังคับการบินและคอมพิวเตอร์ควบคุม', '*': 'ALL: กดซ้ำเพื่อเปิดทีละหน้า', STATUS: 'หน้า STATUS: ระบบที่ใช้ไม่ได้และข้อจำกัด', '-': 'CLR / RCL: ล้าง / เรียกข้อความเตือนกลับ (ในบทเรียนนี้: กลับหน้าอัตโนมัติ)' };
   const ECP = ECP_KEYS.map(([lab, pg], i) => ({ id: 'ecp' + lab.replace(/\W/g, ''), p: 'ped', k: 'pb', x: -0.2135 + i * 0.0305, y: 0.258, n: 'ECAM ' + lab, lab, sm: 0.5, sd: pg || lab, mom: 1, pos: MOM, snd: ['ecpKey', 'ecpKey'],
-    lg: [['', 'w', null], ['━━', 'w', 'sd:' + (pg || lab)]], th: 'ปุ่มเลือกหน้าจอ SD · ' + ECP_TH[pg || lab] }));
+    nolab: 1, lg: [[lab, 'w', 'cap'], ['━━', 'w', 'sd:' + (pg || lab)]], th: 'ปุ่มเลือกหน้าจอ SD · ' + ECP_TH[pg || lab] }));
   /* EFIS control panels either side of the FCU: BARO (push STD), FD, LS, the five ND overlays, ND MODE, RANGE and the two
      ADF / VOR needle switches; everything redraws the PFD / ND on that side */
   const ND_RNG = [10, 20, 40, 80, 160, 320];
@@ -198,14 +198,14 @@
   const PED2 = [
     { id: 'rmpXfr', p: 'ped', k: 'pb', x: -0.12, y: -0.348, n: 'RMP TRANSFER', lab: '⇄', sm: 0.5, lg: [['', 'w', null], ['', 'w', null]], mom: 1, pos: MOM, snd: ['rmpKey', 'rmpKey'], th: 'สลับความถี่ ACTIVE (ที่ใช้อยู่) กับ STBY (ที่ตั้งเตรียมไว้)' },
     { id: 'rmpK', p: 'ped', k: 'kn', x: -0.055, y: -0.35, n: 'RMP STBY FREQ', pos: RMP_F, v: 4, ang: RMP_F.map((x, i) => 1.2 - i * 0.3), sm: 0.55, nolab: 1, snd: ['enc'], th: 'หมุนตั้งความถี่วิทยุ STBY แล้วกด ⇄ เพื่อใช้' },
-    { id: 'atcMode', p: 'ped', k: 'tg', x: 0.065, y: -0.35, n: 'XPDR MODE', pos: ['STBY', 'AUTO', 'ON'], v: 0, sm: 0.55, nolab: 1, th: 'ทรานสปอนเดอร์: STBY บนพื้น · AUTO เปิดเองเมื่อลอยขึ้น · ON ส่งตลอด (เรดาร์ภาคพื้นเห็นเรา)' },
+    { id: 'atcMode', p: 'ped', k: 'tg', x: 0.06, y: -0.35, n: 'XPDR MODE', pos: ['STBY', 'AUTO', 'ON'], v: 0, sm: 0.55, nolab: 1, th: 'ทรานสปอนเดอร์: STBY บนพื้น · AUTO เปิดเองเมื่อลอยขึ้น · ON ส่งตลอด (เรดาร์ภาคพื้นเห็นเรา)' },
     { id: 'atcCode', p: 'ped', k: 'kn', x: 0.12, y: -0.35, n: 'XPDR CODE', pos: XPDR_C, v: 4, ang: [1, 0.5, 0, -0.5, -1], sm: 0.55, nolab: 1, snd: ['enc'], th: 'รหัส squawk 4 หลักที่ ATC ให้มา' },
-    { id: 'tcas', p: 'ped', k: 'kn', x: 0.18, y: -0.35, n: 'TCAS', pos: ['STBY', 'TA', 'TA/RA'], v: 0, ang: [0.7, 0, -0.7], sm: 0.55, nolab: 1, th: 'ระบบเตือนชนกลางอากาศ: TA = เตือนอย่างเดียว · TA/RA = บอกให้ไต่/ร่อนหลบด้วย' },
-    ...[['VHF1', 'VHF 1'], ['VHF2', 'VHF 2'], ['VHF3', 'VHF 3'], ['HF1', 'HF 1'], ['INT', 'INT'], ['CAB', 'CAB']].map(([lab, n], i) => ({ id: 'acp' + lab, p: 'ped', k: 'pb', x: -0.205 + i * 0.034, y: -0.415, n: 'ACP ' + n, lab, sm: 0.46, v: lab === 'VHF1' ? 1 : 0, lg: [['', 'w', null], ['━━', 'g', 1]], snd: ['rmpKey', 'rmpKey'], th: 'แผงเสียง (ACP): เลือกช่องที่จะพูดออก (' + n + ')' })),
-    { id: 'wxSys', p: 'ped', k: 'tg', x: 0.04, y: -0.418, n: 'WX SYS', pos: ['1', 'OFF', '2'], v: 1, sm: 0.55, nolab: 1, th: 'เรดาร์ตรวจอากาศ: เลือกชุด 1 หรือ 2 · OFF ปิด (ห้ามเปิดใกล้คนบนพื้น)' },
-    { id: 'wxMode', p: 'ped', k: 'kn', x: 0.095, y: -0.416, n: 'WX MODE', pos: ['WX', 'WX+T', 'TURB', 'MAP'], v: 0, ang: [0.75, 0.25, -0.25, -0.75], sm: 0.55, nolab: 1, th: 'โหมดเรดาร์: WX = เมฆฝน · WX+T = รวมความปั่นป่วน · MAP = ภาพพื้นดิน' },
-    { id: 'wxTilt', p: 'ped', k: 'kn', x: 0.15, y: -0.416, n: 'WX TILT', pos: ['-4°', '-2°', '0°', '+2°', '+4°'], v: 2, ang: [1, 0.5, 0, -0.5, -1], sm: 0.55, nolab: 1, snd: ['enc'], th: 'มุมก้ม/เงยของจานเรดาร์' },
-    { id: 'wxGain', p: 'ped', k: 'kn', x: 0.205, y: -0.416, n: 'WX GAIN', pos: ['AUTO', 'LOW', 'HIGH'], v: 0, ang: [0.6, 0, -0.6], sm: 0.55, nolab: 1, th: 'ความไวเรดาร์ ปกติ AUTO' },
+    { id: 'tcas', p: 'ped', k: 'kn', x: 0.185, y: -0.35, n: 'TCAS', pos: ['STBY', 'TA', 'TA/RA'], v: 0, ang: [0.7, 0, -0.7], sm: 0.55, nolab: 1, th: 'ระบบเตือนชนกลางอากาศ: TA = เตือนอย่างเดียว · TA/RA = บอกให้ไต่/ร่อนหลบด้วย' },
+    ...[['VHF1', 'VHF 1'], ['VHF2', 'VHF 2'], ['VHF3', 'VHF 3'], ['HF1', 'HF 1'], ['INT', 'INT'], ['CAB', 'CAB']].map(([lab, n], i) => ({ id: 'acp' + lab, p: 'ped', k: 'pb', x: -0.205 + i * 0.034, y: -0.408, n: 'ACP ' + n, lab, sm: 0.5, nolab: 1, v: lab === 'VHF1' ? 1 : 0, lg: [[lab, 'w', 'cap'], ['━━', 'g', 1]], snd: ['rmpKey', 'rmpKey'], th: 'แผงเสียง (ACP): เลือกช่องที่จะพูดออก (' + n + ')' })),
+    { id: 'wxSys', p: 'ped', k: 'tg', x: 0.04, y: -0.405, n: 'WX SYS', pos: ['1', 'OFF', '2'], v: 1, sm: 0.55, nolab: 1, th: 'เรดาร์ตรวจอากาศ: เลือกชุด 1 หรือ 2 · OFF ปิด (ห้ามเปิดใกล้คนบนพื้น)' },
+    { id: 'wxMode', p: 'ped', k: 'kn', x: 0.095, y: -0.404, n: 'WX MODE', pos: ['WX', 'WX+T', 'TURB', 'MAP'], v: 0, ang: [0.75, 0.25, -0.25, -0.75], sm: 0.55, nolab: 1, th: 'โหมดเรดาร์: WX = เมฆฝน · WX+T = รวมความปั่นป่วน · MAP = ภาพพื้นดิน' },
+    { id: 'wxTilt', p: 'ped', k: 'kn', x: 0.15, y: -0.404, n: 'WX TILT', pos: ['-4°', '-2°', '0°', '+2°', '+4°'], v: 2, ang: [1, 0.5, 0, -0.5, -1], sm: 0.55, nolab: 1, snd: ['enc'], th: 'มุมก้ม/เงยของจานเรดาร์' },
+    { id: 'wxGain', p: 'ped', k: 'kn', x: 0.205, y: -0.404, n: 'WX GAIN', pos: ['AUTO', 'LOW', 'HIGH'], v: 0, ang: [0.6, 0, -0.6], sm: 0.55, nolab: 1, th: 'ความไวเรดาร์ ปกติ AUTO' },
     { id: 'door', p: 'ped', k: 'tg', x: -0.185, y: -0.5, n: 'COCKPIT DOOR', pos: ['UNLOCK', 'NORM', 'LOCK'], v: 1, sm: 0.6, nolab: 1, th: 'ประตูห้องนักบิน: NORM = ล็อกปกติ · UNLOCK = เปิดให้ · LOCK = ไม่ให้เข้า' },
     ...['LO', 'MED', 'MAX'].map((s, i) => ({ id: 'ab' + s, p: 'mip', k: 'pb', x: 0.245 + i * 0.045, y: 0.155, n: 'AUTO BRK ' + s, lab: s, sm: 0.7, nolab: 1, v: 0, lg: [['DECEL', 'g', 'decel'], ['ON', 'b', 1]], th: 'เบรกอัตโนมัติ ' + s + ': LO/MED ใช้ลงจอด · MAX ใช้ตอนวิ่งขึ้น (ถ้ายกเลิกวิ่งขึ้นจะเบรกเต็มที่)' })),
     { id: 'askid', p: 'mip', k: 'tg', x: 0.4, y: 0.11, n: 'A/SKID & N/W STRG', pos: ['OFF', 'ON'], v: 1, sm: 0.7, nolab: 1, th: 'ระบบกันล้อล็อก (anti-skid) และการเลี้ยวล้อหน้า ปกติ ON' }
@@ -222,9 +222,9 @@
     { id: 'flap', p: 'ped', k: 'lv', x: 0.178, y: 0, n: 'FLAPS', pos: ['0', '1', '2', '3', 'FULL'], ys: [0.15, 0.1, 0.05, 0, -0.05], th: 'คันแฟลป: ต้องยกด้ามขึ้นก่อนแล้วเลื่อนเข้าช่อง 0 / 1 / 2 / 3 / FULL · วิ่งขึ้นใช้ 1+F' },
     { id: 'splr', p: 'ped', k: 'lv', x: -0.178, y: 0, n: 'SPEED BRAKE', pos: ['RET', 'ARM', '1/2', 'FULL'], ys: [0.15, 0.15, 0.075, 0], th: 'คันสปอยเลอร์: ดึงขึ้น = ARM (กางเองตอนแตะพื้นหรือยกเลิกวิ่งขึ้น) · ดึงถอยหลัง = กางสปอยเลอร์ช่วยชะลอ' },
     { id: 'ths', p: 'ped', k: 'whl', x: 0, y: 0.02, n: 'PITCH TRIM', pos: [], th: 'ล้อปรับ trim หัวเครื่อง (THS) อยู่ข้างคันเร่งทั้งสองฝั่ง หมุนขึ้นลงด้วยการลาก ตั้งค่าตามหน้า PERF ก่อนวิ่งขึ้น' },
-    { id: 'm1', p: 'ped', k: 'tg', x: -0.1, y: -0.185, n: 'ENG MASTER 1', lab: 'MASTER 1', pos: ['OFF', 'ON'], big: 1, th: 'สวิตช์เปิดเชื้อเพลิงและจุดระเบิดเครื่องยนต์ 1 ต้องดึงก้านขึ้นก่อนโยก' },
-    { id: 'm2', p: 'ped', k: 'tg', x: -0.03, y: -0.185, n: 'ENG MASTER 2', lab: 'MASTER 2', pos: ['OFF', 'ON'], big: 1, th: 'สวิตช์เปิดเชื้อเพลิงและจุดระเบิดเครื่องยนต์ 2 ต้องดึงก้านขึ้นก่อนโยก' },
-    { id: 'mode', p: 'ped', k: 'kn', x: 0.1, y: -0.185, n: 'ENG MODE', pos: ['CRANK', 'NORM', 'IGN/START'], v: 1, ang: [0.75, 0, -0.75], th: 'โหมดเครื่องยนต์: IGN/START = เตรียมสตาร์ต · NORM = บินปกติ · CRANK = หมุนเครื่องโดยไม่จุดระเบิด' },
+    { id: 'm1', p: 'ped', k: 'tg', x: -0.1, y: -0.185, n: 'ENG MASTER 1', lab: '1', nopos: 1, pos: ['OFF', 'ON'], big: 1, th: 'สวิตช์เปิดเชื้อเพลิงและจุดระเบิดเครื่องยนต์ 1 ต้องดึงก้านขึ้นก่อนโยก' },
+    { id: 'm2', p: 'ped', k: 'tg', x: -0.03, y: -0.185, n: 'ENG MASTER 2', lab: '2', nopos: 1, pos: ['OFF', 'ON'], big: 1, th: 'สวิตช์เปิดเชื้อเพลิงและจุดระเบิดเครื่องยนต์ 2 ต้องดึงก้านขึ้นก่อนโยก' },
+    { id: 'mode', p: 'ped', k: 'kn', x: 0.11, y: -0.198, n: 'ENG MODE', pos: ['CRANK', 'NORM', 'IGN/START'], v: 1, ang: [0.75, 0, -0.75], lr: 0.042, ls: 0.0085, ly: 0.062, th: 'โหมดเครื่องยนต์: IGN/START = เตรียมสตาร์ต · NORM = บินปกติ · CRANK = หมุนเครื่องโดยไม่จุดระเบิด' },
     { id: 'rud', p: 'ped', k: 'rk', x: -0.07, y: -0.495, n: 'RUD TRIM', pos: [], th: 'ปุ่มหมุน trim หางเสือ (rudder) ซ้าย/ขวา ตัวเลขบอกองศา · ปกติวิ่งขึ้นที่ 0' },
     { id: 'park', p: 'ped', k: 'pk', x: 0.07, y: -0.495, n: 'PARKING BRAKE', pos: ['OFF', 'ON'], v: 1, th: 'เบรกจอด: ดึงขึ้นแล้วบิดตามเข็ม = ON · ต้องปลด (OFF) ก่อนวิ่งขึ้น' },
     { id: 'gear', p: 'mip', k: 'lv', x: 0.29, y: -0.1, n: 'LANDING GEAR', pos: ['DOWN', 'UP'], ys: [-0.125, -0.065], th: 'คันล้อ: ลากขึ้น = เก็บล้อ (ทำได้เมื่อลอยพ้นพื้นแล้ว) · ไฟเขียว = ล้อล็อกลง · ไฟแดง UNLK = ล้อกำลังเคลื่อน' }
@@ -1675,7 +1675,7 @@
       if (d.leg === 'off') Lw = { t: 'OFF', c: COL.w, on: v === 0 };
       else if (d.leg === 'on') Lw = { t: 'ON', c: COL.b, on: v === 1 };
       else if (d.leg === 'start') { U = { t: 'AVAIL', c: COL.g, on: S.apuAv }; Lw = { t: 'ON', c: COL.b, on: v === 1 && !S.apuAv }; }
-      else if (d.lg) { const L = (q) => q && q[0] ? { t: q[0], c: COL[q[1]], on: q[2] === 'av' ? S.apuAv : q[2] === 'test' ? !!S.fireT : q[2] === 'mw' ? S.cfgWarn && !S.mwAck && S.t % 0.8 < 0.5 : q[2] === 'mc' ? S.mcOn && !S.mcAck : q[2] === 'decel' ? !S.air && S.v > 3 && v === 1 && Math.max(S.tla[0], S.tla[1]) <= TLA_DET[0] + 1 : String(q[2]).startsWith('sd:') ? S.sdSel === q[2].slice(3) : q[2] != null && v === q[2] } : null; U = L(d.lg[0]); Lw = L(d.lg[1]); }
+      else if (d.lg) { const L = (q) => q && q[0] ? { t: q[0], c: COL[q[1]], on: q[2] === 'cap' ? true : q[2] === 'av' ? S.apuAv : q[2] === 'test' ? !!S.fireT : q[2] === 'mw' ? S.cfgWarn && !S.mwAck && S.t % 0.8 < 0.5 : q[2] === 'mc' ? S.mcOn && !S.mcAck : q[2] === 'decel' ? !S.air && S.v > 3 && v === 1 && Math.max(S.tla[0], S.tla[1]) <= TLA_DET[0] + 1 : String(q[2]).startsWith('sd:') ? S.sdSel === q[2].slice(3) : q[2] != null && v === q[2] } : null; U = L(d.lg[0]); Lw = L(d.lg[1]); }
       const lampT = S.c.annLt === 0;   // ANN LT TEST: every legend lights
       [[U, 36], [Lw, 94]].forEach(([q, y]) => {
         if (!q) return;
@@ -1712,15 +1712,15 @@
         const hb = new T.Mesh(K(new T.BoxGeometry(0.045, 0.06, 0.05)), hit); hb.position.z = 0.02; root.add(mark(hb));
         o.fp = [0.05, 0.065]; o.top = 0.03 * big;
         if (!d.nolab) PT(p, d.lab || d.n, d.x, d.y + 0.047, d.big ? 0.0135 : 0.0122);
-        const n = d.pos.length; if (!d.nolab) d.pos.forEach((s, i) => PT(p, s, d.x + 0.015 * big, d.y + (i - (n - 1) / 2) * 0.021, 0.0105, '#F2F5F8', 'left'));
+        const n = d.pos.length; if (!d.nolab && !d.nopos) d.pos.forEach((s, i) => PT(p, s, d.x + 0.015 * big, d.y + (i - (n - 1) / 2) * 0.021, 0.0105, '#F2F5F8', 'left'));
       } else if (d.k === 'kn') {
         const piv = new T.Group(); root.add(piv); o.piv = piv;
         const kb = new T.Mesh(knurlS, M.knob); kb.position.z = 0.008; piv.add(mark(kb));
         const bar = new T.Mesh(rbox(0.008, 0.032, 0.01, 0.003, 0.002), M.knob); bar.position.z = 0.019; piv.add(mark(bar));
         const ln = new T.Mesh(K(new T.PlaneGeometry(0.0018, 0.013)), K(new T.MeshBasicMaterial({ color: 0xF2F5F8 }))); ln.position.set(0, 0.0085, 0.0242); piv.add(ln);
         o.fp = [0.05, 0.05]; o.top = 0.025;
-        if (!d.nolab) PT(p, d.n, d.x, d.y + 0.047, 0.0122);
-        if (!d.nolab) d.pos.forEach((s, i) => { const a = d.ang[i]; PT(p, s, d.x - Math.sin(a) * 0.032, d.y + Math.cos(a) * 0.032, 0.0098); });
+        if (!d.nolab) PT(p, d.n, d.x, d.y + (d.ly || 0.047), 0.0122);
+        if (!d.nolab) d.pos.forEach((s, i) => { const a = d.ang[i], r = d.lr || 0.032; PT(p, s, d.x - Math.sin(a) * r, d.y + Math.cos(a) * r, d.ls || 0.0098); });
       } else if (d.k === 'fk') {
         const piv = new T.Group(); root.add(piv); o.piv = piv;
         const kb = new T.Mesh(knurlF, M.knob); kb.position.z = 0.009; piv.add(mark(kb));
@@ -1858,8 +1858,9 @@
     const PP = P.ped;
     /* aft pedestal: radio panel (ACTIVE / STBY windows) and transponder code window; painted for now, driven later */
     /* aft pedestal lettering; the radio / transponder windows are live (rmpDraw) */
-    [['RMP 1', -0.12, -0.275, 0.011], ['ATC', 0.12, -0.275, 0.011], ['STBY', -0.055, -0.372, 0.0075], ['XPDR', 0.065, -0.372, 0.0075], ['CODE', 0.12, -0.372, 0.0075], ['TCAS', 0.18, -0.372, 0.0075],
-      ['ACP', -0.12, -0.388, 0.009], ['WX', 0.125, -0.392, 0.009], ['SYS', 0.04, -0.44, 0.0075], ['MODE', 0.095, -0.44, 0.0075], ['TILT', 0.15, -0.44, 0.0075], ['GAIN', 0.205, -0.44, 0.0075], ['DOOR', -0.185, -0.472, 0.009]].forEach(([s, x, y, z]) => PT(PP, s, x, y, z));
+    [['MASTER', -0.065, -0.235, 0.0105], ['ON', -0.152, -0.172, 0.0085], ['OFF', -0.152, -0.198, 0.0085],
+     ['RMP 1', -0.12, -0.275, 0.011], ['ATC', 0.12, -0.275, 0.011], ['STBY', -0.055, -0.373, 0.0075], ['XPDR', 0.06, -0.373, 0.0075], ['CODE', 0.12, -0.373, 0.0075], ['TCAS', 0.185, -0.373, 0.0075],
+      ['ACP', -0.12, -0.386, 0.0085], ['WX SYS', 0.04, -0.428, 0.0072], ['WX MODE', 0.095, -0.428, 0.0072], ['TILT', 0.15, -0.428, 0.0072], ['GAIN', 0.205, -0.428, 0.0072], ['DOOR', -0.185, -0.472, 0.009]].forEach(([s, x, y, z]) => PT(PP, s, x, y, z));
     let radW = null; const mkRadW = () => [-0.12, 0.12].map((x) => { const t = canvasTex(320, 48), m = new T.Mesh(K(new T.PlaneGeometry(0.18, 0.027)), scrM(t.t)); m.position.set(x, -0.305, 0.0016); m.userData.noSh = 1; PP.g.add(m); return t; });
     let radKey = '';
     function rmpDraw() {
@@ -2553,6 +2554,8 @@
     size(); screens(); goStep(0); applyCam(0); rd.render(sc, cam);
     /* hooks for tests / other scripts */
     const hook = { zoom: (i) => openZoom(i),
+      /* test aid: for every step, where its current target lands on screen after the camera move (NDC, OUT = off screen) */
+      aimCheck: () => { const out = []; for (let k = 1; k < STEPS.length; k++) { goStep(k, false); st.free = false; aimStep(k); hook.snapCam(); cam.aspect = st.w / st.h || cam.aspect; frame(1 / 60); const id = st.tgt || ((STEPS[k].need || [])[0] || [])[0]; if (!id) { out.push(k + ' (wait)'); continue; } pit.updateMatrixWorld(true); const p = ctlPos(id).clone().project(cam); out.push(k + ' ' + id + ' ' + p.x.toFixed(2) + ',' + p.y.toFixed(2) + (Math.abs(p.x) > 0.92 || Math.abs(p.y) > 0.92 || p.z > 1 ? ' OUT' : '')); } return out.join('\n'); },
       state: S, act: (id, v) => act(id, v), step: (n) => goStep(n, true), view: (k) => view(k), nd: (on, k) => { setND(on); if (k) hiND(k); },
       snapCam: () => { if (st.goal) { st.yaw = st.goal.yaw; st.pitch = st.goal.pitch; st.zoom = st.goal.zoom; st.goal = null; } },
       run: (sec) => { for (let t = 0; t < sec; t += 0.05) sim(S, 0.05); updAll(true); },

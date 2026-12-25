@@ -262,13 +262,28 @@
     { id: 'wxTilt', p: 'ped', k: 'kn', x: 0.15, y: -0.404, n: 'WX TILT', pos: ['-4°', '-2°', '0°', '+2°', '+4°'], v: 2, ang: [1, 0.5, 0, -0.5, -1], sm: 0.55, nolab: 1, snd: ['enc'], th: 'มุมก้ม/เงยของจานเรดาร์' },
     { id: 'wxGain', p: 'ped', k: 'kn', x: 0.205, y: -0.404, n: 'WX GAIN', pos: ['AUTO', 'LOW', 'HIGH'], v: 0, ang: [0.6, 0, -0.6], sm: 0.55, nolab: 1, th: 'ความไวเรดาร์ ปกติ AUTO' },
     { id: 'door', p: 'ped', k: 'tg', x: -0.185, y: -0.5, n: 'COCKPIT DOOR', pos: ['UNLOCK', 'NORM', 'LOCK'], v: 1, sm: 0.6, nolab: 1, th: 'ประตูห้องนักบิน: NORM = ล็อกปกติ · UNLOCK = เปิดให้ · LOCK = ไม่ให้เข้า' },
-    ...['LO', 'MED', 'MAX'].map((s, i) => ({ id: 'ab' + s, p: 'mip', k: 'pb', x: 0.245 + i * 0.045, y: 0.155, n: 'AUTO BRK ' + s, lab: s, sm: 0.7, nolab: 1, v: 0, lg: [['DECEL', 'g', 'decel'], ['ON', 'b', 1]], th: 'เบรกอัตโนมัติ ' + s + ': LO/MED ใช้ลงจอด · MAX ใช้ตอนวิ่งขึ้น (ถ้ายกเลิกวิ่งขึ้นจะเบรกเต็มที่)' })),
+    ...['LO', 'MED', 'MAX'].map((s, i) => ({ id: 'ab' + s, p: 'mip', k: 'pb', x: 0.245 + i * 0.045, y: 0.113, n: 'AUTO BRK ' + s, lab: s, sm: 0.7, nolab: 1, v: 0, lg: [['DECEL', 'g', 'decel'], ['ON', 'b', 1]], th: 'เบรกอัตโนมัติ ' + s + ': LO/MED ใช้ลงจอด · MAX ใช้ตอนวิ่งขึ้น (ถ้ายกเลิกวิ่งขึ้นจะเบรกเต็มที่)' })),
     { id: 'askid', p: 'mip', k: 'tg', x: 0.4, y: 0.11, n: 'A/SKID & N/W STRG', pos: ['OFF', 'ON'], v: 1, sm: 0.7, nolab: 1, th: 'ระบบกันล้อล็อก (anti-skid) และการเลี้ยวล้อหน้า ปกติ ON' }
   ];
   /* switching panel (left of the ISIS) and the second radio set on the aft end of the pedestal (first officer's) */
+  /* pilots' own strip under PFD / ND, the same on both sides (mirrored): floor light, screen brightness, PFD/ND swap, GPWS, terrain; loudspeaker outboard */
+  const DIMR = ['OFF', 'DIM', 'BRT'], DA = [0.75, 0, -0.75], BLANK = [['', 'w', null], ['', 'w', null]];
+  const SIDE = [];
+  [['L', -1, 'กัปตัน'], ['R', 1, 'ผู้ช่วยนักบิน']].forEach(([k, sg, who]) => {
+    const add = (id, kd, x, n, lab, th, e) => SIDE.push(Object.assign({ id: id + k, p: 'mip', k: kd, x: sg * x, y: -0.168, n: n + ' (' + who + ')', lab, sm: kd === 'pb' ? 0.7 : 0.62, nolab: 1, side: 1, th }, e || {}));
+    add('fl', 'tg', 0.9, 'FLOOR LIGHT', 'FLOOR LT', 'ไฟส่องพื้นใต้ที่นั่งนักบิน ปรับมืดหรือสว่างได้', { pos: DIMR });
+    add('brP', 'kn', 0.835, 'PFD BRIGHTNESS', 'PFD', 'ปรับความสว่างจอ PFD · หมุนไป OFF = ปิดจอ', { pos: DIMR, v: 2, ang: DA });
+    add('xfr', 'pb', 0.77, 'PFD/ND XFR', 'PFD/ND XFR', 'สลับภาพ PFD กับ ND ของฝั่งนี้ ใช้เมื่อจอใดจอหนึ่งเสีย', { lg: BLANK });
+    add('brN', 'kn', 0.705, 'ND BRIGHTNESS', 'ND', 'ปรับความสว่างจอ ND · หมุนไป OFF = ปิดจอ', { pos: DIMR, v: 2, ang: DA });
+    add('gpws', 'pb', 0.63, 'GPWS / G/S', 'GPWS G/S', 'ไฟแดง GPWS = ใกล้พื้นอันตราย · ไฟเหลือง G/S = ต่ำกว่าแนวร่อน · กดเพื่อทดสอบไฟ', { lg: [['GPWS', 'r', 'testgp'], ['G/S', 'a', 'testgp']], mom: 1, pos: MOM });
+    add('terr', 'pb', 0.55, 'TERR ON ND', 'TERR ON ND', 'แสดงภูมิประเทศรอบเครื่องบน ND (ขึ้นคำว่า TERR) · แถวสุวรรณภูมิเป็นที่ราบ จึงไม่มีสีภูเขาขึ้น', { lg: [['', 'w', null], ['ON', 'g', 1]] });
+    add('ls', 'kn', 0.992, 'LOUDSPEAKER', 'LOUD SPKR', 'ความดังลำโพงของฝั่งนี้ (ในบทฝึกนี้หมุนได้ แต่ไม่เปลี่ยนเสียงจริง)', { y: -0.045, pos: ['OFF', 'MID', 'MAX'], v: 1, ang: DA });
+  });
   const EXTRA = [
+    ...SIDE,
+    { id: 'brkFan', p: 'mip', k: 'pb', x: 0.4, y: 0.028, n: 'BRK FAN', lab: 'BRK FAN', sm: 0.7, nolab: 1, side: 1, lg: [['HOT', 'a', null], ['ON', 'b', 1]], th: 'พัดลมเป่าเบรกให้เย็นลง · HOT = เบรกร้อนเกิน ต้องรอให้เย็นก่อนวิ่งขึ้น' },
     ...[['swAtt', 'ATT HDG', 'ทิศทางและท่าทางของเครื่อง (IRS)'], ['swAir', 'AIR DATA', 'ความเร็วและความสูง (ADR)'], ['swDmc', 'EIS DMC', 'คอมพิวเตอร์ที่สร้างภาพบนจอ (DMC)'], ['swXfr', 'ECAM/ND XFR', 'ย้ายภาพ ECAM ไปจอ ND ของฝั่งที่เลือก']]
-      .map(([id, n, what], i) => ({ id, p: 'mip', k: 'kn', x: -0.392, y: 0.11 - i * 0.078, n, pos: ['CAPT', 'NORM', 'F/O'], v: 1, ang: [0.75, 0, -0.75], sm: 0.55, nolab: 1, snd: ['selector'], th: 'SWITCHING: ' + what + ' · ปกติ NORM · เมื่ออุปกรณ์ฝั่งใดเสีย หมุนให้ฝั่งนั้นใช้ชุดสำรอง (ในบทฝึกนี้หมุนได้ แต่ยังไม่มีอุปกรณ์เสียจำลอง)' })),
+      .map(([id, n, what], i) => ({ id, p: 'mip', k: 'kn', x: -0.392, y: 0.088 - i * 0.078, n, pos: ['CAPT', 'NORM', 'F/O'], v: 1, ang: [0.75, 0, -0.75], sm: 0.55, nolab: 1, snd: ['selector'], th: 'SWITCHING: ' + what + ' · ปกติ NORM · เมื่ออุปกรณ์ฝั่งใดเสีย หมุนให้ฝั่งนั้นใช้ชุดสำรอง (ในบทฝึกนี้หมุนได้ แต่ยังไม่มีอุปกรณ์เสียจำลอง)' })),
     { id: 'rmpXfr2', p: 'ped3', k: 'pb', x: -0.12, y: -0.004, n: 'RMP 2 TRANSFER', lab: '⇄', sm: 0.5, lg: [['', 'w', null], ['', 'w', null]], mom: 1, pos: MOM, snd: ['rmpKey', 'rmpKey'], th: 'สลับความถี่ ACTIVE กับ STBY ของวิทยุชุดที่ 2 (นักบินผู้ช่วย)' },
     { id: 'rmpK2', p: 'ped3', k: 'kn', x: -0.055, y: -0.006, n: 'RMP 2 STBY FREQ', pos: RMP_F, v: 1, ang: RMP_F.map((x, i) => 1.2 - i * 0.3), sm: 0.55, nolab: 1, snd: ['enc'], th: 'หมุนตั้งความถี่ STBY ของวิทยุชุดที่ 2' },
     ...[['VHF1', 'VHF 1'], ['VHF2', 'VHF 2'], ['VHF3', 'VHF 3'], ['HF1', 'HF 1'], ['INT', 'INT'], ['CAB', 'CAB']].map(([lab, n], i) => ({ id: 'acp2' + lab, p: 'ped3', k: 'pb', x: -0.205 + i * 0.034, y: -0.06, n: 'ACP 2 ' + n, lab, sm: 0.5, nolab: 1, v: lab === 'VHF2' ? 1 : 0, lg: [[lab.slice(0, 3), 'w', 'cap'], ['━━', 'g', 1]], snd: ['rmpKey', 'rmpKey'], th: 'แผงเสียงชุดที่ 2: เปิดฟัง ' + n + ' ทางหูฟังฝั่งนักบินผู้ช่วย' }))
@@ -958,6 +973,7 @@
     if (n1) { TN(g, n1, 12, 474, 20, n1[0] === 'A' ? NDC.g : NDC.w, 'left'); TN(g, '---', 12, 498, 20, NDC.g, 'left'); }
     if (n2) { TN(g, n2, 500, 474, 20, n2[0] === 'A' ? NDC.g : NDC.w, 'right'); TN(g, '---', 500, 498, 20, NDC.g, 'right'); }
     if (c.wxSys != null && c.wxSys !== 1) TN(g, ['WXR', '', 'WXR'][c.wxSys] + ' ' + CTL_BY.wxTilt.pos[c.wxTilt], 256, 470, 18, NDC.c);
+    if (c[side ? 'terrR' : 'terrL'] && c.gTerr) TN(g, 'TERR', 500, 446, 20, NDC.c, 'right');
     if (S.t - S.alT[side] < 10) TN(g, 'GPS PRIMARY', 256, 494, 22, NDC.w);
     box();
   }
@@ -1087,7 +1103,7 @@
       const up = S.gearUp, c = S.c;
       [[128, 60], [64, 150], [192, 150]].forEach(([x, y], i) => {
         g.fillStyle = up ? '#000' : COL.g; g.strokeStyle = up ? COL.w : COL.g; g.beginPath(); g.moveTo(x - 12, y - 8); g.lineTo(x + 12, y - 8); g.lineTo(x, y + 8); g.closePath(); g.fill(); g.stroke();
-        if (i) { [-20, 20].forEach((dx) => { g.strokeStyle = COL.w; g.strokeRect(x + dx - 9, y + 20, 18, 34); T2(g, String(60 + Math.round(S.v * 0.6)), x + dx, y + 64, 10, COL.g); }); }
+        if (i) { [-20, 20].forEach((dx) => { g.strokeStyle = COL.w; g.strokeRect(x + dx - 9, y + 20, 18, 34); T2(g, String(60 + Math.round(S.v * 0.6) - (c.brkFan ? 15 : 0)), x + dx, y + 64, 10, COL.g); }); }
       });
       T2(g, 'BRAKES', 128, 172, 10, COL.w); T2(g, '°C', 128, 214, 9, COL.b);
       if (c.park) T2(g, 'PARK BRK', 128, 110, 11, COL.g); T2(g, 'AUTO BRK', 128, 128, 9, COL.w);
@@ -1503,9 +1519,9 @@
       const m = new T.Mesh(K(new T.TubeGeometry(path, 96, rad, 10, true)), mat); par.add(m); return m;
     }
     /* knurled knob: alternating ridges round a cylinder */
-    function knurl(r0, r1, h, n) {
+    function knurl(r0, r1, h, n, dp) {
       const g = new T.CylinderGeometry(r0, r1, h, n * 2, 1), p = g.attributes.position;
-      for (let i = 0; i < p.count; i++) { const x = p.getX(i), z = p.getZ(i); if (Math.hypot(x, z) < 1e-6) continue; const f = 1 + 0.07 * Math.sign(Math.cos(Math.atan2(z, x) * n) || 1); p.setX(i, x * f); p.setZ(i, z * f); }
+      for (let i = 0; i < p.count; i++) { const x = p.getX(i), z = p.getZ(i); if (Math.hypot(x, z) < 1e-6) continue; const f = 1 + (dp || 0.07) * Math.sign(Math.cos(Math.atan2(z, x) * n) || 1); p.setX(i, x * f); p.setZ(i, z * f); }
       g.computeVertexNormals(); g.rotateX(Math.PI / 2); return K(g);
     }
 
@@ -1626,6 +1642,7 @@
 
     /* ---------- cockpit shell ---------- */
     const pit = new T.Group(); sc.add(pit);
+    M.floor.emissive.setHex(0xFFE2B8); M.floor.emissiveMap = M.floor.map; M.floor.emissiveIntensity = 0;   // floor lights, switched on the pilots' strips
     { const fl = rboxM(2.6, 0.03, 2.4, 0.02, M.floor, 0, -0.005, -0.2, pit, 0.005); fl.userData.floor = 1; }
     /* glareshield: one curved profile across the deck, a soft rounded lip over the FCU */
     { const s = new T.Shape(); s.moveTo(0.8, 0.985); s.lineTo(0.8, 1.112); s.quadraticCurveTo(0.8, 1.146, 0.834, 1.148); s.lineTo(0.98, 1.143);
@@ -1876,7 +1893,7 @@
     const ringM = K(new T.MeshBasicMaterial({ map: ringT.t, transparent: true, depthTest: false, depthWrite: false, blending: T.AdditiveBlending, toneMapped: false }));
     const ringG = K(new T.PlaneGeometry(1, 1));
     const slotM = std(0x0A0C0F, 1);
-    const knurlS = knurl(0.0135, 0.0165, 0.016, 18), knurlF = knurl(0.0135, 0.0145, 0.018, 22), knurlE = knurl(0.011, 0.012, 0.014, 16);
+    const knurlS = knurl(0.0138, 0.0165, 0.016, 32, 0.03), knurlF = knurl(0.0135, 0.0145, 0.018, 22), knurlE = knurl(0.011, 0.012, 0.014, 16);
     /* lever profiles: an arm that rises from the slot and curves back towards the pilot */
     const armShape = (() => { const s = new T.Shape(); s.moveTo(-0.0065, 0); s.lineTo(0.0065, 0); s.quadraticCurveTo(0.008, 0.045, -0.006, 0.072); s.lineTo(-0.018, 0.072); s.quadraticCurveTo(-0.005, 0.045, -0.0065, 0); return s; })();
     const armG = extrudeX(armShape, 0.012, LEVR, 0.0015);
@@ -2079,7 +2096,7 @@
       const ring = new T.Mesh(ringG, ringM); ring.scale.set(o.fp[0] * 1.5, o.fp[1] * 1.5, 1); ring.position.z = o.top + 0.004; ring.renderOrder = 10; ring.visible = false; ring.userData.noSh = 1;
       (o.mov || root).add(ring); o.ring = ring;
       /* contact shadow on the panel face under each control (cheap ambient occlusion) */
-      if (d.k !== 'lv' && d.k !== 'vx' && p.ct) { const g = p.ct.g, r = p.S(Math.min(0.03, Math.max(o.fp[0], o.fp[1]) * 0.48)), cx = p.X(d.x), cy = p.Y(d.y - 0.003);
+      if (d.k !== 'lv' && d.k !== 'vx' && p.ct) { const g = p.ct.g, r = p.S(Math.min(0.03, Math.max(o.fp[0], o.fp[1]) * 0.48)) * (d.sm && d.k !== 'pb' ? d.sm : 1), cx = p.X(d.x), cy = p.Y(d.y - 0.003);
         const sh = g.createRadialGradient(cx, cy, r * 0.25, cx, cy, r); sh.addColorStop(0, 'rgba(14,20,30,.24)'); sh.addColorStop(1, 'rgba(4,6,10,0)'); g.fillStyle = sh; g.beginPath(); g.arc(cx, cy, r, 0, 7); g.fill(); p.ct.t.needsUpdate = true; }
       CT[d.id] = o;
     }
@@ -2087,8 +2104,9 @@
     CTL.forEach(addCtl);
     ['ovh', 'ovh2', 'ped'].forEach((k) => paintSections(P[k]));
     [['RMP 2', -0.12, 0.062, 0.011], ['STBY', -0.055, -0.03, 0.0075], ['ACP 2', -0.12, -0.038, 0.0085]].forEach(([s, x, y, z]) => PT(P.ped3, s, x, y, z));
-    PT(P.mip, 'SWITCHING', -0.392, 0.175, 0.01);
-    [['ATT HDG'], ['AIR DATA'], ['EIS DMC'], ['ECAM/ND XFR']].forEach(([s], i) => PT(P.mip, s, -0.392, 0.142 - i * 0.078, 0.0078));
+    /* from the pilot's eye the glareshield hides the main panel above y = 0.176: keep lettering under 0.17 */
+    PT(P.mip, 'SWITCHING', -0.392, 0.154, 0.01);
+    [['ATT HDG'], ['AIR DATA'], ['EIS DMC'], ['ECAM/ND XFR']].forEach(([s], i) => PT(P.mip, s, -0.392, 0.12 - i * 0.078, 0.0078));
     OVH_TXT.forEach(([s, x, y, z]) => PT(P.ovh, s, x, y, z));
     const PP = P.ped;
     /* aft pedestal: radio panel (ACTIVE / STBY windows) and transponder code window; painted for now, driven later */
@@ -2119,13 +2137,14 @@
     }
     /* display units on the main panel: PFD 1 · ND 1 · E/WD · SD · ND 2 · PFD 2 (ND at 512 px so its text stays sharp).
        Each sits in a deep rounded bezel behind a glass face: the picture is the emissive map, a clear coat adds a faint reflection. */
-    const MP = P.mip, du = [], DU_AT = [[-0.82, 0.01], [-0.57, 0.01], [0, 0.115], [0, -0.115], [0.57, 0.01], [0.82, 0.01]];
+    const MP = P.mip, du = [], duM = [], DU_AT = [[-0.82, 0.01], [-0.57, 0.01], [0, 0.07], [0, -0.132], [0.57, 0.01], [0.82, 0.01]];
     const scrM = (t) => K(new T.MeshPhysicalMaterial({ color: 0x000000, emissive: 0xFFFFFF, emissiveMap: t, roughness: 0.3, metalness: 0, clearcoat: 1, clearcoatRoughness: 0.06, toneMapped: false }));
     DU_AT.forEach(([x, y], i) => {
-      rboxM(0.236, 0.236, 0.03, 0.014, M.bez, x, y, 0.012, MP.g, 0.004);
+      const z = i === 2 || i === 3 ? 0.85 : 1;   // the two ECAM screens are a little smaller: both must fit between the glareshield and the MCDUs
+      rboxM(0.236 * z, 0.236 * z, 0.03, 0.014, M.bez, x, y, 0.012, MP.g, 0.004);
       /* drawn in 256 (ND: 512) units on a finer canvas, so the text stays sharp on high-density screens */
       const W0 = i === 1 || i === 4 ? 512 : 256, px = small ? 512 : 1024, ct = canvasTex(px, px); ct.W = W0; ct.g.scale(px / W0, px / W0);
-      const scr = new T.Mesh(K(new T.PlaneGeometry(0.2, 0.2)), scrM(ct.t)); scr.position.set(x, y, 0.0275); scr.userData.noSh = 1; MP.g.add(scr);
+      const scr = new T.Mesh(K(new T.PlaneGeometry(0.2 * z, 0.2 * z)), scrM(ct.t)); scr.position.set(x, y, 0.0275); duM.push(scr); scr.userData.noSh = 1; MP.g.add(scr);
       scr.userData.id = 'du' + i; clickables.push(scr);   // tap a screen to see it large
       du.push(ct);
     });
@@ -2136,9 +2155,35 @@
     { const m = new T.Mesh(K(new T.CircleGeometry(0.036, 40)), scrM(clk.t)); m.position.set(-0.29, -0.12, 0.0135); m.userData.noSh = 1; MP.g.add(m); }
     { const g = MP.ct.g;
       PT(MP, 'LDG GEAR', 0.29, 0.03, 0.015); [-0.03, 0, 0.03].forEach((dx) => { g.fillStyle = '#0C0F12'; g.fillRect(MP.X(0.29 + dx - 0.013), MP.Y(-0.004), MP.S(0.026), MP.S(0.022)); });
-      PT(MP, 'AUTO BRK', 0.29, 0.19, 0.014); ['LO', 'MED', 'MAX'].forEach((s, i) => PT(MP, s, 0.245 + i * 0.045, 0.135, 0.009)); PT(MP, 'A/SKID', 0.4, 0.15, 0.01); PT(MP, 'N/W STRG', 0.4, 0.138, 0.008);
+      PT(MP, 'AUTO BRK', 0.29, 0.161, 0.013); ['LO', 'MED', 'MAX'].forEach((s, i) => PT(MP, s, 0.245 + i * 0.045, 0.142, 0.009)); PT(MP, 'A/SKID', 0.4, 0.15, 0.01); PT(MP, 'N/W STRG', 0.4, 0.138, 0.008);
       PT(MP, 'CLOCK', -0.29, -0.055, 0.013); g.fillStyle = '#0C0F12'; g.beginPath(); g.arc(MP.X(-0.29), MP.Y(-0.12), MP.S(0.04), 0, 7); g.fill(); }
     rboxM(0.09, 0.09, 0.012, 0.04, M.bez, -0.29, -0.12, 0.006, MP.g, 0.003);
+    /* lettering of the pilots' strips, loudspeaker grilles, triple brake pressure gauge */
+    CTL.forEach((d) => { if (d.side) PT(MP, d.lab, d.x, d.y + (d.k === 'pb' ? 0.0275 : d.k === 'tg' ? 0.03 : 0.0255), 0.0072); });
+    [-0.992, 0.992].forEach((x) => { const g = MP.ct.g; g.fillStyle = '#4A545F'; g.beginPath(); g.arc(MP.X(x), MP.Y(0.055), MP.S(0.04), 0, 7); g.fill(); g.fillStyle = '#0D1014';
+      for (let i = -6; i <= 6; i++) for (let j = -6; j <= 6; j++) if (Math.hypot(i, j) < 6.3) { g.beginPath(); g.arc(MP.X(x + i * 0.0058), MP.Y(0.055 + j * 0.0058), MP.S(0.0018), 0, 7); g.fill(); } });
+    const tri = canvasTex(256, 256);
+    rboxM(0.082, 0.082, 0.012, 0.01, M.bez, 0.402, -0.088, 0.006, MP.g, 0.003);
+    { const m = new T.Mesh(K(new T.PlaneGeometry(0.072, 0.072)), scrM(tri.t)); m.position.set(0.402, -0.088, 0.0135); m.userData.noSh = 1; MP.g.add(m); }
+    let triKey = '';
+    function sideDraw() {   // what the strips change: screen brightness and swap, floor light, brake gauge
+      const c = S.c, on = [0, 0.4, 1];
+      [['L', 0, 1], ['R', 5, 4]].forEach(([k, pf, nd]) => {
+        const a = c['xfr' + k] ? nd : pf, b = c['xfr' + k] ? pf : nd;
+        [[pf, a, c['brP' + k]], [nd, b, c['brN' + k]]].forEach(([at, src, v]) => { const m = duM[at]; m.material.emissiveMap = du[src].t; m.material.emissiveIntensity = on[v]; m.userData.id = 'du' + src; });
+      });
+      M.floor.emissiveIntensity = [0, 0.25, 0.6][Math.max(c.flL, c.flR)];
+      const br = c.park ? 2.6 : 0, key = br + '|' + dcOn(S); if (key === triKey) return; triKey = key;
+      const g = tri.g; g.fillStyle = '#0B0D10'; g.fillRect(0, 0, 256, 256);
+      const dial = (x, y, rr, a0, a1, max, v, step) => {
+        g.strokeStyle = '#F2F5F8'; g.lineWidth = 3; g.beginPath(); g.arc(x, y, rr, Math.min(a0, a1), Math.max(a0, a1)); g.stroke();
+        for (let i = 0; i <= max; i += step) { const a = a0 + (a1 - a0) * i / max, C = Math.cos(a), N = Math.sin(a); L2(g, x + C * rr, y + N * rr, x + C * (rr - 10), y + N * (rr - 10), '#F2F5F8', 3); if (max === 4 || i % 3 === 0) T2(g, String(i), x + C * (rr + 13), y + N * (rr + 13), 17, '#F2F5F8'); }
+        const a = a0 + (a1 - a0) * v / max; L2(g, x, y, x + Math.cos(a) * (rr - 6), y + Math.sin(a) * (rr - 6), '#FFD54A', 5); g.fillStyle = '#2B3138'; g.beginPath(); g.arc(x, y, 9, 0, 7); g.fill();
+      };
+      dial(128, 92, 58, -Math.PI * 0.9, -Math.PI * 0.1, 4, 3, 1); T2(g, 'ACCU PRESS', 128, 116, 18, '#F2F5F8');
+      dial(34, 194, 52, Math.PI * 0.32, -Math.PI * 0.32, 3, br, 1); dial(222, 194, 52, Math.PI * 0.68, Math.PI * 1.32, 3, br, 1);
+      T2(g, 'BRAKES', 128, 184, 17, '#F2F5F8'); T2(g, 'PSI x1000', 128, 206, 14, '#F2F5F8'); tri.t.needsUpdate = true;
+    }
     const gearLights = [-0.03, 0, 0.03].map((dx) => { const m = new T.Mesh(K(new T.PlaneGeometry(0.022, 0.018)), K(new T.MeshBasicMaterial({ color: 0x14171C, toneMapped: false }))); m.position.set(0.29 + dx, 0.007, 0.0015); m.userData.noSh = 1; MP.g.add(m); return m; });
     [P.efl, P.efr].forEach((p) => { [['BARO', -0.103], ['1', -0.055], ['ND MODE', 0], ['2', 0.05], ['RANGE', 0.1]].forEach(([s, x]) => PT(p, s, x, -0.002, 0.0082)); [-0.055, 0.05].forEach((x) => { PT(p, 'VOR', x + 0.017, -0.017, 0.0062, '#F2F5F8', 'left'); PT(p, 'ADF', x + 0.017, -0.036, 0.0062, '#F2F5F8', 'left'); }); dirty(p); });
     /* FCU windows: managed = dashes + dot, selected (knob pulled) or just turned = the value */
@@ -2344,7 +2389,7 @@
     }
     /* ND 1 picture point (512 px) -> world, for the numbered markers */
     const ndW = new T.Vector3();
-    function ndPoint(u, v) { ndW.set(DU_AT[1][0] - 0.1 + u / 512 * 0.2, DU_AT[1][1] + 0.1 - v / 512 * 0.2, 0.028); return MP.g.localToWorld(ndW); }
+    function ndPoint(u, v) { const q = DU_AT[S.c.xfrL ? 0 : 1]; ndW.set(q[0] - 0.1 + u / 512 * 0.2, q[1] + 0.1 - v / 512 * 0.2, 0.028); return MP.g.localToWorld(ndW); }
     function aimND() { MP.g.updateMatrixWorld(true); const w = ndPoint(256, 270); const a = aimAt([w.x, w.y, w.z]); st.goal = { yaw: a.yaw, pitch: a.pitch, zoom: st.w && st.w < 560 ? 4.6 : 5.2 }; }
 
     /* ---------- tutorial ---------- */
@@ -2502,6 +2547,7 @@
         setTimeout(() => { if (st.dead || !S.c[id]) return; S.c[id] = 0; if (/^fTest/.test(id)) { S.fireT = 0; pbAll(); } updCtl(o); kick(); }, /^fTest/.test(id) ? 1500 : 300);
       }
       if (/^fire[1A2]$/.test(id)) pbAll();   // PUSHED arms the squibs
+      if (/^gpws/.test(id)) { S.fireT = 'gp'; pbAll(); setTimeout(() => { S.fireT = 0; pbAll(); }, 1500); }
       if (id === 'annLt' && (nv === 0 || was === 0)) pbAll();
       if (/^ab(LO|MED|MAX)$/.test(id) && nv) ['abLO', 'abMED', 'abMAX'].forEach((k) => { if (k !== id && c[k]) { c[k] = 0; updCtl(CT[k]); } });
       updCtl(o);
@@ -2810,7 +2856,7 @@
       const g = isis.g; g.fillStyle = '#000'; g.fillRect(0, 0, 128, 128);
       if (dcOn(S)) { const cy = 64 + S.pitch * 2; g.fillStyle = '#2E8BD6'; g.fillRect(0, 0, 128, cy); g.fillStyle = '#8A5A2B'; g.fillRect(0, cy, 128, 128); L2(g, 0, cy, 128, cy, COL.w, 1.2); L2(g, 44, 64, 84, 64, COL.y, 3); T2(g, String(Math.round(ktOf(S))), 16, 64, 13, COL.w); T2(g, String(Math.round(S.alt * 3.281 / 10) * 10), 110, 64, 12, COL.w); }
       isis.t.needsUpdate = true;
-      rmpDraw(); ovhWin();
+      rmpDraw(); ovhWin(); sideDraw();
       zoomCopy();
       { const g = clk.g, dc = dcOn(S), hm = (s) => pad(Math.floor(s / 60) % 100, 2) + ':' + pad(Math.floor(s % 60), 2); g.fillStyle = '#06080A'; g.fillRect(0, 0, 128, 128);
         if (dc) { const u = 10 * 3600 + 42 * 60 + S.t; T2(g, 'UTC', 64, 22, 12, COL.w); T2(g, pad(Math.floor(u / 3600) % 24, 2) + ':' + pad(Math.floor(u / 60) % 60, 2) + ':' + pad(Math.floor(u % 60), 2), 64, 42, 19, COL.g);

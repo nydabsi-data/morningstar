@@ -231,7 +231,8 @@
   ];
   /* things you can grab that are not on a panel: the sidesticks */
   const DU_N = ['PFD 1', 'ND 1', 'E/WD (ECAM บน)', 'SD (ECAM ล่าง)', 'ND 2', 'PFD 2'];
-  const TIPS = { du0: [DU_N[0], 'แตะเพื่อดูจอใหญ่'], du1: [DU_N[1], 'แตะเพื่อดูจอใหญ่'], du2: [DU_N[2], 'แตะเพื่อดูจอใหญ่'], du3: [DU_N[3], 'แตะเพื่อดูจอใหญ่'], du4: [DU_N[4], 'แตะเพื่อดูจอใหญ่'], du5: [DU_N[5], 'แตะเพื่อดูจอใหญ่'], stkL: ['SIDESTICK (CAPT)', 'คันบังคับข้างตัว ลากขึ้นลงซ้ายขวาเพื่อดูการทำงาน ปล่อยแล้วสปริงคืนกลาง · ตอนวิ่งขึ้นดึงกลับที่ VR เพื่อเงยหัว'], stkR: ['SIDESTICK (F/O)', 'คันบังคับข้างตัวของนักบินผู้ช่วย'] };
+  const PED_TH = 'กดค้างเพื่อเหยียบ: เท้าซ้าย/ขวาคุมหางเสือ (rudder) ให้หัวเครื่องหันซ้าย/ขวา (yaw) และเลี้ยวล้อหน้าบนพื้น · เหยียบปลายแป้นด้านบน = เบรกล้อข้างนั้น · สองฝั่งนักบินต่อถึงกัน';
+  const TIPS = { pedL: ['RUDDER PEDAL ซ้าย', PED_TH], pedR: ['RUDDER PEDAL ขวา', PED_TH], du0:[DU_N[0], 'แตะเพื่อดูจอใหญ่'], du1: [DU_N[1], 'แตะเพื่อดูจอใหญ่'], du2: [DU_N[2], 'แตะเพื่อดูจอใหญ่'], du3: [DU_N[3], 'แตะเพื่อดูจอใหญ่'], du4: [DU_N[4], 'แตะเพื่อดูจอใหญ่'], du5: [DU_N[5], 'แตะเพื่อดูจอใหญ่'], stkL: ['SIDESTICK (CAPT)', 'คันบังคับข้างตัว ลากขึ้นลงซ้ายขวาเพื่อดูการทำงาน ปล่อยแล้วสปริงคืนกลาง · ตอนวิ่งขึ้นดึงกลับที่ VR เพื่อเงยหัว'], stkR: ['SIDESTICK (F/O)', 'คันบังคับข้างตัวของนักบินผู้ช่วย'] };
   const CTL_BY = {}; CTL.forEach((d) => { CTL_BY[d.id] = d; });
   /* section boxes painted on the panels: panel, x0, y0, x1, y1, title */
   const SECT = [
@@ -506,6 +507,7 @@
     ecam: { a: [0, 0.8, -0.88], z: 2.6, n: 'จอ ECAM (E/WD + SD)' },
     ovh: { a: [0.08, 1.7, -0.34], z: 0.8, n: 'แผงเพดาน (Overhead)' },
     fcu: { a: [0, 1.065, -0.8], z: 2.5, n: 'FCU (Glareshield)' },
+    feet: { a: [-0.5, 0.2, -0.64], z: 1.25, n: 'แป้นเหยียบ (Rudder pedals)' },
     ped: { a: [0, 0.47, -0.27], z: 1.55, n: 'คันเร่ง (Pedestal)' },
     mcdu: { a: [0, 0.59, -0.67], z: 2.8, n: 'MCDU (คอมพิวเตอร์การบิน)' },
     out: { a: [-0.5, 1.18, -20], z: 0.95, n: 'นอกกระจก' }
@@ -543,7 +545,7 @@
   function freshState() {
     const c = {}; CTL.forEach((d) => { c[d.id] = d.v || 0; });
     return { c, apuN: 0, apuEgt: 15, apuFlap: 0, apuAv: false, align: [0, 0, 0], alT: [-99, -99, -99], eng: [newEng(), newEng()], v: 0, dist: 0, pitch: 0, alt: 0, vs: 0, air: false, rot: false, posClimb: false, gearT: 0, gearUp: false, t: 0, cfgWarn: false, du: [0, 0, 0, 0, 0, 0], duOn: [0, 0, 0, 0, 0, 0],
-      sel: { spd: 160, hdg: 90, vs: 1200 }, prev: { spd: 0, hdg: 0, vs: 0 }, ths: 0, rudT: 0, stk: { x: 0, y: 0 },
+      sel: { spd: 160, hdg: 90, vs: 1200 }, prev: { spd: 0, hdg: 0, vs: 0 }, ths: 0, rudT: 0, stk: { x: 0, y: 0 }, ped: 0, pedDir: 0, pedHold: 0, pedT: 0,
       tla: [-24, -24], tlv: [0, 0], tlg: [-24, -24], tlw: 9, revOn: false,
       fms: { from: '', to: '', altn: '', flt: '', ci: null, crz: null, crzT: null, gndT: null, zfw: null, zfwcg: null, block: null, v1: null, vr: null, v2: null, flaps: null, ths: null, flex: null, vor1: '', vor2: '', ils: '', adf1: '', dir: '' },
       mcdu: [0, 1].map(() => ({ page: 'menu', sub: 0, sp: '', msg: '', scroll: 0, brt: 1 })) };
@@ -982,6 +984,7 @@
       T2(g, 'AIL', 128, 108, 9, COL.w); T2(g, 'SPD BRK', 128, 140, 9, COL.w);
       T2(g, 'ELEV', 128, 182, 9, COL.w); L2(g, 96, 196, 160, 196 + st.y * 14, COL.g, 3);
       T2(g, 'PITCH TRIM ' + (S.ths || 0).toFixed(1) + '°', 128, 214, 9, COL.g); T2(g, 'RUD', 40, 200, 9, COL.w);
+      L2(g, 14, 214, 66, 214, COL.w, 1); const rx = 40 + clamp((S.ped || 0) * 22 + (S.rudT || 0) * 0.5, -26, 26); L2(g, rx, 207, rx, 221, COL.g, 3);
     }
   };
   function drawSD(g, S) {
@@ -1561,7 +1564,25 @@
       return P2;
     }
     const WS = { yb: 1.13, yt: 1.635, zbC: -1.17, zbS: -1.07, ztC: -0.9, ztS: -0.84 };
-    const sticks = [];
+    const sticks = [], pedals = [];
+    /* rudder pedals: a pair on each side of the pedestal, hanging from arms that go forward under the knee panel */
+    { const tread = std(0x8A929C, 0.4, 0.75), rib = std(0x23262B, 0.7, 0.2);
+      [-1, 1].forEach((s) => {
+        [-1, 1].forEach((side) => {
+          const g = new T.Group(); g.position.set(s * 0.5 + side * 0.115, 0.17, -0.62); pit.add(g);
+          const id = side < 0 ? 'pedL' : 'pedR';
+          const plate = new T.Group(); plate.rotation.x = -0.5; g.add(plate);
+          const add = (w, h, d, r, mat, x, y, z) => { const m = rboxM(w, h, d, r, mat, x, y, z, plate); m.userData.ped = id; return m; };
+          add(0.11, 0.165, 0.022, 0.014, tread, 0, 0, 0);
+          for (let i = 0; i < 6; i++) add(0.092, 0.009, 0.008, 0.003, rib, 0, -0.06 + i * 0.024, 0.014);
+          add(0.12, 0.022, 0.035, 0.009, rib, 0, -0.092, 0.006);          // heel lip
+          rboxM(0.03, 0.03, 0.24, 0.008, M.metal, 0, -0.04, -0.13, g);     // push arm
+          rboxM(0.022, 0.15, 0.022, 0.006, M.metal, 0, -0.09, -0.03, g);   // hanger down to the floor
+          rboxM(0.075, 0.012, 0.2, 0.004, M.knob, 0, -0.158, -0.08, g);    // floor track
+          pedals.push({ g, side, z: g.position.z });
+        });
+      });
+    }
     [-1, 1].forEach((s) => {
       /* windscreen: big raked pane, narrow centre post (the two trims meet at x = 0) */
       const wq = [[s * 0.03, WS.yb, WS.zbC], [s * 1.065, WS.yb, WS.zbS], [s * 1.0, WS.yt, WS.ztS], [s * 0.03, WS.yt, WS.ztC]];
@@ -1689,6 +1710,7 @@
     /* ---------- controls ---------- */
     const CT = {}, clickables = [];
     sticks.forEach((k) => { k.grip.userData.id = k.id; clickables.push(k.grip); });
+    pit.traverse((o) => { if (o.isMesh && o.userData.ped) { o.userData.id = o.userData.ped; clickables.push(o); } });
     const ringT = canvasTex(128, 128);
     { const g = ringT.g; g.shadowColor = '#FFD54A'; g.shadowBlur = 14; g.strokeStyle = '#FFE27A'; g.lineWidth = 9; g.beginPath(); if (g.roundRect) g.roundRect(16, 16, 96, 96, 18); else g.rect(16, 16, 96, 96); g.stroke(); }
     const ringM = K(new T.MeshBasicMaterial({ map: ringT.t, transparent: true, depthTest: false, depthWrite: false, blending: T.AdditiveBlending, toneMapped: false }));
@@ -2274,7 +2296,7 @@
       tip.hidden = false; tip.style.left = Math.max(4, Math.min(e.clientX - r.left + 14, r.width - 250)) + 'px'; tip.style.top = Math.min(e.clientY - r.top + 12, r.height - 90) + 'px';
     };
     /* ---- dragging levers, wheels, knobs and sidesticks (each pointer its own drag: two fingers can move two levers) ---- */
-    const DRAG_IDS = { thr: 1, flap: 1, splr: 1, gear: 1, ths: 1, rud: 1, stkL: 1, stkR: 1 };
+    const DRAG_IDS = { thr: 1, flap: 1, splr: 1, gear: 1, ths: 1, rud: 1, stkL: 1, stkR: 1, pedL: 1, pedR: 1 };
     const cdrag = new Map();
     const toScr = (v) => { const r = cv.getBoundingClientRect(), p = v.clone().project(cam); return { x: r.left + (p.x + 1) / 2 * r.width, y: r.top + (1 - p.y) / 2 * r.height }; };
     const snd = (k, v, dest) => { if (st.snd && st.snd.on) st.snd.play(k, v, dest); };
@@ -2297,12 +2319,13 @@
         dg.dir = { x: p1.x - p0.x, y: p1.y - p0.y }; dg.y0m = m.position.y; o.drag = true; o.dragY = m.position.y;
         if (id === 'flap') snd('flapLift');
       } else if (id === 'stkL' || id === 'stkR') { const k = sticks.find((s) => s.id === id); k.held = true; dg.k = k; snd('stick', 0.8); }
+      else if (id === 'pedL' || id === 'pedR') { dg.ped = true; S.pedHold = id === 'pedL' ? -1 : 1; S.pedT = 0.45; snd('stick', 0.6); tipAt(id, e); }
       cdrag.set(e.pointerId, dg);
     }
     function moveCtlDrag(dg, e) {
       const dx = e.clientX - dg.x0, dy = e.clientY - dg.y0, ddx = e.clientX - dg.lx, ddy = e.clientY - dg.ly; dg.lx = e.clientX; dg.ly = e.clientY;
       dg.moved = Math.max(dg.moved, Math.abs(dx) + Math.abs(dy));
-      if (dg.moved <= 4) return;
+      if (dg.moved <= 4 || dg.ped) return;
       tip.hidden = true;
       if (dg.dir) {
         const L = dg.dir.x * dg.dir.x + dg.dir.y * dg.dir.y || 1, k = (dx * dg.dir.x + dy * dg.dir.y) / L;
@@ -2328,6 +2351,7 @@
     }
     function endCtlDrag(dg, e) {
       const tap = dg.moved <= 4 && performance.now() - dg.t < 700;
+      if (dg.ped) { S.pedHold = 0; kick(); return; }
       const o = CT[dg.id];
       if (o && o.drag) {
         o.drag = false;
@@ -2368,7 +2392,7 @@
       if (e.pointerType !== 'mouse' || performance.now() - hoverT < 50) return;
       hoverT = performance.now();
       const id = pick(e);
-      cv.style.cursor = id ? (DRAG_IDS[id] ? 'ns-resize' : 'pointer') : 'grab';
+      cv.style.cursor = id ? (DRAG_IDS[id] && !id.startsWith('ped') ? 'ns-resize' : 'pointer') : 'grab';
       if (id) tipAt(id, e); else tip.hidden = true;
     });
     const up = (e) => {
@@ -2537,6 +2561,12 @@
         k.g.rotation.x = rx; k.g.rotation.z = rz;
         if (i === 0) { S.stk.x = k.x; S.stk.y = -k.y; }
       });
+      /* rudder pedals: push while held (a quick tap still shows), one goes forward as the other comes back, both sides together */
+      S.pedT = Math.max(0, S.pedT - dt);
+      if (S.pedHold) S.pedDir = S.pedHold; else if (!S.pedT) S.pedDir = 0;
+      S.ped += (S.pedDir - S.ped) * (1 - Math.exp(-dt * 9));
+      if (Math.abs(S.pedDir - S.ped) > 1e-3 || S.pedT) moving = true;
+      pedals.forEach((q) => { q.g.position.z = q.z - q.side * S.ped * 0.06; });
       return moving;
     }
     function frame(dt) {

@@ -4,9 +4,9 @@
    display units, a step-by-step flow from cold & dark to take-off and a numbered "read the ND" explainer.
    Teaching model only: times are shortened (IR align, APU, engine start, take-off roll) and every number is rounded.
    Waypoint names and frequencies are made up.
-   SOUNDS: control sounds are single takes cut from Freesound CC0 1.0 recordings (ids 879759, 795663, 700985, 637863, 512502,
+   SOUNDS: control sounds are single takes cut from Freesound CC0 1.0 recordings (ids 879759, 700985, 637863, 512502,
    877301, 643563, 788043, 188194, 815493, 556633, 818295, 588466, 609534, 378085) in audio/sfx; engine audio: Freesound 322178
-   by ikbenraar, CC0 1.0 (audio/engine-start-idle.mp3). Alerts and a few small events are synthesized here. */
+   by ikbenraar, CC0 1.0 (audio/engine-start-idle.mp3); toggle: Pixabay Content License (milanwulf 166329/166328), trimmed and normalized into audio/sfx/toggle-on.wav and toggle-off.wav. Alerts and a few small events are synthesized here. */
 (function () {
   'use strict';
   const THREE_URL = 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
@@ -18,34 +18,130 @@
   const COL = { w: '#F2F5F8', g: '#3BE37F', b: '#3FC1FF', a: '#FFB21F', r: '#FF4A3D', y: '#FFE14A', d: '#5D6774', o: '#FF9B2F' };
   const ALIGN_T = 12, VR = 145;
 
+  /* ---------- overhead (1.6 × 0.95 m, local y = aft): one row per control, built from a table.
+     o(kind, id, x, y, name, extra): pb = push button (lg = [upper, lower] legends: [text, colour, lit when value is … / 'av' / null never];
+     default legends FAULT / OFF), tg = toggle, kn = rotary; mom = springs back after a push ---------- */
+  const OFFL = [['FAULT', 'a', null], ['OFF', 'w', 0]], ONL = [['FAULT', 'a', null], ['ON', 'b', 1]], MOM = ['–', 'PUSH'];
+  const ov = (k, id, x, y, n, e) => Object.assign({ id, p: 'ovh', k, x, y, n, pos: k === 'kn' ? ['OFF', 'ON'] : ['OFF', 'ON'] }, k === 'pb' && !(e && (e.leg || e.lg)) ? { lg: OFFL, v: 1 } : {}, e || {});
+  const OVH = [
+    /* left column: ADIRS · FLT CTL · EVAC · EMER ELEC · GPWS · RCDR · OXYGEN · CALLS · WIPER */
+    ov('pb', 'irp1', -0.70, 0.41, 'IR 1', { th: 'ปุ่ม IR 1: ปกติไม่มีไฟ · OFF = ตัด IR ออกจากระบบ (ปุ่มหมุนด้านล่างยังเป็นตัวเปิดหลัก)' }),
+    ov('pb', 'irp2', -0.58, 0.41, 'IR 2', { th: 'ปุ่ม IR 2 (ดูปุ่ม IR 1)' }),
+    ov('pb', 'irp3', -0.46, 0.41, 'IR 3', { th: 'ปุ่ม IR 3 (สำรอง)' }),
+    { id: 'ir1', p: 'ovh', k: 'kn', x: -0.70, y: 0.315, n: 'ADIRS IR 1', pos: ['OFF', 'NAV'], ang: [0.7, 0], th: 'ปุ่มหมุน IR 1: NAV = เปิดระบบนำร่องเฉื่อย ต้อง align นิ่ง ๆ ก่อนใช้' },
+    { id: 'ir2', p: 'ovh', k: 'kn', x: -0.58, y: 0.315, n: 'ADIRS IR 2', pos: ['OFF', 'NAV'], ang: [0.7, 0], th: 'ปุ่มหมุน IR 2' },
+    { id: 'ir3', p: 'ovh', k: 'kn', x: -0.46, y: 0.315, n: 'ADIRS IR 3', pos: ['OFF', 'NAV'], ang: [0.7, 0], th: 'ปุ่มหมุน IR 3 (สำรอง)' },
+    ov('pb', 'elac1', -0.70, 0.19, 'ELAC 1', { th: 'คอมพิวเตอร์คุมแพนหางระดับและปีกเอียง (elevator/aileron) ตัวที่ 1 · ปกติไม่มีไฟ' }),
+    ov('pb', 'sec1', -0.58, 0.19, 'SEC 1', { th: 'คอมพิวเตอร์คุมสปอยเลอร์และแพนหางระดับ (spoiler/elevator) ตัวที่ 1' }),
+    ov('pb', 'fac1', -0.46, 0.19, 'FAC 1', { th: 'คอมพิวเตอร์ช่วยบิน (flight augmentation) ตัวที่ 1: yaw damper · rudder trim · ขีดจำกัดความเร็ว' }),
+    ov('pb', 'evac', -0.705, 0.075, 'EVAC COMMAND', { lab: 'CMD', lg: [['EVAC', 'r', 1], ['ON', 'w', 1]], v: 0, th: 'สั่งอพยพผู้โดยสาร: เสียงเตือนและไฟ EVAC ในห้องโดยสาร ใช้เมื่อฉุกเฉินเท่านั้น' }),
+    ov('pb', 'gen1L', -0.545, 0.075, 'GEN 1 LINE', { th: 'GEN 1 LINE: ใช้ตอนมีควัน ตัดไฟ GEN 1 ออกจากบัส ปกติไม่มีไฟ' }),
+    ov('pb', 'ratMan', -0.435, 0.075, 'RAT & EMER GEN MAN ON', { lab: 'RAT MAN', lg: [['FAULT', 'a', null], ['', 'w', null]], mom: 1, pos: MOM, v: 0, th: 'กางกังหันลมฉุกเฉิน (RAT) ด้วยมือ ให้ไฟและไฮดรอลิกสำรองเมื่อไฟหลักดับหมด' }),
+    ov('pb', 'gSys', -0.735, -0.045, 'GPWS SYS', { lab: 'SYS', th: 'ระบบเตือนใกล้พื้น (GPWS) ปกติเปิด · OFF = ปิดเสียงเตือนทั้งหมด' }),
+    ov('pb', 'gGs', -0.635, -0.045, 'GPWS G/S MODE', { lab: 'G/S', th: 'เตือนต่ำกว่าแนวร่อน ILS (glide slope)' }),
+    ov('pb', 'gFlap', -0.535, -0.045, 'GPWS FLAP MODE', { lab: 'FLAP', th: 'เตือนเมื่อจะลงจอดโดยแฟลปยังไม่พร้อม' }),
+    ov('pb', 'gTerr', -0.435, -0.045, 'GPWS TERR', { lab: 'TERR', th: 'เตือนภูเขาข้างหน้าจากฐานข้อมูลภูมิประเทศ (terrain)' }),
+    ov('pb', 'rcdr', -0.705, -0.165, 'RCDR GND CTL', { lab: 'GND CTL', lg: ONL, v: 0, th: 'เปิดเครื่องบันทึกเสียงและข้อมูลการบินบนพื้น (ปกติเปิดเองเมื่อเครื่องยนต์ทำงาน)' }),
+    ov('pb', 'crewOx', -0.545, -0.165, 'CREW SUPPLY', { lab: 'CREW SPLY', th: 'เปิดออกซิเจนให้หน้ากากนักบิน ปกติเปิดไว้ตลอด' }),
+    ov('pb', 'maskMan', -0.435, -0.165, 'MASK MAN ON', { lab: 'MASK MAN', lg: [['SYS ON', 'w', 1], ['', 'w', null]], mom: 1, pos: MOM, v: 0, th: 'ปล่อยหน้ากากออกซิเจนผู้โดยสารด้วยมือ (มีฝาครอบกันกดพลาด)' }),
+    ov('pb', 'callMech', -0.745, -0.29, 'CALL MECH', { lab: 'MECH', lg: [['', 'w', null], ['', 'w', null]], mom: 1, pos: MOM, v: 0, th: 'เรียกช่างที่อยู่ใต้ท้องเครื่อง (เสียงแตรที่ล้อหน้า)' }),
+    ov('pb', 'callAll', -0.655, -0.29, 'CALL ALL', { lab: 'ALL', lg: [['', 'w', null], ['', 'w', null]], mom: 1, pos: MOM, v: 0, th: 'เรียกลูกเรือห้องโดยสารทุกจุด' }),
+    { id: 'wipL', p: 'ovh', k: 'kn', x: -0.475, y: -0.3, n: 'WIPER', pos: ['OFF', 'SLOW', 'FAST'], ang: [0.75, 0, -0.75], th: 'ที่ปัดน้ำฝนกระจกหน้า: OFF · SLOW · FAST' },
+    /* centre column: FIRE · HYD · FUEL · ELEC · AIR COND */
+    ov('pb', 'fire1', -0.28, 0.37, 'ENG 1 FIRE', { lab: 'FIRE', lg: [['FIRE', 'r', 'test'], ['PUSHED', 'a', 1]], v: 0, th: 'ปุ่มดับเพลิงเครื่องยนต์ 1: ไฟแดงเมื่อไฟไหม้ กดแล้วตัดน้ำมัน ไฟฟ้า ลม และเตรียมถังดับเพลิง' }),
+    ov('pb', 'ag11', -0.2, 0.37, 'ENG 1 AGENT 1', { lab: 'AGENT 1', lg: [['SQUIB', 'w', 'test'], ['DISCH', 'a', 1]], v: 0, th: 'ฉีดสารดับเพลิงถัง 1 เข้าเครื่องยนต์ 1 (หลังกดปุ่ม FIRE)' }),
+    ov('pb', 'ag12', -0.12, 0.37, 'ENG 1 AGENT 2', { lab: 'AGENT 2', lg: [['SQUIB', 'w', 'test'], ['DISCH', 'a', 1]], v: 0, th: 'ฉีดสารดับเพลิงถัง 2 เข้าเครื่องยนต์ 1 ถ้าไฟยังไม่ดับ' }),
+    ov('pb', 'fireA', 0, 0.37, 'APU FIRE', { lab: 'FIRE', lg: [['FIRE', 'r', 'test'], ['PUSHED', 'a', 1]], v: 0, th: 'ปุ่มดับเพลิง APU' }),
+    ov('pb', 'ag21', 0.12, 0.37, 'ENG 2 AGENT 1', { lab: 'AGENT 1', lg: [['SQUIB', 'w', 'test'], ['DISCH', 'a', 1]], v: 0, th: 'ฉีดสารดับเพลิงถัง 1 เข้าเครื่องยนต์ 2' }),
+    ov('pb', 'ag22', 0.2, 0.37, 'ENG 2 AGENT 2', { lab: 'AGENT 2', lg: [['SQUIB', 'w', 'test'], ['DISCH', 'a', 1]], v: 0, th: 'ฉีดสารดับเพลิงถัง 2 เข้าเครื่องยนต์ 2' }),
+    ov('pb', 'fire2', 0.28, 0.37, 'ENG 2 FIRE', { lab: 'FIRE', lg: [['FIRE', 'r', 'test'], ['PUSHED', 'a', 1]], v: 0, th: 'ปุ่มดับเพลิงเครื่องยนต์ 2' }),
+    ov('pb', 'fTest', 0.335, 0.44, 'FIRE TEST', { lab: 'TEST', lg: [['', 'w', null], ['', 'w', null]], mom: 1, pos: MOM, v: 0, th: 'ทดสอบระบบตรวจจับไฟไหม้: ไฟ FIRE และ SQUIB ติดขณะกด' }),
+    ov('pb', 'hG', -0.28, 0.22, 'ENG 1 PUMP (GREEN)', { lab: 'ENG 1 PUMP', th: 'ปั๊มไฮดรอลิกระบบเขียวที่ติดกับเครื่องยนต์ 1' }),
+    ov('pb', 'hRat', -0.17, 0.22, 'RAT MAN ON', { lab: 'RAT MAN', lg: [['', 'w', null], ['', 'w', null]], mom: 1, pos: MOM, v: 0, th: 'กาง RAT ให้ไฮดรอลิกระบบน้ำเงินเมื่อไม่มีไฟ' }),
+    ov('pb', 'hB', -0.06, 0.22, 'BLUE ELEC PUMP', { lab: 'BLUE PUMP', th: 'ปั๊มไฟฟ้าไฮดรอลิกระบบน้ำเงิน ทำงานเองเมื่อมีเครื่องยนต์ติด' }),
+    ov('pb', 'hPtu', 0.06, 0.22, 'PTU', { th: 'PTU: ส่งแรงดันระหว่างระบบเขียวกับเหลืองโดยไม่ผสมน้ำมัน (ได้ยินเสียงเห่าตอนแท็กซี่)' }),
+    ov('pb', 'hY', 0.17, 0.22, 'YELLOW ELEC PUMP', { lab: 'Y ELEC PUMP', lg: ONL, v: 0, th: 'ปั๊มไฟฟ้าระบบเหลือง เปิดบนพื้นเพื่อใช้เบรกจอด/ประตูสินค้า' }),
+    ov('pb', 'hY2', 0.28, 0.22, 'ENG 2 PUMP (YELLOW)', { lab: 'ENG 2 PUMP', th: 'ปั๊มไฮดรอลิกระบบเหลืองที่ติดกับเครื่องยนต์ 2' }),
+    ov('pb', 'pL1', -0.31, 0.065, 'L TK PUMP 1', { lab: '1', v: 0, th: 'ปั๊มน้ำมันถังปีกซ้าย 1' }),
+    ov('pb', 'pL2', -0.25, 0.065, 'L TK PUMP 2', { lab: '2', v: 0, th: 'ปั๊มน้ำมันถังปีกซ้าย 2' }),
+    ov('pb', 'pC1', -0.15, 0.065, 'CTR TK PUMP 1', { lab: '1', th: 'ปั๊มถังกลาง 1 ใช้น้ำมันถังกลางก่อนถังปีก' }),
+    ov('pb', 'pC2', -0.09, 0.065, 'CTR TK PUMP 2', { lab: '2', th: 'ปั๊มถังกลาง 2' }),
+    ov('pb', 'xfeed', 0, 0.065, 'X FEED', { lg: [['OPEN', 'g', 1], ['ON', 'b', 1]], v: 0, th: 'วาล์วเชื่อมน้ำมันสองฝั่ง ใช้เมื่อน้ำมันไม่สมดุลหรือปั๊มฝั่งหนึ่งเสีย' }),
+    ov('pb', 'fMode', 0.1, 0.065, 'FUEL MODE SEL', { lab: 'MODE SEL', lg: [['FAULT', 'a', null], ['MAN', 'w', 1]], v: 0, th: 'โหมดปั๊มถังกลาง: AUTO (ไม่มีไฟ) = ระบบเปิดปิดเอง · MAN = นักบินคุมเอง' }),
+    ov('pb', 'pR1', 0.25, 0.065, 'R TK PUMP 1', { lab: '1', v: 0, th: 'ปั๊มน้ำมันถังปีกขวา 1' }),
+    ov('pb', 'pR2', 0.31, 0.065, 'R TK PUMP 2', { lab: '2', v: 0, th: 'ปั๊มน้ำมันถังปีกขวา 2' }),
+    ov('pb', 'galy', -0.28, -0.03, 'GALY & CAB', { th: 'ไฟฟ้าครัวและห้องโดยสาร ปกติเปิด (ไม่มีไฟ)' }),
+    ov('pb', 'bat1', -0.08, -0.03, 'BAT 1', { v: 0, th: 'แบตเตอรี่ 1: ปุ่มแรกของการเปิดเครื่อง ไฟ OFF ดับ = ต่อเข้าระบบ' }),
+    ov('pb', 'bat2', 0.08, -0.03, 'BAT 2', { v: 0, th: 'แบตเตอรี่ 2' }),
+    ov('pb', 'acEss', 0.28, -0.03, 'AC ESS FEED', { lg: [['FAULT', 'a', null], ['ALTN', 'w', 1]], v: 0, th: 'เลือกแหล่งจ่ายไฟบัส AC ESS: ปกติ (ไม่มีไฟ) หรือ ALTN' }),
+    ov('pb', 'idg1', -0.3, -0.11, 'IDG 1', { lg: [['FAULT', 'a', null], ['', 'w', null]], mom: 1, pos: MOM, v: 0, th: 'ปลดเฟืองขับเครื่องปั่นไฟ 1 เมื่อร้อน/รั่ว (ปลดแล้วต่อคืนบนอากาศไม่ได้)' }),
+    ov('pb', 'gen1', -0.2, -0.11, 'GEN 1', { th: 'เครื่องปั่นไฟเครื่องยนต์ 1' }),
+    ov('pb', 'apuG', -0.1, -0.11, 'APU GEN', { th: 'เครื่องปั่นไฟของ APU: ให้ไฟ AC เมื่อ APU AVAIL' }),
+    ov('pb', 'busTie', 0, -0.11, 'BUS TIE', { th: 'เชื่อมบัสสองฝั่งให้แหล่งไฟเดียวจ่ายได้ทั้งลำ ปกติ AUTO (ไม่มีไฟ)' }),
+    ov('pb', 'extPwr', 0.1, -0.11, 'EXT PWR', { lg: [['AVAIL', 'g', null], ['ON', 'b', 1]], v: 0, th: 'ไฟจากรถไฟฟ้าภาคพื้น ติด AVAIL เมื่อเสียบสาย (ในบทเรียนนี้ไม่มีรถไฟฟ้า ใช้ APU แทน)' }),
+    ov('pb', 'gen2', 0.2, -0.11, 'GEN 2', { th: 'เครื่องปั่นไฟเครื่องยนต์ 2' }),
+    ov('pb', 'idg2', 0.3, -0.11, 'IDG 2', { lg: [['FAULT', 'a', null], ['', 'w', null]], mom: 1, pos: MOM, v: 0, th: 'ปลดเฟืองขับเครื่องปั่นไฟ 2' }),
+    ov('pb', 'eb1', -0.3, -0.23, 'ENG 1 BLEED', { lab: 'ENG1 BLEED', th: 'ลมร้อนจากเครื่องยนต์ 1 ไปปรับอากาศ/กันน้ำแข็ง' }),
+    ov('pb', 'pack1', -0.22, -0.23, 'PACK 1', { th: 'เครื่องปรับอากาศชุด 1 ใช้ลมจาก bleed' }),
+    ov('pb', 'hotAir', -0.14, -0.23, 'HOT AIR', { th: 'ลมร้อนผสมปรับอุณหภูมิแต่ละโซน' }),
+    ov('pb', 'apuB', -0.06, -0.23, 'APU BLEED', { leg: 'on', v: 0, th: 'ลมจาก APU: ใช้หมุนสตาร์ตเครื่องยนต์และปรับอากาศบนพื้น' }),
+    { id: 'xbleed', p: 'ovh', k: 'kn', x: 0.03, y: -0.235, n: 'X BLEED', pos: ['SHUT', 'AUTO', 'OPEN'], v: 1, ang: [0.75, 0, -0.75], th: 'วาล์วเชื่อมท่อลมสองฝั่ง: AUTO = เปิดเองเมื่อใช้ลม APU' },
+    ov('pb', 'ram', 0.12, -0.23, 'RAM AIR', { lg: [['', 'w', null], ['ON', 'b', 1]], v: 0, th: 'เปิดช่องรับลมภายนอกเมื่อ pack เสียทั้งสอง (ใช้ต่ำกว่า 10,000 ft)' }),
+    ov('pb', 'pack2', 0.21, -0.23, 'PACK 2', { th: 'เครื่องปรับอากาศชุด 2' }),
+    ov('pb', 'eb2', 0.3, -0.23, 'ENG 2 BLEED', { lab: 'ENG2 BLEED', th: 'ลมร้อนจากเครื่องยนต์ 2' }),
+    /* right column: FLT CTL · APU · ANTI ICE · CABIN PRESS · SIGNS · INT LT · CARGO SMOKE · VENT · ENG MAN START */
+    ov('pb', 'elac2', 0.43, 0.405, 'ELAC 2', { th: 'คอมพิวเตอร์ elevator/aileron ตัวที่ 2' }),
+    ov('pb', 'sec2', 0.53, 0.405, 'SEC 2', { th: 'คอมพิวเตอร์ spoiler/elevator ตัวที่ 2' }),
+    ov('pb', 'sec3', 0.63, 0.405, 'SEC 3', { th: 'คอมพิวเตอร์ spoiler ตัวที่ 3' }),
+    ov('pb', 'fac2', 0.73, 0.405, 'FAC 2', { th: 'คอมพิวเตอร์ช่วยบินตัวที่ 2' }),
+    ov('pb', 'apuM', 0.48, 0.29, 'APU MASTER SW', { leg: 'on', v: 0, th: 'เปิดระบบ APU (เครื่องยนต์เล็กที่หาง) ประตูช่องลมเปิด แล้วจึงกด START' }),
+    ov('pb', 'apuS', 0.66, 0.29, 'APU START', { leg: 'start', pos: ['–', 'ON'], v: 0, th: 'สตาร์ต APU: ไฟ ON ระหว่างหมุน · AVAIL สีเขียว = พร้อมจ่ายไฟและลม' }),
+    ov('pb', 'wai', 0.43, 0.175, 'WING ANTI ICE', { lab: 'WING', lg: ONL, v: 0, th: 'ไล่น้ำแข็งที่ปีกด้วยลมร้อน ใช้ในเมฆเย็นจัด' }),
+    ov('pb', 'eai1', 0.53, 0.175, 'ENG 1 ANTI ICE', { lab: 'ENG 1', lg: ONL, v: 0, th: 'ไล่น้ำแข็งที่ปากทางเข้าเครื่องยนต์ 1' }),
+    ov('pb', 'eai2', 0.63, 0.175, 'ENG 2 ANTI ICE', { lab: 'ENG 2', lg: ONL, v: 0, th: 'ไล่น้ำแข็งที่ปากทางเข้าเครื่องยนต์ 2' }),
+    ov('pb', 'probe', 0.73, 0.175, 'PROBE / WINDOW HEAT', { lab: 'PROBE/WDW', lg: ONL, v: 0, th: 'อุ่นหัววัดความเร็วและกระจก (ปกติเปิดเองเมื่อเครื่องยนต์ติด)' }),
+    ov('pb', 'cpMode', 0.43, 0.06, 'CAB PRESS MODE SEL', { lab: 'MODE SEL', lg: [['FAULT', 'a', null], ['MAN', 'w', 1]], v: 0, th: 'ระบบปรับความดันห้องโดยสาร: AUTO (ไม่มีไฟ) หรือ MAN' }),
+    ov('pb', 'ditch', 0.53, 0.06, 'DITCHING', { lg: ONL, v: 0, th: 'ปิดช่องลมใต้ท้องทั้งหมด ใช้เมื่อต้องลงน้ำ' }),
+    { id: 'ldgElev', p: 'ovh', k: 'kn', x: 0.68, y: 0.06, n: 'LDG ELEV', pos: ['AUTO', 'MAN'], ang: [0.6, -0.6], th: 'ความสูงสนามปลายทาง: AUTO = ใช้ค่าจาก FMS' },
+    { id: 'seat', p: 'ovh', k: 'tg', x: 0.43, y: -0.05, n: 'SEAT BELTS', pos: ['OFF', 'ON'], th: 'ป้ายรัดเข็มขัดในห้องโดยสาร' },
+    { id: 'nosm', p: 'ovh', k: 'tg', x: 0.56, y: -0.05, n: 'NO SMOKING', pos: ['OFF', 'ON'], th: 'ป้ายห้ามสูบบุหรี่ / ห้ามใช้อุปกรณ์' },
+    { id: 'emerExit', p: 'ovh', k: 'tg', x: 0.69, y: -0.05, n: 'EMER EXIT LT', pos: ['OFF', 'ARM', 'ON'], v: 1, th: 'ไฟทางออกฉุกเฉิน: ARM = ติดเองเมื่อไฟดับ' },
+    { id: 'dome', p: 'ovh', k: 'tg', x: 0.45, y: -0.165, n: 'DOME', pos: ['OFF', 'DIM', 'BRT'], th: 'ไฟเพดานห้องนักบิน' },
+    { id: 'annLt', p: 'ovh', k: 'tg', x: 0.69, y: -0.165, n: 'ANN LT', pos: ['TEST', 'BRT', 'DIM'], v: 1, th: 'ความสว่างไฟปุ่ม · TEST = ทดสอบให้ไฟทุกดวงติด (ดูว่าหลอดขาดไหม)' },
+    ov('pb', 'cargoD', 0.435, -0.29, 'CARGO SMOKE DISCH', { lab: 'DISCH', lg: [['SMOKE', 'r', 'test'], ['DISCH', 'a', 1]], mom: 1, pos: MOM, v: 0, th: 'ฉีดสารดับเพลิงห้องสินค้าเมื่อมีควัน' }),
+    ov('pb', 'blower', 0.545, -0.29, 'VENT BLOWER', { lab: 'BLOWER', lg: [['FAULT', 'a', null], ['OVRD', 'w', 1]], v: 0, th: 'พัดลมระบายความร้อนอุปกรณ์อิเล็กทรอนิกส์' }),
+    ov('pb', 'extract', 0.605, -0.29, 'VENT EXTRACT', { lab: 'EXTRACT', lg: [['FAULT', 'a', null], ['OVRD', 'w', 1]], v: 0, th: 'พัดลมดูดอากาศร้อนออกจากช่องอุปกรณ์' }),
+    ov('pb', 'man1', 0.69, -0.29, 'ENG 1 MAN START', { lab: '1', lg: ONL, v: 0, th: 'เปิดวาล์วสตาร์ตเครื่องยนต์ 1 ด้วยมือ (สตาร์ตแบบ manual)' }),
+    ov('pb', 'man2', 0.75, -0.29, 'ENG 2 MAN START', { lab: '2', lg: ONL, v: 0, th: 'เปิดวาล์วสตาร์ตเครื่องยนต์ 2 ด้วยมือ' }),
+    /* EXT LT across the forward edge */
+    { id: 'strobe', p: 'ovh', k: 'tg', x: -0.7, y: -0.425, n: 'STROBE', pos: ['OFF', 'AUTO', 'ON'], th: 'ไฟกะพริบขาวปลายปีก เปิดเมื่อเข้ารันเวย์' },
+    { id: 'beacon', p: 'ovh', k: 'tg', x: -0.52, y: -0.425, n: 'BEACON', pos: ['OFF', 'ON'], th: 'ไฟกะพริบแดงบน/ล่างลำตัว เปิดก่อนสตาร์ตเครื่องยนต์ = เตือนคนภาคพื้น' },
+    { id: 'wing', p: 'ovh', k: 'tg', x: -0.36, y: -0.425, n: 'WING', pos: ['OFF', 'ON'], th: 'ไฟส่องปีกดูน้ำแข็ง' },
+    { id: 'nav', p: 'ovh', k: 'tg', x: -0.2, y: -0.425, n: 'NAV & LOGO', pos: ['OFF', 'ON'], th: 'ไฟนำร่องแดง/เขียว/ขาว และไฟส่องโลโก้ที่หาง' },
+    { id: 'rwy', p: 'ovh', k: 'tg', x: 0.14, y: -0.425, n: 'RWY TURN OFF', pos: ['OFF', 'ON'], th: 'ไฟส่องทางเลี้ยวออกจากรันเวย์' },
+    { id: 'land', p: 'ovh', k: 'tg', x: 0.31, y: -0.425, n: 'LAND', pos: ['OFF', 'ON'], th: 'ไฟลงจอด (ทั้งสองข้าง) เปิดตอนวิ่งขึ้นและลงจอด' },
+    { id: 'nose', p: 'ovh', k: 'tg', x: 0.48, y: -0.425, n: 'NOSE', pos: ['OFF', 'TAXI', 'T.O'], th: 'ไฟล้อหน้า: TAXI ตอนแท็กซี่ · T.O ตอนวิ่งขึ้น' },
+    { id: 'logo', p: 'ovh', k: 'tg', x: 0.65, y: -0.425, n: 'LOGO', pos: ['OFF', 'ON'], th: 'ไฟส่องโลโก้ที่หาง (บางลำแยกสวิตช์)' }
+  ];
+  const OVH_SECT = [
+    ['ovh', -0.79, 0.27, -0.37, 0.47, 'ADIRS'], ['ovh', -0.79, 0.155, -0.37, 0.255, 'FLT CTL'],
+    ['ovh', -0.79, 0.035, -0.62, 0.14, 'EVAC', 0.012], ['ovh', -0.6, 0.035, -0.37, 0.14, 'EMER ELEC', 0.013],
+    ['ovh', -0.79, -0.085, -0.37, 0.02, 'GPWS'], ['ovh', -0.79, -0.205, -0.62, -0.1, 'RCDR', 0.012], ['ovh', -0.6, -0.205, -0.37, -0.1, 'OXYGEN', 0.013],
+    ['ovh', -0.79, -0.345, -0.6, -0.22, 'CALLS', 0.012], ['ovh', -0.58, -0.345, -0.37, -0.22, 'WIPER', 0.013],
+    ['ovh', -0.35, 0.295, 0.37, 0.47, 'FIRE'], ['ovh', -0.35, 0.18, 0.35, 0.285, 'HYD'], ['ovh', -0.35, 0.025, 0.35, 0.17, 'FUEL'],
+    ['ovh', -0.35, -0.15, 0.35, 0.015, 'ELEC'], ['ovh', -0.35, -0.285, 0.35, -0.16, 'AIR COND'],
+    ['ovh', 0.39, 0.37, 0.79, 0.47, 'FLT CTL'], ['ovh', 0.39, 0.255, 0.79, 0.36, 'APU'], ['ovh', 0.39, 0.14, 0.79, 0.245, 'ANTI ICE'],
+    ['ovh', 0.39, 0.02, 0.79, 0.13, 'CABIN PRESS'], ['ovh', 0.39, -0.095, 0.79, 0.015, 'SIGNS'], ['ovh', 0.39, -0.215, 0.79, -0.105, 'INT LT'],
+    ['ovh', 0.39, -0.345, 0.49, -0.225, 'CARGO SMOKE', 0.0095], ['ovh', 0.505, -0.345, 0.645, -0.225, 'VENT', 0.012], ['ovh', 0.655, -0.345, 0.79, -0.225, 'ENG MAN START', 0.0095],
+    ['ovh', -0.79, -0.47, 0.79, -0.36, 'EXT LT']
+  ];
+  /* extra lettering on the overhead: text, x, y, size */
+  const OVH_TXT = [['L TK', -0.28, 0.139, 0.0125], ['CTR TK', -0.12, 0.139, 0.0125], ['R TK', 0.28, 0.139, 0.0125],
+    ['ENG 1', -0.2, 0.44, 0.013], ['APU', 0, 0.44, 0.013], ['ENG 2', 0.2, 0.44, 0.013]];
   /* ---------- controls: p = panel, k = kind (pb push button · tg toggle · kn rotary · lv lever · fk FCU knob),
      x, y = place on the panel (m), pos = position names, v = start value, leg = push-button legend style ---------- */
   const CTL = [
-    { id: 'ir1', p: 'ovh', k: 'kn', x: -0.44, y: 0.24, n: 'ADIRS IR 1', pos: ['OFF', 'NAV'], ang: [0.7, 0] },
-    { id: 'ir2', p: 'ovh', k: 'kn', x: -0.36, y: 0.24, n: 'ADIRS IR 2', pos: ['OFF', 'NAV'], ang: [0.7, 0] },
-    { id: 'ir3', p: 'ovh', k: 'kn', x: -0.28, y: 0.24, n: 'ADIRS IR 3', pos: ['OFF', 'NAV'], ang: [0.7, 0] },
-    { id: 'pack1', p: 'ovh', k: 'pb', x: -0.09, y: 0.24, n: 'PACK 1', pos: ['OFF', 'ON'], v: 1, leg: 'off' },
-    { id: 'apuB', p: 'ovh', k: 'pb', x: 0, y: 0.24, n: 'APU BLEED', pos: ['OFF', 'ON'], leg: 'on' },
-    { id: 'pack2', p: 'ovh', k: 'pb', x: 0.09, y: 0.24, n: 'PACK 2', pos: ['OFF', 'ON'], v: 1, leg: 'off' },
-    { id: 'apuM', p: 'ovh', k: 'pb', x: 0.3, y: 0.24, n: 'APU MASTER SW', pos: ['OFF', 'ON'], leg: 'on' },
-    { id: 'apuS', p: 'ovh', k: 'pb', x: 0.42, y: 0.24, n: 'APU START', pos: ['–', 'ON'], leg: 'start' },
-    { id: 'bat1', p: 'ovh', k: 'pb', x: -0.45, y: 0.0, n: 'BAT 1', pos: ['OFF', 'ON'], leg: 'off' },
-    { id: 'bat2', p: 'ovh', k: 'pb', x: -0.37, y: 0.0, n: 'BAT 2', pos: ['OFF', 'ON'], leg: 'off' },
-    { id: 'apuG', p: 'ovh', k: 'pb', x: -0.27, y: 0.0, n: 'APU GEN', pos: ['OFF', 'ON'], v: 1, leg: 'off' },
-    { id: 'pL1', p: 'ovh', k: 'pb', x: -0.125, y: 0.0, n: 'L TK PUMP 1', lab: '1', pos: ['OFF', 'ON'], leg: 'off' },
-    { id: 'pL2', p: 'ovh', k: 'pb', x: -0.075, y: 0.0, n: 'L TK PUMP 2', lab: '2', pos: ['OFF', 'ON'], leg: 'off' },
-    { id: 'pC1', p: 'ovh', k: 'pb', x: -0.025, y: 0.0, n: 'CTR TK PUMP 1', lab: '1', pos: ['OFF', 'ON'], v: 1, leg: 'off' },
-    { id: 'pC2', p: 'ovh', k: 'pb', x: 0.025, y: 0.0, n: 'CTR TK PUMP 2', lab: '2', pos: ['OFF', 'ON'], v: 1, leg: 'off' },
-    { id: 'pR1', p: 'ovh', k: 'pb', x: 0.075, y: 0.0, n: 'R TK PUMP 1', lab: '1', pos: ['OFF', 'ON'], leg: 'off' },
-    { id: 'pR2', p: 'ovh', k: 'pb', x: 0.125, y: 0.0, n: 'R TK PUMP 2', lab: '2', pos: ['OFF', 'ON'], leg: 'off' },
-    { id: 'seat', p: 'ovh', k: 'tg', x: 0.3, y: 0.0, n: 'SEAT BELTS', pos: ['OFF', 'ON'] },
-    { id: 'nosm', p: 'ovh', k: 'tg', x: 0.42, y: 0.0, n: 'NO SMOKING', pos: ['OFF', 'ON'] },
-    { id: 'strobe', p: 'ovh', k: 'tg', x: -0.44, y: -0.27, n: 'STROBE', pos: ['OFF', 'AUTO', 'ON'] },
-    { id: 'beacon', p: 'ovh', k: 'tg', x: -0.29, y: -0.27, n: 'BEACON', pos: ['OFF', 'ON'] },
-    { id: 'nav', p: 'ovh', k: 'tg', x: -0.14, y: -0.27, n: 'NAV & LOGO', pos: ['OFF', 'ON'] },
-    { id: 'land', p: 'ovh', k: 'tg', x: 0.03, y: -0.27, n: 'LAND', pos: ['OFF', 'ON'] },
-    { id: 'nose', p: 'ovh', k: 'tg', x: 0.19, y: -0.27, n: 'NOSE', pos: ['OFF', 'TAXI', 'T.O'] },
-    { id: 'rwy', p: 'ovh', k: 'tg', x: 0.35, y: -0.27, n: 'RWY TURN OFF', pos: ['OFF', 'ON'] },
+    ...OVH,
     { id: 'spd', p: 'fcu', k: 'fk', x: -0.33, y: -0.028, n: 'FCU SPD', pos: ['managed', 'selected'] },
     { id: 'hdg', p: 'fcu', k: 'fk', x: -0.12, y: -0.028, n: 'FCU HDG', pos: ['managed', 'selected'] },
     { id: 'alt', p: 'fcu', k: 'fk', x: 0.12, y: -0.028, n: 'FCU ALT', pos: ['100', '5000', '10000', '15000'] },
@@ -68,9 +164,7 @@
   const CTL_BY = {}; CTL.forEach((d) => { CTL_BY[d.id] = d; });
   /* section boxes painted on the panels: panel, x0, y0, x1, y1, title */
   const SECT = [
-    ['ovh', -0.52, 0.15, -0.2, 0.36, 'ADIRS'], ['ovh', -0.15, 0.15, 0.15, 0.36, 'AIR COND'], ['ovh', 0.2, 0.15, 0.52, 0.36, 'APU'],
-    ['ovh', -0.52, -0.08, -0.2, 0.11, 'ELEC'], ['ovh', -0.16, -0.08, 0.16, 0.11, 'FUEL'], ['ovh', 0.2, -0.08, 0.52, 0.11, 'SIGNS'],
-    ['ovh', -0.52, -0.37, 0.52, -0.15, 'EXT LT'],
+    ...OVH_SECT,
     ['ped', -0.22, -0.255, 0.22, -0.115, 'ENG'], ['ped', -0.235, -0.54, 0.235, -0.27, '']
   ];
 
@@ -339,7 +433,7 @@
     home: { a: [-0.28, 1.06, -1.6], z: 1, n: 'มองหน้า' },
     mip: { a: [-0.15, 0.8, -0.88], z: 1.45, n: 'จอแสดงผล (Displays)' },
     ecam: { a: [0, 0.8, -0.88], z: 2.6, n: 'จอ ECAM (E/WD + SD)' },
-    ovh: { a: [0, 1.74, -0.16], z: 1.15, n: 'แผงเพดาน (Overhead)' },
+    ovh: { a: [0.08, 1.7, -0.34], z: 0.8, n: 'แผงเพดาน (Overhead)' },
     fcu: { a: [0, 1.065, -0.8], z: 2.5, n: 'FCU (Glareshield)' },
     ped: { a: [0, 0.47, -0.27], z: 1.55, n: 'คันเร่ง (Pedestal)' },
     mcdu: { a: [0, 0.59, -0.67], z: 2.8, n: 'MCDU (คอมพิวเตอร์การบิน)' },
@@ -794,12 +888,12 @@
   /* which sound each control makes: [on / forward, off / back]. No generic fallback: a control without a sound is reported. */
   const SND_KIND = { pb: ['korry', 'korryOff'], tg: ['toggle', 'toggleOff'], kn: ['selector'], fk: ['fcuPush', 'fcuPull'], vx: ['latch'], pk: ['park'], whl: ['trimWhl'], rk: ['rudTick'] };
   const SND_ID = { m1: ['master', 'masterOff'], m2: ['master', 'masterOff'], thr: ['thrDet'], flap: ['flapDet'], splr: ['sbRatchet'], gear: ['gearPull'], ir1: ['irSel'], ir2: ['irSel'], ir3: ['irSel'] };
-  /* recorded control sounds (audio/sfx/*.wav, single takes cut from Freesound CC0 1.0 recordings: ids 879759, 795663, 700985,
+  /* recorded control sounds (audio/sfx/*.wav, single takes cut from Freesound CC0 1.0 recordings: ids 879759, 700985,
      637863, 512502, 877301, 643563, 788043, 188194, 815493, 556633, 818295, 588466, 609534, 378085). Each sound key plays one
      clip family (random take, ±3 % pitch, ±10 % level); the same family is never used by two kinds of control. The synthesized
      recipes above stay as the fallback if the clips cannot load, and for the few events with no recording (alerts, igniter). */
   const CLIP_OF = {
-    korry: ['korry', 2, 1], korryOff: ['korryOff', 2, 1], toggle: ['toggle', 1, 1], toggleOff: ['toggleOff', 1, 1], master: ['master', 2, 0.85], masterOff: ['master', 2, 0.75],
+    korry: ['korry', 2, 1], korryOff: ['korryOff', 2, 1], toggle: ['toggle-on', 0, 1], toggleOff: ['toggle-off', 0, 1], master: ['master', 2, 0.85], masterOff: ['master', 2, 0.75],
     irSel: ['irSel', 3, 1], selector: ['selector', 2, 1], enc: ['enc', 3, 1], rudTick: ['rud', 3, 1], fcuPush: ['fcuPush', 2, 1], fcuPull: ['fcuPull', 2, 0.9],
     thrDet: ['thrDet', 3, 0.8], latch: ['latch', 1, 1], flapDet: ['flapDet', 1, 0.95], gearPull: ['gear', 1, 0.62], park: ['park', 1, 1], sbRatchet: ['sb', 2, 1],
     trimWhl: ['trim', 3, 1], key: ['key', 3, 1], keyClr: ['keyClr', 1, 1], ecpKey: ['pkey', 1, 1], efisKey: ['pkey', 1, 1.15], rmpKey: ['pkey', 1, 1.32]
@@ -908,7 +1002,7 @@
     /* recorded control clips: fetched once, a family that fails to load keeps its synthesized stand-in */
     S2.loadClips = () => S2.clipsP || (S2.clipsP = Promise.all([...new Set(Object.values(CLIP_OF).map((c) => c[0] + '|' + c[1]))].map((fk) => {
       const [nm, n] = fk.split('|');
-      return Promise.all(Array.from({ length: +n }, (x, i) => fetch('audio/sfx/' + nm + '-' + (i + 1) + '.wav').then((r) => { if (!r.ok) throw new Error(r.status); return r.arrayBuffer(); })
+      return Promise.all(Array.from({ length: Math.max(1, +n) }, (x, i) => fetch('audio/sfx/' + nm + (+n ? '-' + (i + 1) : '') + '.wav').then((r) => { if (!r.ok) throw new Error(r.status); return r.arrayBuffer(); })
         .then((ab) => new Promise((ok, no) => { const p = ctx.decodeAudioData(ab, ok, no); if (p && p.catch) p.catch(no); }))))
         .then((bs) => { clips[nm] = bs; }, () => { /* keep the synthesized stand-in */ });
     })).then(() => Object.keys(clips).length));
@@ -1309,8 +1403,8 @@
       return P[key];
     }
     const dirty = (p) => { p.ct.t.needsUpdate = true; p.lt.t.needsUpdate = true; };
-    panel('ovh', 1.1, 0.8, [0, 1.76, -0.2], 1.25, 1800, 0.08);
-    rboxM(1.24, 0.92, 0.1, 0.04, M.liner, 0, 0, -0.07, P.ovh.g, 0.02);            // overhead housing in the roof
+    panel('ovh', 1.6, 0.95, [0, 1.784, -0.129], 1.25, 1500, 0.08);   // forward edge where it always was, the extra length runs aft over the seats
+    rboxM(1.74, 1.07, 0.1, 0.04, M.liner, 0, 0, -0.07, P.ovh.g, 0.02);            // overhead housing in the roof
     panel('ped', 0.5, 1.1, [0, 0.484, -0.262], -1.32, 1500, 0.03);   // sits just proud of the sloped body (its bevel adds ~12 mm)
     panel('mip', 2.1, 0.48, [0, 0.77, -0.87], -0.12, 800, 0.05);
     panel('fcu', 0.9, 0.11, [0, 1.06, -0.786], 0, 1700, 0.02, '#3A424C');
@@ -1342,7 +1436,7 @@
         g.strokeStyle = 'rgba(242,245,248,.85)'; g.lineWidth = p.S(0.0018);
         const x0 = p.X(s[1]), x1 = p.X(s[3]), y0 = p.Y(s[4]), y1 = p.Y(s[2]);
         g.strokeRect(x0, y0, x1 - x0, y1 - y0);
-        if (s[5]) { g.font = '700 ' + Math.round(p.S(0.017)) + 'px Arial, sans-serif'; const w2 = g.measureText(s[5]).width + p.S(0.014); g.fillStyle = p.col; g.fillRect((x0 + x1) / 2 - w2 / 2, y0 - p.S(0.012), w2, p.S(0.024)); PT(p, s[5], (s[1] + s[3]) / 2, s[4], 0.017); }
+        if (s[5]) { const z = s[6] || 0.017; g.font = '700 ' + Math.round(p.S(z)) + 'px Arial, sans-serif'; const w2 = g.measureText(s[5]).width + p.S(0.014); g.fillStyle = p.col; g.fillRect((x0 + x1) / 2 - w2 / 2, y0 - p.S(z * 0.7), w2, p.S(z * 1.4)); PT(p, s[5], (s[1] + s[3]) / 2, s[4], z); }
       });
     }
 
@@ -1367,10 +1461,12 @@
       if (d.leg === 'off') Lw = { t: 'OFF', c: COL.w, on: v === 0 };
       else if (d.leg === 'on') Lw = { t: 'ON', c: COL.b, on: v === 1 };
       else if (d.leg === 'start') { U = { t: 'AVAIL', c: COL.g, on: S.apuAv }; Lw = { t: 'ON', c: COL.b, on: v === 1 && !S.apuAv }; }
+      else if (d.lg) { const L = (q) => q && q[0] ? { t: q[0], c: COL[q[1]], on: q[2] === 'av' ? S.apuAv : q[2] === 'test' ? !!S.fireT : q[2] != null && v === q[2] } : null; U = L(d.lg[0]); Lw = L(d.lg[1]); }
+      const lampT = S.c.annLt === 0;   // ANN LT TEST: every legend lights
       [[U, 36], [Lw, 94]].forEach(([q, y]) => {
         if (!q) return;
         g.font = '700 32px Arial, sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle';
-        const lit = q.on && pw;
+        const lit = (q.on || lampT) && pw;
         if (lit) { g.shadowColor = q.c; g.shadowBlur = 18; g.fillStyle = q.c; } else { g.shadowBlur = 0; g.fillStyle = '#30353D'; }
         g.fillText(q.t, 64, y, 108);
         if (lit && q.t === 'OFF') { g.strokeStyle = q.c; g.lineWidth = 3; g.strokeRect(24, y - 19, 80, 38); }
@@ -1543,7 +1639,7 @@
     ['ovh', 'ped', 'fcu', 'mip', 'efl', 'efr'].forEach((k) => paintBase(P[k]));
     CTL.forEach(addCtl);
     ['ovh', 'ped'].forEach((k) => paintSections(P[k]));
-    [['L TK', -0.1], ['CTR TK', 0], ['R TK', 0.1]].forEach(([s, x]) => PT(P.ovh, s, x, 0.074, 0.0125));
+    OVH_TXT.forEach(([s, x, y, z]) => PT(P.ovh, s, x, y, z));
     const PP = P.ped;
     /* aft pedestal: radio panel (ACTIVE / STBY windows) and transponder code window; painted for now, driven later */
     [[-0.12, -0.305, '121.800', '118.100', 'RMP 1'], [0.12, -0.305, '7000', 'XPDR', 'ATC']].forEach(([x, y, a, b, nm]) => { const g = PP.ct.g; [[x - 0.045, a], [x + 0.045, b]].forEach(([xx, s]) => { g.fillStyle = '#0C0F12'; g.fillRect(PP.X(xx - 0.04), PP.Y(y + 0.012), PP.S(0.08), PP.S(0.024)); PT(PP, s, xx, y, 0.0135, s === 'XPDR' ? '#F2F5F8' : '#FFB21F'); }); PT(PP, nm, x, y + 0.03, 0.011); });
@@ -1832,6 +1928,13 @@
         if (id === 'gear' && nv && S.air) st.snd.play('gearMotor', 0.8);
       }
       if (d.k === 'fk') { o.push = 0.15; paintFCU(); }
+      const pbAll = () => Object.values(CT).forEach((x) => { if (x.d.k === 'pb') pbFace(x); });
+      if (d.mom && nv) {
+        /* momentary push buttons spring back; FIRE TEST lights FIRE / SQUIB / SMOKE while held */
+        if (id === 'fTest') { S.fireT = 1; pbAll(); }
+        setTimeout(() => { if (st.dead || !S.c[id]) return; S.c[id] = 0; if (id === 'fTest') { S.fireT = 0; pbAll(); } updCtl(o); kick(); }, id === 'fTest' ? 1500 : 300);
+      }
+      if (id === 'annLt' && (nv === 0 || was === 0)) pbAll();
       updCtl(o);
       kick();
       return true;

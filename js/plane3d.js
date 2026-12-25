@@ -54,7 +54,7 @@
         ['b762', '767-200', '767', 48.5, 'บินครั้งแรก 1981 · 6,590 nm · สูงสุด 255 คน', 'รุ่นแรกของตระกูล', {}, T76],
         ['b763', '767-300', '767', 54.9, 'บินครั้งแรก 1986 · 5,990 nm · สูงสุด 290 คน', 'ใช้ทำเครื่องขนส่งสินค้ามาก', {}, T76],
         ['b764', '767-400', '767', 61.4, 'บินครั้งแรก 1999 · 5,625 nm · สูงสุด 304 คน', 'ปลายปีกลู่หลัง (raked)', { b: 51.9, tip: 'rake' }, T76],
-        ['b744', '747-400', '747', 70.7, 'บินครั้งแรก 1988 · 7,260 nm · สูงสุด 416 คน', 'มี winglet ปลายปีก', {}, T74],
+        ['b744', '747-400', '747', 70.7, 'บินครั้งแรก 1988 · 7,260 nm · สูงสุด 416 คน', 'มี winglet ปลายปีก', { tip: 'canted' }, T74],
         ['b748', '747-8', '747', 76.3, 'บินครั้งแรก 2010 · 8,000 nm · สูงสุด 467 คน', 'รุ่นสุดท้าย · ปลายปีกลู่หลัง · เลิกผลิต 2023', { b: 68.4, tip: 'rake', ed: 2.9 }, T74],
         ['b772', '777-200', '777', 63.7, 'บินครั้งแรก 1994 · 5,240 nm · สูงสุด 301 คน', 'รุ่นแรกของตระกูล', {}, T77],
         ['b773', '777-300', '777', 73.9, 'บินครั้งแรก 1997 · 6,005 nm · สูงสุด 365 คน', '777-200 ยืดลำตัว', {}, T77],
@@ -63,7 +63,7 @@
         ['b788', '787-8', '787', 56.7, 'บินครั้งแรก 2009 · 7,355 nm · สูงสุด 242 คน', 'รุ่นแรก · การบินไทยใช้', { liv: 'thai' }, T78],
         ['b789', '787-9', '787', 62.8, 'บินครั้งแรก 2013 · 7,635 nm · สูงสุด 296 คน', 'รุ่นขายดีสุดของ 787 · การบินไทยใช้', { liv: 'thai' }, T78],
         ['b78x', '787-10', '787', 68.3, 'บินครั้งแรก 2017 · 6,430 nm · สูงสุด 330 คน', 'ลำยาวสุด บินใกล้กว่า 787-9', {}, T78]
-      ].map(([id, n, f, L, spec, note, over, tips]) => Object.assign({ id, n, L, spec, liv: 'boeing', t: [note].concat(tips) }, fam[f], over));
+      ].map(([id, n, f, L, spec, note, over, tips]) => Object.assign({ id, n, L, spec, liv: 'boeing', bo: f, id: id, t: [note].concat(tips) }, fam[f], over));
     })()
   };
 
@@ -239,6 +239,23 @@
      w = half width as a fraction of the radius. The tip sits low, the keel curves up in a short chin,
      the crown climbs slowly over the radome and windscreen; seen from above the nose is a rounded ogive. */
   const NOSE = {
+    /* Boeing noses: pointed radome with a break at the foot of the windscreen (737 / 757), smoother on 767 / 777, one curve on the 787 */
+    b737: { len: 2,
+      t: [[0, -0.24], [0.05, -0.12], [0.15, -0.01], [0.3, 0.1], [0.45, 0.2], [0.55, 0.28], [0.68, 0.47], [0.82, 0.66], [1, 0.81], [1.3, 0.93], [1.65, 0.99], [2, 1]],
+      b: [[0, -0.24], [0.05, -0.38], [0.15, -0.54], [0.3, -0.69], [0.55, -0.84], [0.85, -0.945], [1.25, -0.99], [2, -1]],
+      w: [[0, 0], [0.05, 0.16], [0.15, 0.35], [0.3, 0.53], [0.5, 0.71], [0.8, 0.87], [1.15, 0.96], [1.55, 0.995], [2, 1]] },
+    b747: { len: 1.9,
+      t: [[0, -0.3], [0.05, -0.16], [0.15, -0.02], [0.3, 0.14], [0.5, 0.33], [0.7, 0.53], [0.95, 0.74], [1.25, 0.9], [1.55, 0.975], [1.9, 1]],
+      b: [[0, -0.3], [0.05, -0.46], [0.15, -0.63], [0.3, -0.77], [0.55, -0.9], [0.85, -0.97], [1.2, -0.995], [1.9, -1]],
+      w: [[0, 0], [0.05, 0.2], [0.15, 0.41], [0.3, 0.6], [0.5, 0.77], [0.75, 0.9], [1.05, 0.97], [1.4, 1], [1.9, 1]] },
+    b777: { len: 1.9,
+      t: [[0, -0.22], [0.05, -0.08], [0.15, 0.06], [0.3, 0.2], [0.45, 0.32], [0.55, 0.4], [0.7, 0.57], [0.9, 0.74], [1.15, 0.88], [1.5, 0.975], [1.9, 1]],
+      b: [[0, -0.22], [0.05, -0.38], [0.15, -0.56], [0.3, -0.72], [0.55, -0.87], [0.85, -0.96], [1.2, -0.995], [1.9, -1]],
+      w: [[0, 0], [0.05, 0.2], [0.15, 0.42], [0.3, 0.62], [0.5, 0.79], [0.75, 0.91], [1.05, 0.975], [1.4, 1], [1.9, 1]] },
+    b787: { len: 2.15,
+      t: [[0, -0.34], [0.05, -0.22], [0.15, -0.09], [0.35, 0.11], [0.6, 0.36], [0.85, 0.6], [1.1, 0.77], [1.45, 0.92], [1.8, 0.985], [2.15, 1]],
+      b: [[0, -0.34], [0.05, -0.47], [0.15, -0.6], [0.35, -0.76], [0.65, -0.9], [1, -0.97], [1.4, -1], [2.15, -1]],
+      w: [[0, 0], [0.05, 0.16], [0.15, 0.34], [0.35, 0.57], [0.65, 0.79], [1, 0.93], [1.4, 0.99], [2.15, 1]] },
     narrow: { len: 1.9,
       t: [[0, -0.3], [0.05, -0.13], [0.15, 0.02], [0.3, 0.17], [0.45, 0.3], [0.6, 0.44], [0.75, 0.58], [0.95, 0.75], [1.2, 0.89], [1.5, 0.97], [1.9, 1]],
       b: [[0, -0.3], [0.04, -0.46], [0.12, -0.62], [0.25, -0.77], [0.45, -0.89], [0.75, -0.97], [1.1, -0.995], [1.9, -1]],
@@ -282,7 +299,8 @@
 
   function buildGL(T, m, lv) {
     const L = m.L, R = m.d / 2, H = R * (m.h || 1);
-    const nose = m.d * NOSE[m.deck ? 'deck' : m.d > 5 ? 'wide' : 'narrow'].len, tail = m.d * (m.deck ? 2.6 : 3.05);
+    const NK = m.bo ? (m.bo === '787' ? 'b787' : m.bo === '767' || m.bo === '777' ? 'b777' : m.bo === '747' ? 'b747' : 'b737') : m.deck ? 'deck' : m.d > 5 ? 'wide' : 'narrow';
+    const nose = m.d * NOSE[NK].len, tail = m.d * (m.deck ? 2.6 : 3.05);
     const G = new T.Group(), keep = [];
     const geo = (pos, uv, idx) => { const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(pos, 3)); if (uv) g.setAttribute('uv', new T.Float32BufferAttribute(uv, 2)); g.setIndex(idx); g.computeVertexNormals(); return g; };
     /* surface through rings (same point count); flip = mirrored side so normals still point out */
@@ -304,7 +322,7 @@
     /* cross-section at distance s from the nose: [centre y, half height, half width].
        Nose like a real Airbus: the tip sits low, the chin rounds off quickly and the crown rises slowly
        over the radome and the sloping windscreen, so the top line and bottom line differ. */
-    const NP = NOSE[m.deck ? 'deck' : m.d > 5 ? 'wide' : 'narrow'];
+    const NP = NOSE[NK];
     const nTop = spline(NP.t), nBot = spline(NP.b), nWid = spline(NP.w);
     /* 747: the upper deck raises the crown from the windscreen back to about 40 % of the length */
     const sm = (a, b, x) => { const q = Math.max(0, Math.min(1, (x - a) / (b - a))); return q * q * (3 - 2 * q); };
@@ -316,7 +334,11 @@
         return [(top + bot) / 2, (top - bot) / 2, R * nWid(x)];
       }
       if (s >= L) return [H * 0.84, 0, 0];
-      if (s > L - tail) { const u = (s - (L - tail)) / tail, k = 1 - 0.9 * Math.pow(u, 1.25); return [H * (1 - k) * 0.84, H * k, R * k]; }
+      if (s > L - tail) { const u = (s - (L - tail)) / tail, k = 1 - 0.9 * Math.pow(u, 1.25);
+        if (!m.bo) return [H * (1 - k) * 0.84, H * k, R * k];
+        /* Boeing tail cones: the 777 ends in a flat vertical blade, the others in a fine point */
+        const blade = m.bo === '777', kh = blade ? 1 - 0.8 * Math.pow(u, 1.4) : 1 - 0.93 * Math.pow(u, 1.3), kw = blade ? 1 - 0.975 * Math.pow(u, 1.05) : kh;
+        return [H * (1 - kh) * 0.84, H * kh, R * kw]; }
       return [H * hump(s) / 2, H * (1 + hump(s) / 2), R];
     };
     const ss = [];
@@ -336,9 +358,10 @@
     const sw = Math.tan(m.sw * Math.PI / 180), dih = Math.tan(5.5 * Math.PI / 180);
     const xr = L / 2 - L * 0.37, yr = -H * 0.42;
     const rake = m.tip === 'rake' ? 3.6 * m.b / 62 : 0;
-    const z1 = half - (rake || (m.tip === 'curve' ? 1.9 : m.tip === 'sharklet' || m.tip === 'split' ? 0.45 : m.tip === 'none' ? 0.9 : 0));
+    const z1 = half - (rake || (m.tip === 'curve' ? 1.9 : m.tip === 'sharklet' || m.tip === 'split' ? 0.45 : m.tip === 'none' ? 0.9 : m.tip === 'canted' ? 0.85 : 0));
     const zk = z0 + (z1 - z0) * 0.32;
-    const le = (z) => xr - (z - z0) * sw, yw = (z) => yr + (z - z0) * dih;
+    const flex = { '787': 2, '747': 0.9, '777': 0.7 }[m.bo] || 0;   // Boeing wings bend up in flight, the 787 most of all
+    const le = (z) => xr - (z - z0) * sw, yw = (z) => yr + (z - z0) * dih + flex * Math.pow(Math.max(0, z - z0) / (z1 - z0), 2.2);
     const teIn = (z) => xr - rc - (z - z0) * 0.07, ck = le(zk) - teIn(zk);
     const chord = (z) => z <= zk ? le(z) - teIn(z) : ck + (tc - ck) * (z - zk) / (z1 - zk);
     const thk = (z) => 0.15 - 0.05 * (z - z0) / (z1 - z0);
@@ -351,6 +374,9 @@
       const rr = 0.55 * m.b / 36, hg = 2.4 * m.b / 36;
       [20, 40, 60, 75].forEach((d) => { const th = d * Math.PI / 180, p = d / 90; ws.push(sect(xt - tc * 0.45 * p, tc * (1 - 0.3 * p), 0.1, yt + rr * (1 - Math.cos(th)), z1 + rr * Math.sin(th), th, 0)); });
       [0.45, 1].forEach((h) => ws.push(sect(xt - tc * (0.35 + 0.75 * h), tc * (0.7 - 0.35 * h), 0.09, yt + rr + (hg - rr) * h, z1 + rr + 0.12 * h, 86 * Math.PI / 180, 0)));
+    } else if (m.tip === 'canted') {   // 747-400: a flat plate set at a sharp angle, not a smooth blend
+      ws.push(sect(xt - tc * 0.15, tc * 0.9, 0.1, yt + 0.12, z1 + 0.18, 0.6, 0));
+      ws.push(sect(xt - tc * 1.0, tc * 0.38, 0.09, yt + 1.95, z1 + 0.85, 1.15, 0));
     } else if (m.tip === 'curve') {
       const rr = 3.4;
       [10, 20, 32, 44, 56].forEach((d) => { const th = d * Math.PI / 180, p = d / 56; ws.push(sect(xt - tc * 1.1 * p, tc * (1 - 0.55 * p), 0.1, yt + rr * (1 - Math.cos(th)), z1 + rr * Math.sin(th) * 0.62, th, 0)); });
@@ -385,6 +411,11 @@
     const finS = [];
     for (let k = 0; k <= 10; k++) { const f = k / 10, y = yf0 + (H + fh - yf0) * f; finS.push(sect(xf - (y - yf0) * fsw, fc * (1 - 0.62 * f), 0.11 - 0.02 * f, y, 0, Math.PI / 2, 0)); }
     finS.push(shrink(finS[finS.length - 1], 0.05));
+    if (m.bo) {   // Boeing dorsal fin: the strake running forward from the fin root (long on the 737)
+      const dl = m.d * (NK === 'b737' && m.bo !== '757' ? 1.25 : 0.55), dh = fh * 0.14, lex = (y) => xf - (y - yf0) * fsw;
+      const dS = [[H * 0.8, lex(H * 0.8) + dl], [H * 0.95, lex(H * 0.95) + dl * 0.62], [H + dh, lex(H + dh) + 0.05]].map((q) => sect(q[1], q[1] - lex(q[0]) + fc * 0.15, 0.025, q[0], 0, Math.PI / 2, 0));
+      dS.push(shrink(dS[dS.length - 1], 0.05)); add(loft(dS), hM);
+    }
     const ttex = tailTex(T, lv); keep.push(ttex);
     add(loft(finS), mat({ map: ttex, roughness: 0.3, metalness: 0.05 }));
 
@@ -466,6 +497,11 @@
     })();
     const nacG = new T.LatheGeometry([[0.84, el - 0.22], [0.9, el - 0.04], [0.97, el], [1.02, el - 0.3], [1.04, el * 0.62], [0.98, el * 0.32], [0.84, el * 0.1], [0.74, 0]].map((p) => new T.Vector2(p[0] * r, p[1])), 40);
     nacG.rotateZ(-Math.PI / 2);
+    if (m.bo === '737c' || m.bo === '737n' || m.bo === '737m') {   // the 737 nacelle is flat underneath and wider than it is tall
+      const p = nacG.attributes.position;
+      for (let i = 0; i < p.count; i++) { if (p.getY(i) < -0.85 * r) p.setY(i, -0.85 * r); p.setZ(i, p.getZ(i) * (m.bo === '737c' ? 1.09 : 1.05)); }
+      nacG.computeVertexNormals();
+    }
     /* the back of the engine is not one sharp cone: behind the fan nozzle the core cowl narrows, ends at the
        core nozzle lip, and the exhaust plug sticks out of it. GTF / LEAP (A220, A320neo, A321neo): long tapered plug;
        Rolls-Royce Trent (A330neo, A350, A380): longer core cowl, short blunt plug. Profiles as (radius / r, x / el) backwards from the nacelle exit. */
@@ -478,6 +514,12 @@
     (m.e === 4 ? [0.3, 0.62] : [0.33]).forEach((f) => [1, -1].forEach((s) => {
       const z = (z0 + (z1 - z0) * f) * s, za = Math.abs(z), front = le(za) + el * 0.5, cy = yw(za) - r * 1.08 - chord(za) * 0.05;
       const n = new T.Mesh(nacG, engM); n.material.side = T.DoubleSide; n.position.set(front - el, cy, z); n.castShadow = true; G.add(n);
+      if (m.bo && (m.bo === '737m' || m.bo === '787' || m.id === 'b748')) {   // LEAP-1B / GEnx: saw-tooth chevrons round the back of the fan cowl
+        const cp = [], NT = 18, rc0 = r * 0.745;
+        for (let k = 0; k < NT; k++) [[k, 0, 1], [k + 1, 0, 1], [k + 0.5, -0.11 * el, 0.93]].forEach((q) => { const a = q[0] / NT * Math.PI * 2; cp.push(q[1] + 0.02, Math.cos(a) * rc0 * q[2], Math.sin(a) * rc0 * q[2]); });
+        const cg = new T.BufferGeometry(); cg.setAttribute('position', new T.Float32BufferAttribute(cp, 3)); cg.computeVertexNormals(); keep.push(cg);
+        const ch = new T.Mesh(cg, mat({ color: 0xE4E8EE, roughness: 0.3, metalness: 0.3, side: T.DoubleSide })); ch.position.set(front - el, cy, z); G.add(ch);
+      }
       /* fan: dark disc behind, then wide twisted titanium blades round the hub (22 on narrow bodies, 18 on big fans) */
       const fan = new T.Group(); fan.position.set(front - 0.34, cy, z); G.add(fan); fans.push(fan);
       const back = new T.Mesh(new T.CircleGeometry(r * 0.86, 36), fanM); back.rotation.y = Math.PI / 2; back.position.x = -0.16; fan.add(back);
@@ -492,7 +534,7 @@
     }));
 
     /* ---- landing gear + a 1.75 m person for scale ---- */
-    const g0 = Math.min(-H - (m.d > 5 ? 1.95 : 1.3), low - 0.55), rw = m.d > 5 ? 0.66 : 0.57;
+    const g0 = Math.min(-H - (m.bo === '757' ? 2.05 : m.bo && m.d < 5 ? 1.05 : m.d > 5 ? 1.95 : 1.3), low - (m.bo && m.d < 5 ? 0.42 : 0.55)), rw = m.d > 5 ? 0.66 : 0.57;
     const tireM = mat({ color: 0x2A2C31, roughness: 0.88 }), legM = mat({ color: 0xAEB4BE, roughness: 0.3, metalness: 0.7 });
     /* wheel = lathe profiles turned round the axle: a tire with rounded shoulders and 4 circumferential tread grooves
        (the straight ribs real airliner tires have), plus a stepped metal hub (rim lip, recessed face, centre cap) */
@@ -580,7 +622,14 @@
        [front, back, lean of front edge, lean of back edge] - the windscreen rakes back, the rear window's aft edge leans forward;
        bottom edges line up; the two windscreen panes meet at a centre post. A350 adds its black "raccoon mask". */
     /* nose shapes are longer and pointed, so the windows sit further back than on a blunt nose */
-    const CK = m.hump ? { yb: 0.58, yt: 0.84, w: [[0.5, 0.74, 0, 0.07], [0.765, 0.9, 0.05, 0.02], [0.925, 1.02, 0.02, -0.04]] }
+    /* Boeing windows: pane = [front, back, lean front, lean back, top at front, top at back, bottom at front, bottom at back]
+       the side panes pinch towards the rear (roof line falls, sill rises); the 737 Classic has two small eyebrow windows; the 787 has two big panes a side */
+    const BK = !m.bo ? null : m.bo === '787' ? { yb: 0.28, yt: 0.62, w: [[0.55, 0.9, 0, 0.12], [0.915, 1.23, 0.11, -0.05, 0, -0.1, 0, 0.09]] }
+      : m.bo === '747' ? { yb: 0.56, yt: 0.82, w: [[0.64, 0.88, 0, 0.08], [0.905, 1.05, 0.05, 0.02, 0, 0, 0, 0.02], [1.075, 1.19, 0.02, -0.04, 0, -0.06, 0.02, 0.08]] }
+      : m.d > 5 ? { yb: 0.34, yt: 0.61, w: [[0.56, 0.84, 0, 0.07], [0.865, 1.02, 0.05, 0.02, 0, -0.01, 0, 0.03], [1.045, 1.18, 0.02, -0.05, -0.01, -0.08, 0.04, 0.1]] }
+      : { yb: 0.3, yt: 0.63, w: [[0.58, 0.87, 0, 0.09], [0.895, 1.07, 0.05, 0.02, 0, -0.02, 0, 0.04], [1.095, 1.23, 0.02, -0.05, -0.03, -0.11, 0.06, 0.13]]
+        .concat(m.bo === '737c' ? [[0.9, 0.99, 0.02, 0.02, 0.15, 0.15, 0.39, 0.39], [1.015, 1.1, 0.02, 0.01, 0.14, 0.13, 0.39, 0.39]] : []) };
+    const CK = BK ? BK : m.hump ? { yb: 0.58, yt: 0.84, w: [[0.5, 0.74, 0, 0.07], [0.765, 0.9, 0.05, 0.02], [0.925, 1.02, 0.02, -0.04]] }
       : m.deck ? { yb: -0.02, yt: 0.24, w: [[0.2, 0.5, 0, 0.07], [0.53, 0.68, 0.05, 0.02], [0.705, 0.8, 0.02, -0.03]] }
       : m.d > 5 ? { yb: 0.32, yt: 0.6, w: [[0.48, 0.77, 0, 0.07], [0.795, 0.94, 0.05, 0.02], [0.965, 1.07, 0.02, -0.04]] }
       : { yb: 0.3, yt: 0.6, w: [[0.48, 0.78, 0, 0.08], [0.805, 0.98, 0.06, 0.03], [1.005, 1.12, 0.03, -0.04]] };
@@ -600,7 +649,23 @@
       let col = null;
       if (MK && Math.pow((sd - MK[0]) / MK[2], 4) + Math.pow((yn - MK[1]) / MK[3], 4) < 1) col = [20, 22, 27];
       const dv = Math.min(yn - CK.yb, CK.yt - yn) * H / m.d;
-      if (dv <= -FR || Math.cos(a) < 0) return col;
+      if (Math.cos(a) < 0 || (!BK && dv <= -FR)) return col;
+      if (BK) {
+        let e = -9, u = 0, t = 0, first = false;
+        CK.w.forEach((w, i) => {
+          const lo0 = CK.yb + (w[6] || 0), hi0 = CK.yt + (w[4] || 0), tt = Math.max(0, Math.min(1, (yn - lo0) / (hi0 - lo0)));
+          const a0 = w[0] + w[2] * tt, a1 = w[1] + w[3] * tt, f = Math.max(0, Math.min(1, (sd - a0) / (a1 - a0)));
+          const lo = lo0 + ((w[7] || 0) - (w[6] || 0)) * f, hi = hi0 + ((w[5] || 0) - (w[4] || 0)) * f;
+          let du = Math.min(sd - a0, a1 - sd); if (!i) du = Math.min(du, Math.abs(zd) - 0.02);
+          const ei = sdf(du, Math.min(yn - lo, hi - yn) * H / m.d); if (ei > e) { e = ei; u = f; t = Math.max(0, Math.min(1, (yn - lo) / (hi - lo))); first = !i; }
+        });
+        if (e <= -FR * 0.8) return col;
+        if (e < 0) return [22, 26, 36];
+        if (e < 0.006) return [150, 158, 170];
+        const gl = Math.max(0, 1 - Math.abs(u + (t - 0.5) * 0.45 - 0.6) / 0.1) * 34, mo = 7 * Math.sin(sd * 46 + t * 6) * Math.sin(zd * 38 - t * 4), q = Math.pow(t, 0.9);
+        if (first && t < 0.11 && t > 0.05 && u > 0.1 && u < 0.6) return [52, 56, 64];
+        return [52 + 80 * q + gl + mo, 68 + 84 * q + gl + mo, 86 + 88 * q + gl + mo];
+      }
       const t = Math.max(0, Math.min(1, (yn - CK.yb) / (CK.yt - CK.yb)));
       let e = -9, k = -1, x0 = 0, x1 = 0;
       for (let i = 0; i < 3; i++) {

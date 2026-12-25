@@ -233,6 +233,7 @@
     hstab: { c: '#94A3B8', en: 'Horizontal stabilizer · Trim', th: 'แพนหางระดับ (THS)', s: 'กันหัวกระดก · ปรับมุมทั้งแผ่น = Trim', d: 'ทำให้หัวไม่กระดกขึ้นลงเอง Airbus ปรับมุมได้ทั้งแผ่น เรียกว่า THS ใช้ทำ Pitch Trim คือตั้งให้เครื่องบินนิ่งเองโดยไม่ต้องดันหรือดึง sidestick ค้างไว้' },
     elev: { c: '#EC4899', en: 'Elevator', th: 'แพนลิฟต์', s: 'sidestick · เงย-ก้ม (Pitch)', d: 'ขอบหลังแพนหางระดับ ดึง sidestick แพนยกขึ้น หัวเงย ดันแพนลง หัวก้ม (Pitch) รอบแกนขวาง' }
   };
+  const grad = (c) => 'background:linear-gradient(135deg,color-mix(in srgb,' + c + ' 45%,#fff),' + c + ' 60%,color-mix(in srgb,' + c + ' 80%,#000))';
   const PART_TIP = 'ทริคจำ: Aileron = Roll · Elevator = Pitch · Rudder = Yaw ส่วน Trim คือการตั้งให้เครื่องทรงตัวเองโดยไม่ต้องออกแรงค้าง Airbus ไม่มี trim tab แต่ใช้ THS ทั้งแผ่นสำหรับ Pitch trim และมี Rudder trim สำหรับ Yaw';
 
   function buildGL(T, m, lv) {
@@ -357,13 +358,16 @@
       const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(pos, 3)); g.setIndex(idx); return g;
     };
     const patch = (P, f0, f1, p0, p1, k, nrm, area) => {   // area = fixed surface: soft fill in parts mode only, no seam
-      const fm = fillM[k] || (fillM[k] = ovM({ color: PART[k].c, opacity: area ? 0.3 : 0.82 }));
+      const fm = fillM[k] || (fillM[k] = ovM({ vertexColors: true, opacity: area ? 0.32 : 0.86 }));
+      const cD = new T.Color(PART[k].c), cL = cD.clone().lerp(new T.Color(0xFFFFFF), 0.5), cE = cD.clone().multiplyScalar(0.82);   // gradient: light at the hinge side, deep at the edge
       [1, -1].forEach((s) => {
         const NF = 12, NQ = 4, pos = [], idx = [], ring = [];
         const at = (i, j) => P(f0 + (f1 - f0) * i / NF, p0 + (p1 - p0) * j / NQ, s);
         for (let i = 0; i <= NF; i++) for (let j = 0; j <= NQ; j++) pos.push.apply(pos, at(i, j));
         for (let i = 0; i < NF; i++) for (let j = 0; j < NQ; j++) { const a = i * (NQ + 1) + j; idx.push(a, a + 1, a + NQ + 1, a + 1, a + NQ + 2, a + NQ + 1); }
-        const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(pos, 3)); g.setIndex(idx);
+        const col = [], cc = new T.Color();
+        for (let i = 0; i <= NF; i++) for (let j = 0; j <= NQ; j++) { const t = j / NQ; cc.copy(t < 0.5 ? cL : cD).lerp(t < 0.5 ? cD : cE, t < 0.5 ? t * 2 : t * 2 - 1); col.push(cc.r, cc.g, cc.b); }
+        const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(pos, 3)); g.setAttribute('color', new T.Float32BufferAttribute(col, 3)); g.setIndex(idx);
         ovl.add(new T.Mesh(g, fm)); if (area) return; G.add(new T.Mesh(g, tintM));
         for (let i = 0; i <= NF; i++) ring.push(at(i, 0));
         for (let j = 1; j <= NQ; j++) ring.push(at(NF, j));
@@ -591,7 +595,7 @@
         '<p class="p3-trick"><b>ทริคจำ</b></p><ul>' + m.t.map((x) => '<li>' + esc(x) + '</li>').join('') + '</ul>' +
         (m.ph ? '<figure class="nt-photo p3-photo" data-file="' + esc(m.ph) + '"><div class="pimg"></div><figcaption>ภาพเครื่องจริง: ' + esc(m.n) + (m.liv === 'thai' && m.id === 'a321' ? ' ของการบินไทย' : '') + '</figcaption></figure>' : '') + '</div>';
       if (st.parts) info.insertAdjacentHTML('afterbegin', '<div class="gb-card p3-parts"><div class="gb-head"><b>ส่วนประกอบและพื้นผิวควบคุม</b><small>สีบนโมเดลตรงกับสีในรายการ</small></div><ul>' +
-        Object.keys(PART).map((k) => '<li><i style="background:' + PART[k].c + '"></i><b>' + esc(PART[k].en) + '</b> <span>' + esc(PART[k].th) + '</span> · ' + esc(PART[k].d) + '</li>').join('') +
+        Object.keys(PART).map((k) => '<li><i style="' + grad(PART[k].c) + '"></i><b>' + esc(PART[k].en) + '</b> <span>' + esc(PART[k].th) + '</span> · ' + esc(PART[k].d) + '</li>').join('') +
         '</ul><p class="p3-trick">' + esc(PART_TIP) + '</p></div>');
       const f = info.querySelector('.p3-photo'); if (f && window.MSCommons) window.MSCommons.fill(f);
     }
@@ -599,7 +603,7 @@
     const lab = host.querySelector('.p3-lab'), svg = lab.querySelector('svg'), v3 = new T.Vector3();
     const tags = Object.keys(PART).map((k) => {
       const el = document.createElement('div'); el.className = 'p3-tag';
-      el.innerHTML = '<i style="background:' + PART[k].c + '"></i><span><b>' + esc(PART[k].en) + '</b> <small>' + esc(PART[k].th) + '</small><em>' + esc(PART[k].s) + '</em></span>';
+      el.innerHTML = '<i style="' + grad(PART[k].c) + '"></i><span><b>' + esc(PART[k].en) + '</b> <small>' + esc(PART[k].th) + '</small><em>' + esc(PART[k].s) + '</em></span>';
       lab.appendChild(el); return { k, el };
     });
     const scr = (p) => { v3.set(p[0], p[1], p[2]).project(cam); return [(v3.x + 1) / 2 * st.w, (1 - v3.y) / 2 * st.h]; };

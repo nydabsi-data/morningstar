@@ -34,14 +34,14 @@
   [0.237, 0.257, 0.277].forEach((x) => ROWS.push({ x, w: 0.011, sp: 1, n: 10, c: C.lpc }));
   for (let i = 0; i < 10; i++) ROWS.push({ x: 0.316 + i * 0.0155, w: 0.0085, sp: 2, n: 10, c: C.hpc });
   [0.566, 0.592].forEach((x) => ROWS.push({ x, w: 0.012, sp: 2, n: 10, c: C.hpt }));
-  for (let i = 0; i < 6; i++) ROWS.push({ x: 0.628 + i * 0.024, w: 0.013, sp: 1, n: 10, c: C.lpt });
+  for (let i = 0; i < 7; i++) ROWS.push({ x: 0.628 + i * 0.02, w: 0.011, sp: 1, n: 10, c: C.lpt });   // LEAP-1A: 1 fan + 3 LPC · 10 HPC · 2 HPT · 7 LPT
   ROWS.forEach((R) => { R.r0 = hub(R.x) + 0.004; R.r1 = R.fan ? nacIn(R.x) - 0.012 : coreTip(R.x) - 0.004; });
   /* static vanes (stators / guide vanes) between the rotors */
   const VANES = [];
   [0.247, 0.267, 0.287].forEach((x) => VANES.push(x));
   for (let i = 0; i < 10; i++) VANES.push(0.3237 + i * 0.0155);
   VANES.push(0.558, 0.579, 0.605);
-  for (let i = 0; i < 6; i++) VANES.push(0.64 + i * 0.024);
+  for (let i = 0; i < 7; i++) VANES.push(0.638 + i * 0.02);
 
   /* ---------- engine model (A320neo-class, rounded) ---------- */
   const IDLE_N1 = 19.5, IDLE_N2 = 58.5, MAX_KN = 121;

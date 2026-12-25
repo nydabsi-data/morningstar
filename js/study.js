@@ -302,7 +302,7 @@
       planeP.then(() => window.MSPlane3D && window.MSPlane3D.mount(root)).catch(() => { /* offline */ });
     }
     if (root.querySelector('.nt-turbofan')) {
-      if (!fanP) fanP = lazy('js/turbofan.js?v=3', () => { fanP = null; });
+      if (!fanP) fanP = lazy('js/turbofan.js?v=4', () => { fanP = null; });
       fanP.then(() => window.MSTurbofan && window.MSTurbofan.mount(root)).catch(() => { /* offline */ });
     }
     if (root.querySelector('.nt-cockpit')) {

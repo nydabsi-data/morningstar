@@ -919,6 +919,38 @@ svg tspan.arw-t { font-weight: 700; opacity: .75; }
 .ck-thr button { height: 26px; padding: 0 8px; border-radius: 7px; border: 1px solid #3A465C; background: #1A2332; color: #E9EEF6; font: inherit; font-size: 11px; font-weight: 700; cursor: pointer; }
 .ck-thr button:hover { border-color: #7FD3FF; }
 .ck-thr button.on { border-color: #7FD3FF; background: #22344C; }
+/* step navigator: list on the left of the stage (bottom sheet on phones) + floating label over the next control */
+.ck-steps { position: absolute; left: 8px; top: 8px; z-index: 2; width: 236px; max-height: calc(100% - 64px); display: flex; flex-direction: column; border-radius: 10px; background: rgba(13,20,34,.84); border: 1px solid rgba(150,180,225,.28); color: #E9EEF6; overflow: hidden; }
+.ck-sh { display: flex; align-items: center; gap: 6px; width: 100%; padding: 6px 10px; border: 0; background: transparent; color: inherit; font: inherit; font-size: 12px; cursor: pointer; text-align: left; }
+.ck-sh b { font-weight: 700; }
+.ck-sh span { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: #9FB0C6; font-size: 11px; }
+.ck-sh i { font-style: normal; transition: transform .2s; }
+.ck-steps.shut .ck-sh i { transform: rotate(-90deg); }
+.ck-steps.shut .ck-sl { display: none; }
+.ck-sl { list-style: none; margin: 0; padding: 0 4px 6px; overflow-y: auto; }
+.ck-sl button { display: flex; gap: 7px; width: 100%; padding: 5px 6px; border: 0; border-radius: 7px; background: transparent; color: inherit; font: inherit; text-align: left; cursor: pointer; }
+.ck-sl button:hover { background: rgba(127,211,255,.1); }
+.ck-sl i { flex: none; width: 20px; height: 20px; border-radius: 50%; display: grid; place-items: center; font-style: normal; font-size: 10.5px; font-weight: 700; background: #1F2A3B; color: #C9D4E3; }
+.ck-sl span { display: block; min-width: 0; }
+.ck-sl b { display: block; font-size: 11.5px; font-weight: 700; line-height: 1.3; }
+.ck-sl small { display: block; font-size: 10.5px; color: #9FB0C6; line-height: 1.3; }
+.ck-sl li.next { opacity: .5; }
+.ck-sl li.done i { background: #1E6B45; color: #fff; font-size: 0; }
+.ck-sl li.done i::before { content: "✓"; font-size: 11px; }
+.ck-sl li.cur button { background: rgba(127,211,255,.16); box-shadow: inset 2px 0 0 #7FD3FF; }
+.ck-sl li.cur i { background: #7FD3FF; color: #0D1422; }
+.ck-pg { display: block; height: 3px; margin-top: 4px; border-radius: 2px; background: rgba(255,255,255,.12); overflow: hidden; }
+.ck-pg u { display: block; height: 100%; width: 0; background: #4FD18B; transition: width .25s; }
+.ck-tag { position: absolute; left: 0; top: 0; z-index: 2; pointer-events: none; padding: 4px 9px; border-radius: 8px; background: #F4C542; color: #14171C; font-size: 11.5px; line-height: 1.3; white-space: nowrap; box-shadow: 0 2px 8px rgba(0,0,0,.35); text-align: center; }
+.ck-tag b { display: block; font-weight: 700; }
+.ck-tag span { display: block; font-size: 10.5px; opacity: .8; }
+.ck-tag::after { content: ""; position: absolute; left: 50%; bottom: -5px; margin-left: -5px; border: 5px solid transparent; border-bottom: 0; border-top-color: #F4C542; }
+.ck-tag.shake { animation: ck-shake .45s; }
+@keyframes ck-shake { 20%, 60% { margin-left: -6px; } 40%, 80% { margin-left: 6px; } }
+@media (max-width: 560px) {
+  .ck-steps { left: 8px; right: 8px; top: auto; bottom: 50px; width: auto; max-height: 62%; }
+  .ck-steps.shut { width: auto; }
+}
 .ck-done { position: absolute; left: 50%; top: 14px; transform: translateX(-50%); z-index: 3; max-width: calc(100% - 24px); padding: 10px 14px; border-radius: 12px; background: rgba(10,30,20,.9); border: 1px solid #2ED16B; color: #E9F7EE; text-align: center; }
 .ck-done b { display: block; font-size: 15px; color: #6CF29C; }
 .ck-done span { font-size: 12px; }
@@ -945,6 +977,7 @@ svg tspan.arw-t { font-weight: 700; opacity: .75; }
 .ck-st.ok { color: #1F9D55; font-weight: 700; }
 .ck-nav { display: flex; gap: 8px; margin-top: 10px; flex-wrap: wrap; }
 .ck-nav .gb-b:disabled { opacity: .4; cursor: default; }
+.ck-nav .ck-next { margin-left: auto; }
 .ck-free { margin: 0; font-size: 12.5px; color: var(--ink2); }
 .ck-src { font-size: 11.5px; color: var(--ink2); }
 @media (max-width: 600px) {
@@ -956,5 +989,7 @@ svg tspan.arw-t { font-weight: 700; opacity: .75; }
   .ck-thr span { padding: 0 3px; }
   .ck-thr button[data-split] { flex: 1.6; }
   .ck-ndm button { width: 22px; height: 22px; left: -11px; top: -11px; font-size: 11.5px; }
-  .ck-nav .gb-b { flex: 1; }
+  .ck-nav { gap: 6px; }
+  .ck-nav .gb-b { flex: 1 1 auto; white-space: nowrap; padding-left: 8px; padding-right: 8px; }
+  .ck-nav .gb-b.ck-next { flex: 0 0 auto; margin-left: auto; }
 }

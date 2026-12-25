@@ -80,6 +80,9 @@
     { t: 'BAT 1 + BAT 2 → ON', d: 'แผง ELEC บนเพดาน (overhead) กดปุ่ม BAT 1 และ BAT 2 ให้ไฟ OFF ดับ แบตเตอรี่จ่ายไฟ DC ได้ แต่จะติดแค่จอ E/WD ตรงกลาง จออื่นต้องรอไฟ AC', need: [['bat1', 1], ['bat2', 1]] },
     { t: 'APU MASTER SW → START', d: 'แผง APU กด MASTER SW (ไฟ ON สีฟ้า) แล้วกด START รอรอบ APU ขึ้นถึง ~95% จนขึ้น AVAIL สีเขียว เครื่องปั่นไฟของ APU จ่ายไฟ AC จอทั้ง 6 จอจะบูต (SELF TEST)', need: [['apuM', 1], ['apuS', 1]], wait: (S) => S.apuAv, w: 'รอ APU AVAIL…' },
     { t: 'ADIRS 1 · 2 · 3 → NAV', d: 'บิดสวิตช์ IR ทั้งสามไปที่ NAV ระบบนำร่องเฉื่อยต้องอยู่นิ่งเพื่อจัดแนว (align) ของจริงใช้ราว 7–10 นาที ที่นี่ย่อเหลือ 12 วินาที ดูการนับถอยหลังบนจอ ND', need: [['ir1', 1], ['ir2', 1], ['ir3', 1]] },
+    { t: 'MCDU: INIT (เที่ยวบิน)', d: 'ที่ MCDU ซ้ายบนคันเร่ง (pedestal) กด INIT เปิดหน้าข้อมูลเที่ยวบิน พิมพ์ค่าลงบรรทัดล่างสุดของจอ (scratchpad) แล้วกดปุ่มเล็กข้างจอ (LSK) ตรงช่องนั้น: FROM/TO = VTBS/VTCC (ขวา 1) · COST INDEX = 25 (ซ้าย 5) · CRZ FL = FL350 (ซ้าย 6) · ช่องกรอบสีส้มคือช่องที่ต้องกรอก พิมพ์ผิดกด CLR ลบ', need: [['@init', 1], ['@fromto', 1], ['@ci', 1], ['@crz', 1]] },
+    { t: 'MCDU: INIT หน้า 2 (น้ำมัน)', d: 'กดลูกศร → ไปหน้าน้ำหนักและน้ำมัน ใส่ ZFW/ZFWCG = 62.5/27 (ขวา 1) และ BLOCK = 8.5 ตัน (ขวา 2) ระบบคิดน้ำมันเดินทาง (TRIP) น้ำมันสำรอง น้ำหนักวิ่งขึ้น (TOW) และน้ำหนักลงจอด (LW) ให้เอง', need: [['@initB', 1], ['@zfw', 1], ['@block', 1]] },
+    { t: 'MCDU: PERF TAKE OFF', d: 'กด PERF ใส่ความเร็ววิ่งขึ้น V1 = 138 · VR = 142 · V2 = 146 (ซ้าย 1–3) · FLAPS/THS = 1/UP0.5 (ขวา 3) · FLEX TO TEMP = 45 (ขวา 4 = วิ่งขึ้นแบบลดแรงขับ) ความเร็วเหล่านี้ไปขึ้นบนแถบความเร็วของ PFD', need: [['@perf', 1], ['@v1', 1], ['@vr', 1], ['@v2', 1], ['@flaps', 1], ['@flex', 1]] },
     { t: 'SIGNS · NAV & LOGO', d: 'เปิดป้าย SEAT BELTS และ NO SMOKING ให้ห้องโดยสาร และเปิดไฟ NAV & LOGO (ไฟเดินอากาศ) ที่แผง EXT LT', need: [['seat', 1], ['nosm', 1], ['nav', 1]] },
     { t: 'FUEL PUMPS → ON', d: 'แผง FUEL กดปั๊มถังปีกซ้าย (L TK 1, 2) และปีกขวา (R TK 1, 2) ให้ไฟ OFF ดับ ปั๊มส่งเชื้อเพลิงไปเครื่องยนต์ (ปั๊มถังกลางเปิดอยู่แล้ว)', need: [['pL1', 1], ['pL2', 1], ['pR1', 1], ['pR2', 1]] },
     { t: 'FCU: ALT 5000', d: 'แผง FCU ใต้กระจกหน้า กดปุ่มหมุน ALT ให้ช่องตัวเลขเป็น 5000 คือความสูงแรกที่หอบังคับการบินอนุญาตให้ไต่ (ตัวเลขจะขึ้นสีฟ้าบนจอ PFD)', need: [['alt', 1]] },
@@ -94,12 +97,252 @@
     { t: 'TOGA → Take-off', d: 'ดันคันเร่งไป TOGA ดูจอ PFD: ความเร็วขึ้นบน speed tape · 100 kt · ที่ ~145 kt (VR) ดึง sidestick เงยหัว ~15° (ที่นี่ทำให้อัตโนมัติ) · รอจนเครื่องลอยพ้นพื้นและความสูงเพิ่มขึ้นจริง', need: [['thr', 3]], wait: (S) => S.posClimb, w: 'กำลังวิ่งขึ้น…' },
     { t: 'Positive climb → GEAR UP', d: 'ความสูงเพิ่มขึ้นจริงแล้ว (positive climb) นักบินอีกคนสั่ง “Gear up” ยกคันเกียร์ (LANDING GEAR) ที่แผงกลางขึ้น ไฟ 3 ดวงเปลี่ยนจากเขียวเป็นแดงระหว่างล้อกำลังเก็บ แล้วดับเมื่อล้อเข้าที่', need: [['gear', 1]], wait: (S) => S.gearUp, w: 'ล้อกำลังเก็บ…' }
   ];
+  /* step navigator: a short Thai line per step, progress for the steps that wait, and where the camera waits */
+  const STEP_X = [
+    { s: 'เริ่มจากห้องนักบินที่ยังไม่มีไฟฟ้า' },
+    { s: 'เปิดแบตเตอรี่ 2 ก้อน ไฟ DC เข้าระบบ' },
+    { s: 'เปิด APU เครื่องปั่นไฟเล็กที่หาง รอ AVAIL', prog: (S) => S.apuN / 95, wcam: 'ecam' },
+    { s: 'บิด IR ทั้ง 3 ไป NAV ระบบนำร่องเริ่ม align', prog: (S) => Math.min(...S.align) / ALIGN_T },
+    { s: 'ใส่ข้อมูลเที่ยวบินใน MCDU หน้า INIT' },
+    { s: 'ใส่น้ำหนักและน้ำมัน ระบบคิดน้ำมันให้' },
+    { s: 'ใส่ความเร็ววิ่งขึ้น V1 · VR · V2 และ FLEX' },
+    { s: 'ป้ายคาดเข็มขัด / ห้ามสูบ + ไฟเดินอากาศ' },
+    { s: 'เปิดปั๊มเชื้อเพลิง 4 ตัวในถังปีก' },
+    { s: 'ตั้งความสูงแรกที่ได้รับอนุญาตบน FCU' },
+    { s: 'ลมจาก APU ไปหมุน starter + ไฟแดงกะพริบ' },
+    { s: 'เตรียมจุดระเบิดเครื่องยนต์' },
+    { s: 'สตาร์ตเครื่องขวา ดู N2 ขึ้นบนจอ E/WD', prog: (S) => S.eng[1].n2 / IDLE_N2, wcam: 'ecam' },
+    { s: 'สตาร์ตเครื่องซ้ายแบบเดียวกัน', prog: (S) => S.eng[0].n2 / IDLE_N2, wcam: 'ecam' },
+    { s: 'ENG MODE กลับ NORM · ปิด APU BLEED' },
+    { s: 'แฟลป 1 + อาร์มสปอยเลอร์' },
+    { s: 'ไฟวิ่งขึ้น: STROBE · LAND · NOSE T.O' },
+    { s: 'ปลดเบรกจอดก่อนวิ่งขึ้น' },
+    { s: 'คันเร่ง TOGA วิ่งขึ้น ดูความเร็วบน PFD', prog: (S) => S.posClimb ? 1 : S.air ? 0.9 + S.alt / 90 : ktOf(S) / VR * 0.85, wcam: 'home' },
+    { s: 'ไต่ขึ้นแล้ว ยกคันล้อขึ้น', prog: (S) => S.gearUp ? 1 : S.gearT / 3, wcam: 'home' }
+  ];
+  /* ---------- MCDU (2 units on the pedestal): our own simplified pages; the keypad is drawn once into a 600×720 px texture
+     and keys are hit-tested by UV. Rows on the 24×14 screen: 0 title, odd = small labels, even = data, 13 = scratchpad. ---------- */
+  const MCDU_KEYS = (() => {
+    const K = [], add = (k, x, y, w, h, lab) => K.push({ k, x, y, w, h, lab: lab || k });
+    for (let i = 0; i < 6; i++) { const y = 30 + (2 * i + 2.5) * 270 / 14 - 13; add('L' + (i + 1), 20, y, 56, 26, '—'); add('R' + (i + 1), 524, y, 56, 26, '—'); }
+    const ARW = { SLEW_L: '←', SLEW_U: '↑', SLEW_R: '→', SLEW_D: '↓' };
+    [['DIR', 'PROG', 'PERF', 'INIT', 'DATA', 'BRT'], ['F-PLN', 'RAD NAV', 'FUEL PRED', 'SEC F-PLN', 'ATC COMM', 'MCDU MENU'], ['AIRPORT', 'SLEW_L', 'SLEW_U', 'SLEW_R', 'SLEW_D', 'DIM']]
+      .forEach((row, r) => row.forEach((k, c) => add(k, 20 + c * 94, 322 + r * 46, 86, 38, ARW[k])));
+    [['1', '2', '3'], ['4', '5', '6'], ['7', '8', '9'], ['.', '0', '+/-']].forEach((row, r) => row.forEach((k, c) => add(k, 20 + c * 62, 470 + r * 58, 54, 50)));
+    ['ABCDE', 'FGHIJ', 'KLMNO', 'PQRST', 'UVWXY'].forEach((row, r) => [...row].forEach((k, c) => add(k, 222 + c * 72, 470 + r * 40, 64, 34)));
+    ['Z', '/', 'SP', 'OVFY', 'CLR'].forEach((k, c) => add(k, 222 + c * 72, 670, 64, 34));
+    return K;
+  })();
+  const MCDU_BY = {}; MCDU_KEYS.forEach((k) => { MCDU_BY[k.k] = k; });
+  const mcduKeyAt = (px, py) => MCDU_KEYS.find((k) => px >= k.x && px <= k.x + k.w && py >= k.y && py <= k.y + k.h) || null;
+  /* made-up route points between the two airports (names invented here) */
+  const FPLN_WPT = ['ANTIX', 'BORVO', 'KELMA', 'NUPAT', 'SIRAK', 'TEVOL'];
+  const ROUTE_NM = 320;
+  /* fuel figures (tonnes) from the entered weights: a teaching model, not a real performance calculation */
+  function fuelCalc(f) {
+    if (f.zfw == null || f.block == null) return null;
+    const taxi = 0.2, trip = +(0.5 + ROUTE_NM * 0.0105).toFixed(1), rsv = +(trip * 0.05).toFixed(1), altn = 1.2, fin = 1.1;
+    const extra = +(f.block - taxi - trip - rsv - altn - fin).toFixed(1), tow = +(f.zfw + f.block - taxi).toFixed(1), lw = +(tow - trip).toFixed(1);
+    return { taxi, trip, rsv, altn, fin, extra, tow, lw, time: '0' + Math.floor(ROUTE_NM / 440) + Math.round((ROUTE_NM / 440 % 1) * 60).toString().padStart(2, '0') };
+  }
+  /* entry checks for the scratchpad → field */
+  const FMT = {
+    fromto: (v) => /^[A-Z]{4}\/[A-Z]{4}$/.test(v), icao: (v) => /^[A-Z]{4}$/.test(v), flt: (v) => /^[A-Z0-9]{2,8}$/.test(v),
+    ci: (v) => /^\d{1,3}$/.test(v) && +v <= 999, crz: (v) => /^(FL)?\d{2,3}(\/-?\d{1,2})?$/.test(v) && +v.replace(/^FL/, '').split('/')[0] <= 410,
+    temp: (v) => /^-?\d{1,2}$/.test(v), wt: (v) => /^\d{1,3}(\.\d)?$/.test(v), zfw: (v) => /^\d{2}(\.\d)?(\/\d{1,2}(\.\d)?)?$/.test(v),
+    spd: (v) => /^\d{3}$/.test(v) && +v >= 90 && +v <= 200, flaps: (v) => /^[1-3](\/(UP|DN)\d(\.\d)?)?$/.test(v), freq: (v) => /^1[01]\d\.\d{1,2}$/.test(v) && +v >= 108 && +v <= 117.95
+  };
+  /* one MCDU page = list of text pieces [row, col, text, colour, small, align] */
+  const MC = { W: '#F2F5F8', C: '#38C8F0', G: '#34D35E', A: '#FFB21F', M: '#E25CFF', D: '#5D6774' };
+  function mcduPage(S, u) {
+    const f = S.fms, out = [], T = (r, c, t, col, sm, al) => out.push([r, c, String(t), col || MC.W, !!sm, al || 'l']);
+    const L = (n, lab, val, col) => { T(2 * n - 1, 1, lab, MC.W, true); T(2 * n, 0, val, col || MC.C); };
+    const R = (n, lab, val, col) => { T(2 * n - 1, 23, lab, MC.W, true, 'r'); T(2 * n, 24, val, col || MC.C, false, 'r'); };
+    const box = (n) => '□'.repeat(n);
+    const fc = fuelCalc(f);
+    const irAligning = [0, 1, 2].some((i) => S.c['ir' + (i + 1)] === 1 && S.align[i] < ALIGN_T);
+    switch (u.page) {
+      case 'init':
+        if (!u.sub) {
+          T(0, 12, 'INIT', MC.W, false, 'c'); T(0, 23, '←→', MC.W, false, 'r');
+          L(1, 'CO RTE', box(10), MC.A); R(1, 'FROM/TO', f.from ? f.from + '/' + f.to : box(4) + '/' + box(4), f.from ? MC.C : MC.A);
+          L(2, 'ALTN/CO RTE', (f.altn || '----') + '/----------');
+          L(3, 'FLT NBR', f.flt || box(8), f.flt ? MC.C : MC.A);
+          if (irAligning) R(3, '', 'ALIGN IRS→', MC.A);
+          L(5, 'COST INDEX', f.ci != null ? String(f.ci) : box(3), f.ci != null ? MC.C : MC.A);
+          L(6, 'CRZ FL/TEMP', f.crz != null ? 'FL' + String(f.crz).padStart(3, '0') + '/' + (f.crzT != null ? f.crzT : -(Math.round(f.crz / 10) + 15)) + '°' : box(5) + '/' + box(3) + '°', f.crz != null ? MC.C : MC.A);
+          R(5, 'TROPO', '36090'); R(6, 'GND TEMP', f.gndT != null ? f.gndT + '°' : '---°');
+        } else {
+          T(0, 12, 'INIT FUEL', MC.W, false, 'c'); T(0, 23, '←→', MC.W, false, 'r');
+          L(1, 'TAXI', '0.2'); R(1, 'ZFW/ZFWCG', f.zfw != null ? f.zfw.toFixed(1) + '/' + (f.zfwcg != null ? f.zfwcg.toFixed(1) : '27.0') : box(4) + '/' + box(4), f.zfw != null ? MC.C : MC.A);
+          L(2, 'TRIP/TIME', fc ? fc.trip.toFixed(1) + '/' + fc.time : '---.-/----', MC.G); R(2, 'BLOCK', f.block != null ? f.block.toFixed(1) : box(4), f.block != null ? MC.C : MC.A);
+          L(3, 'RTE RSV/%', fc ? fc.rsv.toFixed(1) + '/5.0' : '---.-/5.0', fc ? MC.G : MC.C);
+          L(4, 'ALTN/TIME', fc ? fc.altn.toFixed(1) + '/0030' : '---.-/----', MC.G); R(4, 'TOW', fc ? fc.tow.toFixed(1) : '---.-', MC.G);
+          L(5, 'FINAL/TIME', fc ? fc.fin.toFixed(1) + '/0030' : '---.-/0030', MC.G); R(5, 'LW', fc ? fc.lw.toFixed(1) : '---.-', MC.G);
+          L(6, 'EXTRA/TIME', fc ? fc.extra.toFixed(1) + '/' + String(Math.max(0, Math.round(fc.extra * 18))).padStart(4, '0') : '---.-/----', fc && fc.extra < 0 ? MC.A : MC.G); R(6, 'TRIP WIND', 'HD000');
+        }
+        break;
+      case 'fpln': {
+        T(0, 1, f.from ? 'FROM' : '', MC.W, true); T(0, 23, f.flt || '', MC.W, true, 'r');
+        if (!f.from) { T(6, 12, 'NO FLIGHT PLAN', MC.W, false, 'c'); T(8, 12, 'ENTER FROM/TO ON INIT', MC.D, true, 'c'); break; }
+        const rows = [[f.from, '0000', '----']].concat(FPLN_WPT.map((w, i) => [w, '00' + String(8 + i * 7).padStart(2, '0'), String(80 + i * 20) + '/' + (i < 3 ? 'FL' + (120 + i * 80) : 'FL' + String(f.crz || 350))]), [[f.to, '0044', '----']], [['---END OF F-PLN---', '', '']]);
+        const sc = clamp(u.scroll, 0, rows.length - 1);
+        for (let r = 0; r < 5 && sc + r < rows.length; r++) {
+          const w = rows[sc + r], end = !w[1];
+          T(2 * r + 2, end ? 12 : 0, w[0], end ? MC.W : sc + r === 0 ? MC.W : MC.G, false, end ? 'c' : 'l');
+          if (!end) { T(2 * r + 2, 10, w[1], MC.G); T(2 * r + 2, 24, w[2], MC.G, false, 'r'); if (r) T(2 * r + 1, 6, 'C' + String(40 + (sc + r) * 13).padStart(3, '0') + '°', MC.W, true); }
+        }
+        T(11, 1, 'DEST', MC.W, true); T(11, 12, 'TIME', MC.W, true); T(11, 23, 'DIST', MC.W, true, 'r');
+        T(12, 0, f.to, MC.W); T(12, 10, '0044', MC.W); T(12, 24, String(ROUTE_NM), MC.W, false, 'r');
+        break;
+      }
+      case 'perf':
+        T(0, 12, S.air ? 'CLB' : 'TAKE OFF', S.air ? MC.W : MC.G, false, 'c');
+        L(1, 'V1', f.v1 || box(3), f.v1 ? MC.C : MC.A); L(2, 'VR', f.vr || box(3), f.vr ? MC.C : MC.A); L(3, 'V2', f.v2 || box(3), f.v2 ? MC.C : MC.A);
+        R(1, 'RWY', f.from ? '03L' : '---', MC.G); R(2, 'TO SHIFT', '[M]  [ ]*');
+        R(3, 'FLAPS/THS', f.flaps ? f.flaps + '/' + (f.ths || 'UP0.5') : '[ ]/[   ]', MC.C); R(4, 'FLEX TO TEMP', f.flex != null ? f.flex + '°' : '[ ]°');
+        L(4, 'TRANS ALT', '11000'); L(5, 'THR RED/ACC', '1500/1500'); R(5, 'ENG OUT ACC', '1500'); R(6, 'NEXT', 'PHASE→', MC.W);
+        if (f.v2 && f.zfw != null) { T(3, 9, 'F=' + Math.round(120 + f.zfw * 0.4), MC.G, true); T(5, 9, 'S=' + Math.round(150 + f.zfw * 0.45), MC.G, true); T(7, 9, 'O=' + Math.round(180 + f.zfw * 0.5), MC.G, true); }
+        break;
+      case 'rad':
+        T(0, 12, 'RADIO NAV', MC.W, false, 'c');
+        L(1, 'VOR1/FREQ', f.vor1 || '[  ]/[   .  ]'); R(1, 'FREQ/VOR2', f.vor2 || '[   .  ]/[  ]');
+        L(2, 'CRS', f.vor1 ? '035' : '[ ]'); R(2, 'CRS', '[ ]');
+        L(3, 'ILS/FREQ', f.ils || '[  ]/[   .  ]'); L(4, 'CRS', f.ils ? '033' : '[ ]');
+        L(5, 'ADF1/FREQ', f.adf1 || '[  ]/[    . ]'); R(5, 'FREQ/ADF2', '[    . ]/[  ]');
+        break;
+      case 'prog': {
+        const ft = Math.round(S.alt * 3.281);
+        T(0, 1, S.air ? 'CLB' : 'TAKE OFF', MC.G); T(0, 23, f.flt || '', MC.W, false, 'r');
+        L(1, 'CRZ', f.crz != null ? 'FL' + f.crz : '-----'); R(1, 'REC MAX', 'FL390', MC.M);
+        L(2, 'ALT', ft < 30 ? 'GND' : String(ft), MC.G); R(2, 'GS', String(Math.round(ktOf(S))), MC.G);
+        L(4, 'BRG/DIST', f.to ? '041°/' + Math.max(0, ROUTE_NM - Math.round(S.dist / 1852)) : '---°/----', MC.G); R(4, 'TO', f.to || '----');
+        L(5, 'PREDICTIVE', '<GPS', MC.W); L(6, 'REQUIRED', '1.0NM'); T(11, 12, 'ACCUR', MC.W, true, 'c'); T(12, 12, 'HIGH', MC.G, false, 'c'); R(6, 'ESTIMATED', '0.08NM', MC.G);
+        break;
+      }
+      case 'dir':
+        T(0, 12, 'DIR TO', MC.W, false, 'c');
+        L(1, 'WAYPOINT', f.dir || box(5), f.dir ? MC.C : MC.A);
+        if (f.from) FPLN_WPT.slice(0, 5).forEach((w, i) => { if (i) T(2 * i + 2, 0, '←' + w, MC.C); else T(2, 7, '', MC.C); });
+        if (!f.from) T(6, 12, 'NO FLIGHT PLAN', MC.W, false, 'c');
+        break;
+      case 'data':
+        T(0, 12, 'DATA INDEX', MC.W, false, 'c'); T(0, 23, '1/2', MC.W, false, 'r');
+        L(1, 'POSITION', '<MONITOR', MC.W); L(2, 'IRS', '<MONITOR', MC.W); L(3, 'GPS', '<MONITOR', MC.W); L(4, '', '<A/C STATUS', MC.W);
+        R(1, 'STORED', 'WAYPOINTS>', MC.W); R(2, 'STORED', 'NAVAIDS>', MC.W); R(3, 'STORED', 'ROUTES>', MC.W); R(4, 'STORED', 'RUNWAYS>', MC.W);
+        break;
+      case 'fuel': {
+        T(0, 12, 'FUEL PRED', MC.W, false, 'c');
+        T(1, 1, 'AT', MC.W, true); T(1, 10, 'UTC', MC.W, true); T(1, 23, 'EFOB', MC.W, true, 'r');
+        T(2, 0, f.to || '----', MC.G); T(2, 10, fc ? '0044' : '----', MC.G); T(2, 24, fc ? (f.block - fc.taxi - fc.trip).toFixed(1) : '--.-', MC.G, false, 'r');
+        L(4, 'GW/CG', fc ? (fc.tow).toFixed(1) + '/27.0' : '---.-/--.-', MC.G); R(4, 'FOB', f.block != null ? f.block.toFixed(1) : '--.-', MC.G);
+        L(5, 'RTE RSV/%', fc ? fc.rsv.toFixed(1) + '/5.0' : '---.-/5.0'); L(6, 'FINAL/TIME', '1.1/0030'); R(6, 'EXTRA/TIME', fc ? fc.extra.toFixed(1) + '/----' : '--.-/----', MC.G);
+        break;
+      }
+      case 'sec':
+        T(0, 12, 'SEC INDEX', MC.W, false, 'c');
+        L(1, '', '<COPY ACTIVE', MC.W); L(2, '', '<SEC F-PLN', MC.W); R(1, '', 'ACTIVATE SEC*', MC.D); R(2, '', 'DELETE SEC*', MC.D);
+        break;
+      case 'atc':
+        T(0, 12, 'ATC MENU', MC.W, false, 'c');
+        L(1, '', '<LAT REQ', MC.W); L(2, '', '<WHEN CAN WE', MC.W); L(3, '', '<MSG LOG', MC.W); R(1, '', 'VERT REQ>', MC.W); R(2, '', 'OTHER REQ>', MC.W); R(6, '', 'CONNECTION>', MC.W);
+        T(10, 12, 'NO DATALINK ON GROUND TEST', MC.D, true, 'c');
+        break;
+      default:
+        T(0, 12, 'MCDU MENU', MC.W, false, 'c');
+        L(1, '', '<FMGC', MC.G); L(2, '', '<ATSU', MC.W); L(3, '', '<AIDS', MC.W); L(4, '', '<CFDS', MC.W); T(2, 7, '(REQ)', MC.G, true);
+        R(6, 'SELECT', 'DESIRED SYSTEM', MC.W);
+    }
+    return out;
+  }
+  /* key → MCDU state change; returns true when the screen must be redrawn */
+  function mcduKey(S, u, k) {
+    const f = S.fms, sp = u.sp;
+    const msg = (m) => { u.msg = m; };
+    if (u.msg && k !== 'CLR') u.msg = '';
+    const PAGES = { DIR: 'dir', PROG: 'prog', PERF: 'perf', INIT: 'init', DATA: 'data', 'F-PLN': 'fpln', 'RAD NAV': 'rad', 'FUEL PRED': 'fuel', 'SEC F-PLN': 'sec', 'ATC COMM': 'atc', 'MCDU MENU': 'menu' };
+    if (PAGES[k]) { u.page = PAGES[k]; u.sub = 0; u.scroll = 0; return true; }
+    if (k === 'AIRPORT') { u.page = 'fpln'; u.scroll = f.from ? FPLN_WPT.length + 1 : 0; return true; }
+    if (k === 'BRT') { u.brt = Math.min(1.3, u.brt + 0.15); return true; }
+    if (k === 'DIM') { u.brt = Math.max(0.35, u.brt - 0.15); return true; }
+    if (k === 'SLEW_L' || k === 'SLEW_R') { if (u.page === 'init') u.sub = u.sub ? 0 : 1; return true; }
+    if (k === 'SLEW_U' || k === 'SLEW_D') { if (u.page === 'fpln') u.scroll = clamp(u.scroll + (k === 'SLEW_U' ? 1 : -1), 0, FPLN_WPT.length + 2); return true; }
+    if (k === 'CLR') { if (u.msg) u.msg = ''; else if (sp) u.sp = sp === 'CLR' ? '' : sp.slice(0, -1); else u.sp = 'CLR'; return true; }
+    if (k === '+/-') { u.sp = sp.endsWith('-') ? sp.slice(0, -1) + '+' : sp.endsWith('+') ? sp.slice(0, -1) + '-' : sp + '-'; return true; }
+    if (k === 'SP') { if (sp.length < 22) u.sp = sp + ' '; return true; }
+    if (k === 'OVFY') { if (sp.length < 22) u.sp = sp + 'Δ'; return true; }
+    if (k.length === 1) { if (sp === 'CLR') u.sp = ''; if (u.sp.length < 22) u.sp += k; return true; }
+    if (!/^[LR][1-6]$/.test(k)) return false;
+    /* line select keys */
+    const v = sp.trim(), side = k[0], n = +k[1];
+    const put = (ok, set) => { if (!v) return; if (v === 'CLR') { msg('NOT ALLOWED'); return; } if (!ok(v)) { msg('FORMAT ERROR'); return; } set(v); u.sp = ''; };
+    const p = u.page;
+    if (p === 'menu' && k === 'L1') { u.page = 'init'; u.sub = 0; return true; }
+    if (p === 'init' && !u.sub) {
+      if (k === 'R1') put(FMT.fromto, (x) => { [f.from, f.to] = x.split('/'); });
+      else if (k === 'L2') put(FMT.icao, (x) => { f.altn = x; });
+      else if (k === 'L3') put(FMT.flt, (x) => { f.flt = x; });
+      else if (k === 'L5') put(FMT.ci, (x) => { f.ci = +x; });
+      else if (k === 'L6') put(FMT.crz, (x) => { const [a, b] = x.replace(/^FL/, '').split('/'); f.crz = +a; f.crzT = b != null ? +b : null; });
+      else if (k === 'R6') put(FMT.temp, (x) => { f.gndT = +x; });
+      else if (k === 'R3' && !v) { /* ALIGN IRS prompt: the IRs are already aligning on the ADIRS panel */ msg('IRS ALIGNING ON ADIRS PANEL'); }
+      else if (v) msg('NOT ALLOWED');
+      return true;
+    }
+    if (p === 'init' && u.sub) {
+      if (k === 'R1') put(FMT.zfw, (x) => { const [a, b] = x.split('/'); if (+a < 35 || +a > 64) { msg('ENTRY OUT OF RANGE'); u.sp = x; return; } f.zfw = +a; if (b != null) f.zfwcg = +b; });
+      else if (k === 'R2') put(FMT.wt, (x) => { if (+x < 1 || +x > 19) { msg('ENTRY OUT OF RANGE'); u.sp = x; return; } f.block = +x; });
+      else if (v) msg('NOT ALLOWED');
+      return true;
+    }
+    if (p === 'perf') {
+      const sp3 = (key) => put(FMT.spd, (x) => { f[key] = x; });
+      if (k === 'L1') sp3('v1'); else if (k === 'L2') sp3('vr'); else if (k === 'L3') sp3('v2');
+      else if (k === 'R3') put(FMT.flaps, (x) => { const [a, b] = x.split('/'); f.flaps = a; f.ths = b || f.ths || 'UP0.5'; });
+      else if (k === 'R4') put(FMT.temp, (x) => { f.flex = +x; });
+      else if (v) msg('NOT ALLOWED');
+      return true;
+    }
+    if (p === 'rad') {
+      if (k === 'L1') put((x) => FMT.freq(x) || /^[A-Z]{3}$/.test(x), (x) => { f.vor1 = /^[A-Z]/.test(x) ? x + '/116.00' : 'BKK/' + x; });
+      else if (k === 'R1') put((x) => FMT.freq(x) || /^[A-Z]{3}$/.test(x), (x) => { f.vor2 = (/^[A-Z]/.test(x) ? '113.20/' + x : x + '/DMA'); });
+      else if (k === 'L3') put(FMT.freq, (x) => { f.ils = 'IBKK/' + x; });
+      else if (k === 'L5') put((x) => /^\d{3,4}(\.\d)?$/.test(x), (x) => { f.adf1 = 'BK/' + x; });
+      else if (v) msg('NOT ALLOWED');
+      return true;
+    }
+    if (p === 'dir' && side === 'L') {
+      if (n === 1) put((x) => /^[A-Z]{2,5}$/.test(x), (x) => { f.dir = x; });
+      else if (f.from && FPLN_WPT[n - 1]) { f.dir = FPLN_WPT[n - 1]; u.sp = ''; }
+      return true;
+    }
+    if (v) msg('NOT ALLOWED');
+    return true;
+  }
+  /* FMS tasks the tutorial can ask for: [key to highlight, what to type, check, fill-in for “ทำให้”] */
+  const TASK = {
+    '@init': { n: 'MCDU INIT', key: 'INIT', h: 'กดปุ่ม INIT', ok: (S) => S.mcdu[0].page === 'init' || !!S.fms.from, auto: (S) => { S.mcdu[0].page = 'init'; S.mcdu[0].sub = 0; } },
+    '@fromto': { n: 'FROM/TO → VTBS/VTCC', key: 'R1', h: 'พิมพ์ VTBS/VTCC แล้วกดปุ่มข้างจอ ขวา 1', ok: (S) => !!S.fms.from, auto: (S) => { S.fms.from = 'VTBS'; S.fms.to = 'VTCC'; S.mcdu[0].page = 'init'; S.mcdu[0].sub = 0; } },
+    '@ci': { n: 'COST INDEX → 25', key: 'L5', h: 'พิมพ์ 25 แล้วกดปุ่มซ้าย 5', ok: (S) => S.fms.ci != null, auto: (S) => { S.fms.ci = 25; } },
+    '@crz': { n: 'CRZ FL → FL350', key: 'L6', h: 'พิมพ์ FL350 แล้วกดปุ่มซ้าย 6', ok: (S) => S.fms.crz != null, auto: (S) => { S.fms.crz = 350; } },
+    '@initB': { n: 'INIT หน้า 2 (น้ำมัน)', key: 'SLEW_R', h: 'กดลูกศร → ไปหน้าถัดไป', ok: (S) => (S.mcdu[0].page === 'init' && S.mcdu[0].sub === 1) || S.fms.zfw != null, auto: (S) => { S.mcdu[0].page = 'init'; S.mcdu[0].sub = 1; } },
+    '@zfw': { n: 'ZFW/ZFWCG → 62.5/27', key: 'R1', h: 'พิมพ์ 62.5/27 แล้วกดปุ่มขวา 1', ok: (S) => S.fms.zfw != null, auto: (S) => { S.fms.zfw = 62.5; S.fms.zfwcg = 27; S.mcdu[0].page = 'init'; S.mcdu[0].sub = 1; } },
+    '@block': { n: 'BLOCK FUEL → 8.5', key: 'R2', h: 'พิมพ์ 8.5 แล้วกดปุ่มขวา 2', ok: (S) => S.fms.block != null, auto: (S) => { S.fms.block = 8.5; } },
+    '@perf': { n: 'MCDU PERF', key: 'PERF', h: 'กดปุ่ม PERF', ok: (S) => S.mcdu[0].page === 'perf' || !!S.fms.v1, auto: (S) => { S.mcdu[0].page = 'perf'; } },
+    '@v1': { n: 'V1 → 138', key: 'L1', h: 'พิมพ์ 138 แล้วกดปุ่มซ้าย 1', ok: (S) => !!S.fms.v1, auto: (S) => { S.fms.v1 = '138'; S.mcdu[0].page = 'perf'; } },
+    '@vr': { n: 'VR → 142', key: 'L2', h: 'พิมพ์ 142 แล้วกดปุ่มซ้าย 2', ok: (S) => !!S.fms.vr, auto: (S) => { S.fms.vr = '142'; } },
+    '@v2': { n: 'V2 → 146', key: 'L3', h: 'พิมพ์ 146 แล้วกดปุ่มซ้าย 3', ok: (S) => !!S.fms.v2, auto: (S) => { S.fms.v2 = '146'; } },
+    '@flaps': { n: 'FLAPS/THS → 1/UP0.5', key: 'R3', h: 'พิมพ์ 1/UP0.5 แล้วกดปุ่มขวา 3', ok: (S) => !!S.fms.flaps, auto: (S) => { S.fms.flaps = '1'; S.fms.ths = 'UP0.5'; } },
+    '@flex': { n: 'FLEX TO TEMP → 45', key: 'R4', h: 'พิมพ์ 45 แล้วกดปุ่มขวา 4', ok: (S) => S.fms.flex != null, auto: (S) => { S.fms.flex = 45; } }
+  };
   const VIEWS = {
     home: { a: [-0.28, 1.06, -1.6], z: 1, n: 'มองหน้า' },
     mip: { a: [-0.15, 0.8, -0.88], z: 1.45, n: 'จอแสดงผล (Displays)' },
+    ecam: { a: [0, 0.8, -0.88], z: 2.6, n: 'จอ ECAM (E/WD + SD)' },
     ovh: { a: [0, 1.74, -0.16], z: 1.15, n: 'แผงเพดาน (Overhead)' },
     fcu: { a: [0, 1.065, -0.8], z: 2.5, n: 'FCU (Glareshield)' },
     ped: { a: [0, 0.47, -0.27], z: 1.55, n: 'คันเร่ง (Pedestal)' },
+    mcdu: { a: [0, 0.59, -0.67], z: 2.8, n: 'MCDU (คอมพิวเตอร์การบิน)' },
     out: { a: [-0.5, 1.18, -20], z: 0.95, n: 'นอกกระจก' }
   };
   const PZ = { ovh: 1.75, ped: 1.8, fcu: 2.6, mip: 1.4 };
@@ -136,7 +379,9 @@
     const c = {}; CTL.forEach((d) => { c[d.id] = d.v || 0; });
     return { c, apuN: 0, apuEgt: 15, apuFlap: 0, apuAv: false, align: [0, 0, 0], alT: [-99, -99, -99], eng: [newEng(), newEng()], v: 0, dist: 0, pitch: 0, alt: 0, vs: 0, air: false, rot: false, posClimb: false, gearT: 0, gearUp: false, t: 0, cfgWarn: false, du: [0, 0, 0, 0, 0, 0], duOn: [0, 0, 0, 0, 0, 0],
       sel: { spd: 160, hdg: 90, vs: 1200 }, prev: { spd: 0, hdg: 0, vs: 0 }, ths: 0, rudT: 0, stk: { x: 0, y: 0 },
-      tla: [-24, -24], tlv: [0, 0], tlg: [-24, -24], tlw: 9, revOn: false };
+      tla: [-24, -24], tlv: [0, 0], tlg: [-24, -24], tlw: 9, revOn: false,
+      fms: { from: '', to: '', altn: '', flt: '', ci: null, crz: null, crzT: null, gndT: null, zfw: null, zfwcg: null, block: null, v1: null, vr: null, v2: null, flaps: null, ths: null, flex: null, vor1: '', vor2: '', ils: '', adf1: '', dir: '' },
+      mcdu: [0, 1].map(() => ({ page: 'menu', sub: 0, sp: '', msg: '', scroll: 0, brt: 1 })) };
   }
   const acOn = (S) => !!((S.apuAv && S.c.apuG) || S.eng[0].phase === 'run' || S.eng[1].phase === 'run');
   const dcOn = (S) => !!(S.c.bat1 || S.c.bat2 || acOn(S));
@@ -541,6 +786,8 @@
     caut: [{ t: 0, o: 'sine', f: 660, g: 0.3, a: 0.004, d: 0.45 }, { t: 0, o: 'sine', f: 990, g: 0.14, a: 0.004, d: 0.4 }],
     apdisc: [523, 659, 784, 659, 523, 659, 784, 1047].map((f, i) => ({ t: i * 0.11, o: 'triangle', f, g: 0.22, a: 0.004, d: 0.06 })),
     alt: [523, 659, 784].map((f) => ({ t: 0, o: 'sine', f, g: 0.13, a: 0.02, d: 0.55 })),
+    /* step done (navigator): soft two-note cue, unlike any control or alert */
+    stepDone: [{ t: 0, o: 'sine', f: 988, g: 0.12, a: 0.006, d: 0.12 }, { t: 0.11, o: 'sine', f: 1319, g: 0.11, a: 0.006, d: 0.2 }, { t: 0.11, o: 'sine', f: 2638, g: 0.015, a: 0.006, d: 0.12 }],
     /* stand-in for the IR selector clip */
     irSel: [{ t: 0, n: 'bandpass', f: 1500, q: 2, g: 0.7, d: 0.006 }, { t: 0, o: 'sine', f: 330, f2: 260, g: 0.3, d: 0.025 }]
   };
@@ -754,6 +1001,9 @@
         '<button type="button" class="gb-b" data-a="reset">เริ่มใหม่</button>' +
       '</div>' +
       '<div class="ck-stage"><div class="ck-3d"></div><div class="ck-load">กำลังโหลดห้องนักบิน 3D…</div><div class="ck-tip" hidden></div>' +
+        '<div class="ck-tag" hidden><b></b><span></span></div>' +
+        '<div class="ck-steps"><button type="button" class="ck-sh" aria-expanded="true"><b>ขั้นตอน</b><span class="ck-shc"></span><i aria-hidden="true">▾</i></button><ol class="ck-sl">' +
+          STEPS.slice(1).map((s, i) => '<li data-i="' + (i + 1) + '"><button type="button"><i>' + (i + 1) + '</i><span><b>' + esc(s.t) + '</b><small>' + esc(STEP_X[i + 1].s) + '</small>' + (STEP_X[i + 1].prog ? '<em class="ck-pg"><u></u></em>' : '') + '</span></button></li>').join('') + '</ol></div>' +
         '<div class="ck-ndm" hidden>' + ND_PARTS.map((p) => '<button type="button" data-k="' + p.k + '" aria-label="' + esc(p.t) + '">' + p.k + '</button>').join('') + '</div>' +
         '<div class="ck-thr" role="group" aria-label="คันเร่ง"><span>THR</span>' + CTL_BY.thr.pos.map((p, i) => '<button type="button" data-t="' + i + '">' + (i === 2 ? 'FLX' : p) + '</button>').join('') + '<button type="button" data-split aria-pressed="false" title="ลากคันเร่งทีละคัน (หรือกด Shift ค้างขณะลาก)">แยกคันเร่ง</button></div>' +
         '<div class="ck-done" hidden></div></div>' +
@@ -762,7 +1012,7 @@
       '<div class="ck-guide">' +
         '<div class="ck-gh"><b class="ck-n"></b><i class="ck-bar"><i></i></i></div>' +
         '<h4 class="ck-t"></h4><p class="ck-d"></p><p class="ck-st" aria-live="polite"></p>' +
-        '<div class="ck-nav"><button type="button" class="gb-b" data-g="prev">◀ ย้อน</button><button type="button" class="gb-b" data-g="show">ทำให้ดู</button><button type="button" class="gb-b on" data-g="next">ถัดไป ▶</button></div>' +
+        '<div class="ck-nav"><button type="button" class="gb-b" data-g="prev">◀ ย้อน</button><button type="button" class="gb-b" data-g="go">ไปที่ปุ่ม</button><button type="button" class="gb-b" data-g="show">ทำให้</button><button type="button" class="gb-b" data-g="reset">เริ่มใหม่</button><button type="button" class="gb-b on ck-next" data-g="next">ถัดไป ▶</button></div>' +
       '</div>' +
       '<p class="ck-free" hidden>โหมดเล่นอิสระ: คลิกสวิตช์ไหนก็ได้ ระบบจะทำงานตามลำดับจริง (ต้องมีไฟก่อน ไฟบนปุ่มถึงจะติด) · ชี้ที่ปุ่มเพื่อดูชื่อ</p>' +
       '<small class="ck-src">ห้องนักบินจำลองแบบเครื่องบินลำตัวแคบ fly-by-wire ออกแบบเองเพื่อการเรียนรู้ ไม่ได้มีครบทุกปุ่มเหมือนของจริง · ลากเพื่อหันมอง ใช้ลูกกลิ้งหรือถ่างนิ้วเพื่อซูม · คลิกสวิตช์ที่มีกรอบเหลืองกะพริบ · เวลา align / สตาร์ต / วิ่งขึ้น ย่อให้สั้นกว่าจริง · ชื่อ waypoint สมมติ</small>';
@@ -1061,7 +1311,7 @@
     const dirty = (p) => { p.ct.t.needsUpdate = true; p.lt.t.needsUpdate = true; };
     panel('ovh', 1.1, 0.8, [0, 1.76, -0.2], 1.25, 1800, 0.08);
     rboxM(1.24, 0.92, 0.1, 0.04, M.liner, 0, 0, -0.07, P.ovh.g, 0.02);            // overhead housing in the roof
-    panel('ped', 0.5, 1.1, [0, 0.47, -0.265], -1.32, 1500, 0.03);
+    panel('ped', 0.5, 1.1, [0, 0.484, -0.262], -1.32, 1500, 0.03);   // sits just proud of the sloped body (its bevel adds ~12 mm)
     panel('mip', 2.1, 0.48, [0, 0.77, -0.87], -0.12, 800, 0.05);
     panel('fcu', 0.9, 0.11, [0, 1.06, -0.786], 0, 1700, 0.02, '#3A424C');
     panel('efl', 0.26, 0.11, [-0.72, 1.06, -0.786], 0, 1200, 0.02, '#3A424C');
@@ -1336,6 +1586,72 @@
     /* everything in the deck casts and receives the sun's shadow (rings, screens and glass excluded) */
     pit.traverse((o) => { if (o.isMesh && !o.userData.noSh) { o.castShadow = !o.userData.floor; o.receiveShadow = true; } });
 
+    /* MCDUs: one keypad texture shared by both units, a live screen each; keys found from the hit UV */
+    const mcduKp = canvasTex(600, 720);
+    { const g = mcduKp.g;
+      g.fillStyle = '#2A313B'; g.fillRect(0, 0, 600, 720);
+      g.fillStyle = '#05070A'; g.fillRect(84, 24, 432, 282);
+      [['FAIL', 20], ['FM', 114], ['MCDU MENU', 490]].forEach(([s, x]) => { g.fillStyle = '#14171C'; g.fillRect(x, 306, 74, 12); g.font = '700 9px Arial, sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillStyle = '#4E5662'; g.fillText(s, x + 37, 312); });
+      MCDU_KEYS.forEach((k) => {
+        const page = k.y >= 322 && k.y < 460, lsk = /^[LR][1-6]$/.test(k.k), alpha = k.y >= 470 && k.x >= 222;
+        const gr = g.createLinearGradient(0, k.y, 0, k.y + k.h); gr.addColorStop(0, page ? '#3D4652' : '#464E59'); gr.addColorStop(1, page ? '#262C35' : '#2B313A');
+        g.fillStyle = gr; g.beginPath(); g.roundRect ? g.roundRect(k.x, k.y, k.w, k.h, 6) : g.rect(k.x, k.y, k.w, k.h); g.fill();
+        g.strokeStyle = 'rgba(0,0,0,.6)'; g.lineWidth = 2; g.stroke();
+        g.fillStyle = '#F2F5F8'; g.textAlign = 'center'; g.textBaseline = 'middle';
+        const t = k.lab, two = t.includes(' ') && page;
+        g.font = '700 ' + (lsk ? 18 : page ? (two || t.length > 5 ? 12 : 14) : alpha ? 17 : 19) + 'px Arial, sans-serif';
+        if (two) { const [a, b] = [t.slice(0, t.indexOf(' ')), t.slice(t.indexOf(' ') + 1)]; g.fillText(a, k.x + k.w / 2, k.y + k.h / 2 - 7); g.fillText(b, k.x + k.w / 2, k.y + k.h / 2 + 7); }
+        else g.fillText(t, k.x + k.w / 2, k.y + k.h / 2 + 1);
+      });
+      mcduKp.t.needsUpdate = true; }
+    const mcduKpM = K(new T.MeshStandardMaterial({ map: mcduKp.t, roughness: 0.7, metalness: 0.05 }));
+    const MCDU = [-0.118, 0.118].map((x, i) => {
+      const y = 0.42, g = new T.Group(); g.position.set(x, y, 0); PP.g.add(g);
+      rboxM(0.214, 0.254, 0.02, 0.008, M.bez, 0, 0, -0.004, g, 0.003);
+      const kp = new T.Mesh(K(new T.PlaneGeometry(0.2, 0.24)), mcduKpM); kp.position.z = 0.0065; g.add(kp);
+      kp.userData.id = 'mcdu' + (i + 1); kp.userData.mcdu = i; clickables.push(kp);
+      const scr = canvasTex(480, 280), sm = new T.Mesh(K(new T.PlaneGeometry(0.14, 0.09)), scrM(scr.t));
+      sm.position.set(0, 0.12 - 165 / 3000, 0.0072); sm.userData.noSh = 1; g.add(sm);
+      const ring = new T.Mesh(ringG, ringM); ring.visible = false; ring.renderOrder = 10; ring.userData.noSh = 1; ring.position.z = 0.012; g.add(ring);
+      return { g, kp, scr, ring, key: '', i };
+    });
+    /* key centre in MCDU-local metres (keypad 600×720 px over 0.2×0.24 m) */
+    const keyLocal = (k) => new T.Vector3((k.x + k.w / 2) / 3000 - 0.1, 0.12 - (k.y + k.h / 2) / 3000, 0.0065);
+    function drawMCDU(i) {
+      const m = MCDU[i], u = S.mcdu[i], g = m.scr.g, W = 480, H = 280, cw = W / 24, rh = H / 14;
+      g.fillStyle = '#05070A'; g.fillRect(0, 0, W, H);
+      if (!acOn(S)) { g.font = '700 13px Arial, sans-serif'; g.textAlign = 'center'; g.fillStyle = 'rgba(200,210,225,.3)'; g.fillText('NO POWER', W / 2, H / 2 - 4); g.font = '12px Tahoma, sans-serif'; g.fillText('ต้องมีไฟ AC', W / 2, H / 2 + 14); m.scr.t.needsUpdate = true; return; }
+      g.globalAlpha = clamp(u.brt, 0.35, 1);
+      mcduPage(S, u).forEach(([r, c, t, col, sm, al]) => {
+        g.font = '700 ' + (sm ? 15 : 20) + 'px "Courier New", monospace'; g.textBaseline = 'middle'; g.fillStyle = col;
+        const w = t.length * cw, x0 = al === 'r' ? c * cw - w : al === 'c' ? c * cw - w / 2 + cw / 2 : c * cw;
+        [...t].forEach((ch, j) => {
+          const x = x0 + j * cw + cw / 2, y = r * rh + rh / 2;
+          if (ch === '□') { g.strokeStyle = col; g.lineWidth = 1.5; g.strokeRect(x - cw * 0.36, y - rh * 0.36, cw * 0.72, rh * 0.72); }
+          else { g.textAlign = 'center'; g.fillText(ch, x, y + 1); }
+        });
+      });
+      /* scratchpad */
+      const sp = u.msg || u.sp;
+      g.font = '700 20px "Courier New", monospace'; g.textAlign = 'center'; g.fillStyle = u.msg ? MC.A : MC.W;
+      [...sp].forEach((ch, j) => g.fillText(ch, j * cw + cw / 2, 13 * rh + rh / 2 + 1));
+      g.globalAlpha = 1;
+      m.scr.t.needsUpdate = true;
+    }
+    let mcduT = 0, mcduKey0 = '';
+    function mcduTick(dt) {
+      const key = JSON.stringify([S.fms, S.mcdu, acOn(S), S.c.ir1, S.c.ir2, S.c.ir3, S.align.map((a) => a >= ALIGN_T)]);
+      mcduT += dt;
+      const live = S.mcdu.some((u) => u.page === 'prog');
+      if (key !== mcduKey0 || (live && mcduT > 0.5)) { mcduKey0 = key; mcduT = 0; drawMCDU(0); drawMCDU(1); }
+    }
+    function mcduPress(i, k, quiet) {
+      if (!k || !acOn(S)) return;
+      if (mcduKey(S, S.mcdu[i], k.k)) { drawMCDU(i); mcduKey0 = ''; }
+      if (!quiet && st.snd && st.snd.on) st.snd.play(k.k === 'CLR' ? 'keyClr' : 'key');
+      const m = MCDU[i]; m.kp.position.z = 0.0062; setTimeout(() => { m.kp.position.z = 0.0065; kick(); }, 90);
+      kick();
+    }
     function updCtl(o, snap) {
       const d = o.d, v = S.c[d.id];
       if (d.k === 'pb') { pbFace(o); o.btn.position.z = v ? 0.006 : 0.008; }
@@ -1379,17 +1695,27 @@
 
     /* ---------- tutorial ---------- */
     const G = { n: host.querySelector('.ck-n'), bar: host.querySelector('.ck-bar i'), t: host.querySelector('.ck-t'), d: host.querySelector('.ck-d'), st: host.querySelector('.ck-st'), done: host.querySelector('.ck-done') };
-    const needOk = (nd) => S.c[nd[0]] === nd[1];
+    const SL = host.querySelector('.ck-sl'), SP = host.querySelector('.ck-steps');
+    const isTask = (id) => id[0] === '@';
+    const needOk = (nd) => isTask(nd[0]) ? TASK[nd[0]].ok(S) : S.c[nd[0]] === nd[1];
+    /* perform one need without the user (tutorial jump, “ทำให้”) */
+    const doNeed = (nd, quiet) => { if (isTask(nd[0])) { const k = MCDU_BY[TASK[nd[0]].key]; TASK[nd[0]].auto(S); mcduKey0 = ''; if (!quiet && k) mcduPress(0, { k: '__' }, false); return true; } return act(nd[0], quiet ? nd[1] : undefined, quiet); };
     const stepDone = (i) => { const s = STEPS[i]; return s.need.every(needOk) && (!s.wait || s.wait(S)); };
-    function aimStep(i) {
-      const s = STEPS[i];
-      if (!s.need.length || s.need[0][0] === 'thr') { view(s.cam || 'home'); return; }
-      const c = new T.Vector3(), w = new T.Vector3(); let pz = 1;
+    /* the control the current step wants next (steps with several controls light them one at a time, in order) */
+    const curNeed = () => { const s = STEPS[st.si]; return st.si ? s.need.find((nd) => !needOk(nd)) || null : null; };
+    const needTxt = (nd) => isTask(nd[0]) ? TASK[nd[0]].n : CTL_BY[nd[0]].n + ' → ' + CTL_BY[nd[0]].pos[nd[1]];
+    const ctlPos = (id) => { if (isTask(id)) return MCDU[0].g.localToWorld(keyLocal(MCDU_BY[TASK[id].key])); const o = CT[id], w = new T.Vector3(); (o.mov || o.root).getWorldPosition(w); return w; };
+    function aimCtl(id) {
       pit.updateMatrixWorld(true);
-      s.need.forEach((nd) => { const o = CT[nd[0]]; (o.mov || o.root).getWorldPosition(w); c.add(w); pz = Math.max(pz, PZ[o.d.p] || 1.5); });
-      c.divideScalar(s.need.length);
-      const a = aimAt([c.x, c.y, c.z]);
-      st.goal = { yaw: a.yaw, pitch: a.pitch, zoom: s.need.length > 2 ? pz * 0.85 : pz };
+      const w = ctlPos(id), a = aimAt([w.x, w.y, w.z]), o = CT[id] || { d: { p: 'mcdu' } };
+      let z = PZ[o.d.p] || 1.5; if (id === 'thr') z = 1.9; if (isTask(id)) z = 3; if (st.w && st.w < 560) z *= 0.82;
+      st.goal = { yaw: a.yaw, pitch: a.pitch, zoom: z };
+    }
+    function aimStep(i) {
+      const s = STEPS[i], nd = i ? s.need.find((x) => !needOk(x)) : null, X = STEP_X[i] || {};
+      st.tgt = nd ? nd[0] : null; st.waitAim = false;
+      if (nd) { aimCtl(nd[0]); return; }
+      view(X.wcam || s.cam || 'home');
     }
     function showStep() {
       const i = st.si, s = STEPS[i], N = STEPS.length - 1;
@@ -1399,19 +1725,30 @@
       host.querySelector('[data-g="prev"]').disabled = i === 0;
       host.querySelector('[data-g="next"]').disabled = i === N;
       host.querySelector('[data-g="show"]').disabled = i === 0;
+      host.querySelector('[data-g="go"]').disabled = i === 0;
       st.seenDone = i > 0 && stepDone(i);
+      SL.querySelectorAll('li').forEach((li) => { const k = +li.dataset.i; li.classList.toggle('cur', k === i); });
+      const cur = SL.querySelector('li.cur'); if (cur) SL.scrollTop = Math.max(0, cur.offsetTop - SL.clientHeight / 2 + cur.offsetHeight / 2);
+      host.querySelector('.ck-shc').textContent = i ? i + '/' + N + ' · ' + s.t : '';
       status();
     }
     function status() {
       const i = st.si, s = STEPS[i];
+      /* the list: done ticks and progress of waiting steps */
+      SL.querySelectorAll('li').forEach((li) => {
+        const k = +li.dataset.i, dn = k < i || (k === i && stepDone(k)); li.classList.toggle('done', dn); li.classList.toggle('next', k > i);
+        const pg = li.querySelector('.ck-pg u'), X = STEP_X[k];
+        if (pg && X.prog) pg.style.width = Math.round(clamp(dn ? 1 : k === i ? X.prog(S) : 0, 0, 1) * 100) + '%';
+      });
       G.st.classList.remove('ok');
       if (!i) { G.st.textContent = ''; return; }
-      const left = s.need.filter((nd) => !needOk(nd)).map((nd) => CTL_BY[nd[0]].n + ' → ' + CTL_BY[nd[0]].pos[nd[1]]);
+      if (st.hintT > 0) return;
+      const left = s.need.filter((nd) => !needOk(nd)).map(needTxt);
       let txt;
-      if (left.length) txt = 'ยังเหลือ: ' + left.join(' · ');
-      else if (s.wait && !s.wait(S)) txt = s.w || 'รอสักครู่…';
+      if (left.length) txt = 'ต่อไป: ' + left[0] + (left.length > 1 ? ' · แล้ว ' + left.slice(1).join(' · ') : '');
+      else if (s.wait && !s.wait(S)) { const X = STEP_X[i]; txt = (s.w || 'รอสักครู่…') + (X.prog ? ' ' + Math.round(clamp(X.prog(S), 0, 1) * 100) + '%' : ''); }
       else { txt = '✓ เรียบร้อย'; G.st.classList.add('ok'); }
-      if (s.need[0] && s.need[0][0] === 'apuM' && S.c.apuM && !S.c.apuS && !S.apuAv) txt = 'ยังเหลือ: APU START → ON (กดหลัง MASTER SW)';
+      if (s.need[0] && s.need[0][0] === 'apuM' && S.c.apuM && !S.c.apuS && !S.apuAv) txt = 'ต่อไป: APU START → ON (กดหลัง MASTER SW)';
       if ((s.need[0][0] === 'm2' || s.need[0][0] === 'm1') && !(S.c.mode === 2 && bleed(S))) txt += ' · ต้องมี APU BLEED ON และ ENG MODE IGN/START';
       if (s.need[0] && s.need[0][0] === 'thr' && S.c.park) txt = 'ยังดึงเบรกจอดอยู่ — บิด PARKING BRAKE เป็น OFF';
       G.st.textContent = txt;
@@ -1419,17 +1756,54 @@
     function highlight() {
       Object.values(CT).forEach((o) => { o.ring.visible = false; });
       if (st.mode !== 'learn' || st.nd) return;
-      STEPS[st.si].need.forEach((nd) => { if (!needOk(nd)) CT[nd[0]].ring.visible = true; });
+      MCDU.forEach((m) => { m.ring.visible = false; });
+      const nd = curNeed(); if (!nd) return;
+      if (isTask(nd[0])) { const k = MCDU_BY[TASK[nd[0]].key], p = keyLocal(k), r = MCDU[0].ring; r.visible = true; r.position.set(p.x, p.y, 0.012); r.scale.set(k.w / 3000 * 1.6, k.h / 3000 * 1.9, 1); } else CT[nd[0]].ring.visible = true;
+    }
+    /* floating label over the control to use next: "3 · APU MASTER SW → ON"; camera follows when the next control is off screen */
+    const TAG = host.querySelector('.ck-tag');
+    function placeTag(dt) {
+      const nd = st.mode === 'learn' && !st.nd ? curNeed() : null;
+      if (!nd) {
+        TAG.hidden = true;
+        const s = STEPS[st.si], X = STEP_X[st.si] || {};
+        if (st.si && st.mode === 'learn' && !st.nd && s.wait && !s.wait(S) && X.wcam && !st.waitAim && !st.free) { st.waitAim = true; view(X.wcam); }
+        st.tgt = null; return;
+      }
+      pit.updateMatrixWorld(true);
+      const p = ctlPos(nd[0]).project(cam), x = (p.x + 1) / 2 * st.w, y = (1 - p.y) / 2 * st.h, out = p.z > 1 || x < 0 || y < 0 || x > st.w || y > st.h;
+      if (nd[0] !== st.tgt) {
+        st.tgt = nd[0];
+        if ((out || Math.abs(p.x) > 0.7 || Math.abs(p.y) > 0.7) && !st.free) aimCtl(nd[0]);
+      }
+      TAG.hidden = out;
+      if (out) return;
+      const lab = st.si + ' · ' + needTxt(nd);
+      if (TAG.dataset.l !== lab) { TAG.dataset.l = lab; TAG.firstChild.textContent = lab; TAG.lastChild.textContent = isTask(nd[0]) ? TASK[nd[0]].h : CTL_BY[nd[0]].k === 'lv' || DRAG_TIP[nd[0]] ? (DRAG_TIP[nd[0]] || 'ลากหรือแตะ') : 'แตะ'; }
+      TAG.style.transform = 'translate(' + Math.round(clamp(x, 70, st.w - 70)) + 'px,' + Math.round(y - 34) + 'px) translate(-50%,-100%)';
+    }
+    const DRAG_TIP = { thr: 'ลากคันเร่ง หรือกดปุ่ม THR ด้านล่าง', flap: 'ลากคันแฟลป', splr: 'แตะเพื่อดึงขึ้น ARM', gear: 'ลากหรือแตะคันล้อ', park: 'แตะเพื่อบิด', alt: 'แตะหรือหมุนลูกกลิ้ง' };
+    /* a press on the wrong control: it still works (free systems), but the label shakes and a short Thai hint shows */
+    function userAct(id) { const ok = act(id); userCheck(id); return ok; }
+    function userCheck(id) {
+      if (st.mode === 'learn' && st.si && !st.nd && !stepDone(st.si) && CTL_BY[id]) {
+        const s = STEPS[st.si], nd = curNeed();
+        if (nd && !s.need.some((x) => x[0] === id)) {
+          G.st.textContent = 'ยังไม่ใช่ปุ่มนี้ — ขั้นนี้: ' + needTxt(nd) + ' (กด “ไปที่ปุ่ม” เพื่อดูตำแหน่ง)'; G.st.classList.remove('ok'); st.hintT = 2.5;
+          TAG.classList.remove('shake'); void TAG.offsetWidth; TAG.classList.add('shake');
+        }
+      }
+
     }
     function goStep(n, instant) {
       n = clamp(n, 0, STEPS.length - 1);
       if (instant) for (let i = 1; i < n; i++) complete(i);
-      st.si = n; st.show = null; st.adv = 0; G.done.hidden = true;
+      st.si = n; st.show = null; st.adv = 0; st.free = false; st.hintT = 0; G.done.hidden = true;
       showStep(); if (!st.nd) aimStep(n);
     }
     function complete(i) {
       const s = STEPS[i];
-      s.need.forEach((nd) => { for (let k = 0; k < 8 && !needOk(nd); k++) act(nd[0], nd[1], true); });
+      s.need.forEach((nd) => { for (let k = 0; k < 8 && !needOk(nd); k++) doNeed(nd, true); });
       if (s.wait && i < STEPS.length - 1) for (let t = 0; t < 240 && !s.wait(S); t += 0.05) sim(S, 0.05);
       updAll(true);
     }
@@ -1471,11 +1845,20 @@
       ndc.set((e.clientX - r.left) / r.width * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1);
       ray.setFromCamera(ndc, cam);
       const h = ray.intersectObjects(clickables, false)[0];
+      st.hit = h || null;
       return h ? h.object : null;
     };
     const pick = (e) => { const o = pickHit(e); return o ? o.userData.id : null; };
+    const mcduHitKey = () => { const uv = st.hit && st.hit.uv; return uv ? mcduKeyAt(uv.x * 600, (1 - uv.y) * 720) : null; };
+    const MCDU_TH = { INIT: 'หน้าข้อมูลเที่ยวบิน (สนามบินต้นทาง/ปลายทาง น้ำหนัก น้ำมัน)', PERF: 'หน้าสมรรถนะ: ความเร็ววิ่งขึ้น V1/VR/V2, FLEX', 'F-PLN': 'แผนการบิน: เส้นทางและจุดผ่าน', 'RAD NAV': 'ตั้งความถี่วิทยุนำร่อง VOR / ILS / ADF', PROG: 'ความคืบหน้าของเที่ยวบิน', DIR: 'บินตรงไปจุดที่เลือก', DATA: 'ดัชนีข้อมูลระบบ', 'FUEL PRED': 'ทำนายน้ำมันที่เหลือ', 'SEC F-PLN': 'แผนการบินสำรอง', 'ATC COMM': 'ข้อความกับหอบังคับการบิน (datalink)', 'MCDU MENU': 'เมนูเลือกระบบ', AIRPORT: 'ข้ามไปสนามบินปลายทางในแผนการบิน', CLR: 'ลบตัวอักษรท้าย / ล้างข้อความ', BRT: 'เพิ่มความสว่างจอ', DIM: 'ลดความสว่างจอ', OVFY: 'บินผ่านจุด (overfly)', SLEW_L: 'หน้าก่อนหน้า', SLEW_R: 'หน้าถัดไป', SLEW_U: 'เลื่อนรายการขึ้น', SLEW_D: 'เลื่อนรายการลง' };
     const tipAt = (id, e) => {
-      const d = CTL_BY[id], r = stage.getBoundingClientRect(), tp = TIPS[id];
+      const r = stage.getBoundingClientRect();
+      if (id.startsWith('mcdu')) {
+        const k = mcduHitKey(), lsk = k && /^[LR][1-6]$/.test(k.k);
+        tip.innerHTML = '<b>MCDU ' + id.slice(4) + (k ? ' · ' + esc(lsk ? (k.k[0] === 'L' ? 'LSK ซ้าย ' : 'LSK ขวา ') + k.k[1] : k.lab) : '') + '</b><span>' + esc(k ? (lsk ? 'ปุ่มข้างจอ: ใส่ค่าจากบรรทัดล่างสุดลงช่องนี้ หรือเลือกคำสั่ง' : MCDU_TH[k.k] || (k.k.length === 1 ? 'พิมพ์ลงบรรทัดล่างสุด (scratchpad)' : '')) : 'คอมพิวเตอร์จัดการการบิน: พิมพ์แล้วกดปุ่มข้างจอ') + '</span>';
+        tip.hidden = false; tip.style.left = Math.max(4, Math.min(e.clientX - r.left + 14, r.width - 250)) + 'px'; tip.style.top = Math.min(e.clientY - r.top + 12, r.height - 90) + 'px'; return;
+      }
+      const d = CTL_BY[id], tp = TIPS[id];
       let val = '';
       if (id === 'thr') val = S.tla.map((a) => n1Cmd(a).toFixed(0) + '% N1').join(' / ') + ' · ' + CTL_BY.thr.pos[S.c.thr];
       else if (id === 'ths') val = (S.ths >= 0 ? 'UP ' : 'DN ') + Math.abs(S.ths).toFixed(1) + '°';
@@ -1546,13 +1929,13 @@
         if (!tap) {
           const ys = o.d.ys; let bi = 0; ys.forEach((y, i) => { if (Math.abs(y - o.dragY) < Math.abs(ys[bi] - o.dragY)) bi = i; });
           if (dg.id === 'splr' && ys[bi] === ys[0]) bi = S.c.splr <= 1 ? S.c.splr : 0;
-          o.mov.position.y = o.dragY; act(dg.id, bi);
+          o.mov.position.y = o.dragY; if (act(dg.id, bi)) userCheck(dg.id);
         }
       }
       if (dg.k) { dg.k.held = false; if (!tap) snd('stick', 0.6); }
       if (tap) {
         if (dg.id === 'stkL' || dg.id === 'stkR') snd('prio');
-        else if (dg.id !== 'ths' && dg.id !== 'rud') act(dg.id);
+        else if (dg.id !== 'ths' && dg.id !== 'rud') userAct(dg.id);
         tipAt(dg.id, e);
       }
       kick();
@@ -1573,7 +1956,7 @@
         if (pinch && pts.size === 2) { st.goal = null; st.zoom = clamp(pinch.z * gap() / (pinch.d || 1), 0.8, 6); kick(); return; }
         if (drag) {
           const dx = e.clientX - drag.x, dy = e.clientY - drag.y; drag.moved = Math.max(drag.moved, Math.abs(dx) + Math.abs(dy));
-          if (drag.moved > 5) { st.goal = null; st.yaw = clamp(drag.yaw - dx * 0.0045 / st.zoom, -1.6, 1.9); st.pitch = clamp(drag.pitch + dy * 0.0045 / st.zoom, -1.1, 1.35); tip.hidden = true; kick(); }
+          if (drag.moved > 5) { st.goal = null; st.free = true; st.yaw = clamp(drag.yaw - dx * 0.0045 / st.zoom, -1.6, 1.9); st.pitch = clamp(drag.pitch + dy * 0.0045 / st.zoom, -1.1, 1.35); tip.hidden = true; kick(); }
         }
         return;
       }
@@ -1587,7 +1970,11 @@
       const dg = cdrag.get(e.pointerId); if (dg) { cdrag.delete(e.pointerId); endCtlDrag(dg, e); return; }
       const tap = e.type === 'pointerup' && pts.has(e.pointerId) && pts.size === 1 && drag && drag.moved <= 5 && performance.now() - drag.t < 700;
       pts.delete(e.pointerId); if (pts.size < 2) pinch = null; if (!pts.size) drag = null;
-      if (tap) { const id = pick(e); if (id) { act(id); if (e.pointerType === 'mouse') tipAt(id, e); } }
+      if (tap) {
+        const id = pick(e); if (!id) return;
+        if (id.startsWith('mcdu')) { const k = mcduHitKey(); mcduPress(st.hit.object.userData.mcdu, k); if (e.pointerType === 'mouse') tipAt(id, e); return; }
+        userAct(id); if (e.pointerType === 'mouse') tipAt(id, e);
+      }
     };
     cv.addEventListener('pointerup', up); cv.addEventListener('pointercancel', up);
     cv.addEventListener('pointerleave', () => { tip.hidden = true; });
@@ -1671,12 +2058,19 @@
       }
       if (b.dataset.a === 'reset') { S = freshState(); hook.state = S; updAll(true); goStep(0); }
     });
+    /* step list: tap a row to go there (forward rows complete the steps in between); the header folds the list */
+    SL.addEventListener('click', (e) => { const li = e.target.closest('li'); if (!li) return; const k = +li.dataset.i; if (st.nd) setND(false); if (st.mode !== 'learn') host.querySelector('.ck-seg [data-m="learn"]').click(); goStep(k, k > st.si); if (st.w < 560) setSteps(false); kick(); });
+    function setSteps(open) { SP.classList.toggle('shut', !open); host.querySelector('.ck-sh').setAttribute('aria-expanded', String(open)); }
+    host.querySelector('.ck-sh').addEventListener('click', () => setSteps(SP.classList.contains('shut')));
+    if (box.clientWidth < 560) setSteps(false);
     host.querySelector('.ck-nav').addEventListener('click', (e) => {
       const b = e.target.closest('[data-g]'); if (!b) return;
       if (st.nd) setND(false);
       if (b.dataset.g === 'prev') goStep(st.si - 1);
       if (b.dataset.g === 'next') { if (st.si > 0 && !stepDone(st.si)) complete(st.si); goStep(st.si + 1); }
-      if (b.dataset.g === 'show') showMe();
+      if (b.dataset.g === 'show') { st.free = false; showMe(); }
+      if (b.dataset.g === 'go') { st.free = false; st.tgt = null; aimStep(st.si); }
+      if (b.dataset.g === 'reset') { S = freshState(); hook.state = S; updAll(true); goStep(0); }
       kick();
     });
 
@@ -1690,7 +2084,7 @@
       const draws = [(g) => drawPFD(g, S, 0), (g) => drawND(g, S, 0, st.nd ? st.ndHi : 0), (g) => drawEWD(g, S), (g) => drawSD(g, S), (g) => drawND(g, S, 1, 0), (g) => drawPFD(g, S, 1)];
       du.forEach((ct, i) => {
         const g = ct.g, W = ct.c.width;
-        if (!S.duOn[i]) { g.fillStyle = '#050607'; g.fillRect(0, 0, W, W); g.fillStyle = 'rgba(255,255,255,.04)'; g.fillRect(0, 0, W, W * 0.23); }
+        if (!S.duOn[i]) { g.fillStyle = '#050607'; g.fillRect(0, 0, W, W); g.fillStyle = 'rgba(255,255,255,.04)'; g.fillRect(0, 0, W, W * 0.23); const u = W / 256; g.font = '700 ' + (11 * u) + 'px Arial, sans-serif'; g.textAlign = 'center'; g.fillStyle = 'rgba(200,210,225,.32)'; g.fillText('NO POWER', W / 2, W / 2 - 6 * u); g.font = (10 * u) + 'px Tahoma, sans-serif'; g.fillText(i === 2 ? 'เปิด BAT 1+2' : 'ต้องมีไฟ AC (APU GEN / ENG)', W / 2, W / 2 + 10 * u); }
         else if (S.du[i] > 0) selfTest(g, S.du[i], W);
         else draws[i](g);
         ct.t.needsUpdate = true;
@@ -1735,16 +2129,19 @@
     }
     function frame(dt) {
       sim(S, dt);
-      if (st.show && st.show.length) { st.showT -= dt; if (st.showT <= 0) { const nd = st.show[0]; act(nd[0]); if (needOk(nd)) st.show.shift(); st.showT = 0.55; } }
+      if (st.show && st.show.length) { st.showT -= dt; if (st.showT <= 0) { const nd = st.show[0]; doNeed(nd); if (needOk(nd)) st.show.shift(); st.showT = 0.55; } }
+      mcduTick(dt);
       if (st.mode === 'learn' && st.si > 0) {
         const ok = stepDone(st.si);
         if (ok && !st.seenDone) {
           st.seenDone = true;
-          if (st.si < STEPS.length - 1) st.adv = 1.3;
+          if (st.snd && st.snd.on) st.snd.play('stepDone');
+          if (st.si < STEPS.length - 1) st.adv = 0.6;
           else { G.done.hidden = false; G.done.innerHTML = '<b>Positive climb · Gear up</b><span>วิ่งขึ้นสำเร็จ! เครื่องกำลังไต่ไป ' + esc(CTL_BY.alt.pos[S.c.alt]) + ' ft · กด “เริ่มใหม่” เพื่อลองอีกครั้ง หรือ “เล่นอิสระ”</span>'; }
         }
         if (st.adv > 0) { st.adv -= dt; if (st.adv <= 0) goStep(st.si + 1); }
       }
+      if (st.hintT > 0) st.hintT -= dt;
       if ((st.statT += dt) > 0.25) { st.statT = 0; if (st.mode === 'learn') status(); }
       lamps();
       let moving = false;
@@ -1763,7 +2160,7 @@
       world.position.y = -S.alt; world.rotation.x = -S.pitch * D2R; dome.rotation.x = world.rotation.x;
       if ((st.drawT += dt) > 0.1) { st.drawT = 0; screens(); }
       if (st.snd) st.snd.update(S);
-      size(); applyCam(dt); rd.render(sc, cam); placeMarks();
+      size(); applyCam(dt); rd.render(sc, cam); placeMarks(); placeTag(dt);
     }
     function tick(now) {
       st.raf = 0;
@@ -1799,7 +2196,8 @@
       snapCam: () => { if (st.goal) { st.yaw = st.goal.yaw; st.pitch = st.goal.pitch; st.zoom = st.goal.zoom; st.goal = null; } },
       run: (sec) => { for (let t = 0; t < sec; t += 0.05) sim(S, 0.05); updAll(true); },
       force: (on) => { st.force = on; kick(); }, frame: (dt) => frame(dt || 1 / 60), st,
-      sound: () => { if (!st.snd) st.snd = makeSound(); if (st.snd) st.snd.on = true; return st.snd; }, sndMap, sndKey: (id, v) => sndKey(CTL_BY[id], v)
+      sound: () => { if (!st.snd) st.snd = makeSound(); if (st.snd) st.snd.on = true; return st.snd; }, sndMap, sndKey: (id, v) => sndKey(CTL_BY[id], v),
+      mcdu: (i, keys) => { keys.forEach((k) => mcduPress(i, MCDU_BY[k], true)); drawMCDU(i); return S.mcdu[i]; }
     };
     host._ck = hook;
     kick();

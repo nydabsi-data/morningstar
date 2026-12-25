@@ -173,6 +173,7 @@
   /* EFIS control panels either side of the FCU: BARO (push STD), FD, LS, the five ND overlays, ND MODE, RANGE and the two
      ADF / VOR needle switches; everything redraws the PFD / ND on that side */
   const ND_RNG = [10, 20, 40, 80, 160, 320];
+  const ND_WX = [[28, -6, 3.5], [42, 9, 5], [70, -18, 8]];   // NM ahead, NM left(-)/right, radius NM
   const EFIS = [];
   ['L', 'R'].forEach((sd) => {
     const p = sd === 'L' ? 'efl' : 'efr', ep = (id, x, y, lab, th) => ({ id: id + sd, p, k: 'pb', x, y, n: lab + (sd === 'L' ? ' (CAPT)' : ' (F/O)'), lab, sm: 0.46, lg: [['', 'w', null], ['━━', 'g', 1]], v: 0, snd: ['efisKey', 'efisKey'], th });
@@ -190,8 +191,27 @@
       { id: 'nav2' + sd, p, k: 'tg', x: 0.05, y: -0.026, n: 'ADF/VOR 2', pos: ['ADF', 'OFF', 'VOR'], v: 0, sm: 0.6, nolab: 1, th: 'เข็มชี้สถานีที่ 2 บน ND: ADF · OFF · VOR' },
       { id: 'rng' + sd, p, k: 'kn', x: 0.1, y: -0.024, n: 'ND RANGE', pos: ND_RNG.map(String), v: 1, ang: [1, 0.6, 0.2, -0.2, -0.6, -1], sm: 0.6, nolab: 1, snd: ['enc'], th: 'ระยะของจอ ND: 10 · 20 · 40 · 80 · 160 · 320 NM' });
   });
+  /* aft pedestal and the panel extras, one table: radio (RMP), transponder / TCAS, audio (ACP), weather radar, cockpit door;
+     on the main panel AUTO BRK, A/SKID & N/W STRG. Frequencies and codes are teaching values. */
+  const RMP_F = ['118.100', '118.700', '119.100', '121.500', '121.800', '122.800', '124.350', '126.200', '128.950'];
+  const XPDR_C = ['2000', '1200', '4721', '5302', '7000'];
+  const PED2 = [
+    { id: 'rmpXfr', p: 'ped', k: 'pb', x: -0.12, y: -0.348, n: 'RMP TRANSFER', lab: '⇄', sm: 0.5, lg: [['', 'w', null], ['', 'w', null]], mom: 1, pos: MOM, snd: ['rmpKey', 'rmpKey'], th: 'สลับความถี่ ACTIVE (ที่ใช้อยู่) กับ STBY (ที่ตั้งเตรียมไว้)' },
+    { id: 'rmpK', p: 'ped', k: 'kn', x: -0.055, y: -0.35, n: 'RMP STBY FREQ', pos: RMP_F, v: 4, ang: RMP_F.map((x, i) => 1.2 - i * 0.3), sm: 0.55, nolab: 1, snd: ['enc'], th: 'หมุนตั้งความถี่วิทยุ STBY แล้วกด ⇄ เพื่อใช้' },
+    { id: 'atcMode', p: 'ped', k: 'tg', x: 0.065, y: -0.35, n: 'XPDR MODE', pos: ['STBY', 'AUTO', 'ON'], v: 0, sm: 0.55, nolab: 1, th: 'ทรานสปอนเดอร์: STBY บนพื้น · AUTO เปิดเองเมื่อลอยขึ้น · ON ส่งตลอด (เรดาร์ภาคพื้นเห็นเรา)' },
+    { id: 'atcCode', p: 'ped', k: 'kn', x: 0.12, y: -0.35, n: 'XPDR CODE', pos: XPDR_C, v: 4, ang: [1, 0.5, 0, -0.5, -1], sm: 0.55, nolab: 1, snd: ['enc'], th: 'รหัส squawk 4 หลักที่ ATC ให้มา' },
+    { id: 'tcas', p: 'ped', k: 'kn', x: 0.18, y: -0.35, n: 'TCAS', pos: ['STBY', 'TA', 'TA/RA'], v: 0, ang: [0.7, 0, -0.7], sm: 0.55, nolab: 1, th: 'ระบบเตือนชนกลางอากาศ: TA = เตือนอย่างเดียว · TA/RA = บอกให้ไต่/ร่อนหลบด้วย' },
+    ...[['VHF1', 'VHF 1'], ['VHF2', 'VHF 2'], ['VHF3', 'VHF 3'], ['HF1', 'HF 1'], ['INT', 'INT'], ['CAB', 'CAB']].map(([lab, n], i) => ({ id: 'acp' + lab, p: 'ped', k: 'pb', x: -0.205 + i * 0.034, y: -0.415, n: 'ACP ' + n, lab, sm: 0.46, v: lab === 'VHF1' ? 1 : 0, lg: [['', 'w', null], ['━━', 'g', 1]], snd: ['rmpKey', 'rmpKey'], th: 'แผงเสียง (ACP): เลือกช่องที่จะพูดออก (' + n + ')' })),
+    { id: 'wxSys', p: 'ped', k: 'tg', x: 0.04, y: -0.418, n: 'WX SYS', pos: ['1', 'OFF', '2'], v: 1, sm: 0.55, nolab: 1, th: 'เรดาร์ตรวจอากาศ: เลือกชุด 1 หรือ 2 · OFF ปิด (ห้ามเปิดใกล้คนบนพื้น)' },
+    { id: 'wxMode', p: 'ped', k: 'kn', x: 0.095, y: -0.416, n: 'WX MODE', pos: ['WX', 'WX+T', 'TURB', 'MAP'], v: 0, ang: [0.75, 0.25, -0.25, -0.75], sm: 0.55, nolab: 1, th: 'โหมดเรดาร์: WX = เมฆฝน · WX+T = รวมความปั่นป่วน · MAP = ภาพพื้นดิน' },
+    { id: 'wxTilt', p: 'ped', k: 'kn', x: 0.15, y: -0.416, n: 'WX TILT', pos: ['-4°', '-2°', '0°', '+2°', '+4°'], v: 2, ang: [1, 0.5, 0, -0.5, -1], sm: 0.55, nolab: 1, snd: ['enc'], th: 'มุมก้ม/เงยของจานเรดาร์' },
+    { id: 'wxGain', p: 'ped', k: 'kn', x: 0.205, y: -0.416, n: 'WX GAIN', pos: ['AUTO', 'LOW', 'HIGH'], v: 0, ang: [0.6, 0, -0.6], sm: 0.55, nolab: 1, th: 'ความไวเรดาร์ ปกติ AUTO' },
+    { id: 'door', p: 'ped', k: 'tg', x: -0.185, y: -0.5, n: 'COCKPIT DOOR', pos: ['UNLOCK', 'NORM', 'LOCK'], v: 1, sm: 0.6, nolab: 1, th: 'ประตูห้องนักบิน: NORM = ล็อกปกติ · UNLOCK = เปิดให้ · LOCK = ไม่ให้เข้า' },
+    ...['LO', 'MED', 'MAX'].map((s, i) => ({ id: 'ab' + s, p: 'mip', k: 'pb', x: 0.245 + i * 0.045, y: 0.155, n: 'AUTO BRK ' + s, lab: s, sm: 0.7, nolab: 1, v: 0, lg: [['DECEL', 'g', 'decel'], ['ON', 'b', 1]], th: 'เบรกอัตโนมัติ ' + s + ': LO/MED ใช้ลงจอด · MAX ใช้ตอนวิ่งขึ้น (ถ้ายกเลิกวิ่งขึ้นจะเบรกเต็มที่)' })),
+    { id: 'askid', p: 'mip', k: 'tg', x: 0.4, y: 0.11, n: 'A/SKID & N/W STRG', pos: ['OFF', 'ON'], v: 1, sm: 0.7, nolab: 1, th: 'ระบบกันล้อล็อก (anti-skid) และการเลี้ยวล้อหน้า ปกติ ON' }
+  ];
   const CTL = [
-    ...OVH, ...GLARE, ...ECP, ...EFIS,
+    ...OVH, ...GLARE, ...ECP, ...EFIS, ...PED2,
     { id: 'spd', p: 'fcu', k: 'fk', x: -0.33, y: -0.028, n: 'FCU SPD', pos: ['managed', 'selected'] },
     { id: 'hdg', p: 'fcu', k: 'fk', x: -0.12, y: -0.028, n: 'FCU HDG', pos: ['managed', 'selected'] },
     { id: 'alt', p: 'fcu', k: 'fk', x: 0.12, y: -0.028, n: 'FCU ALT', pos: ['100', '5000', '10000', '15000'] },
@@ -210,7 +230,8 @@
     { id: 'gear', p: 'mip', k: 'lv', x: 0.29, y: -0.1, n: 'LANDING GEAR', pos: ['DOWN', 'UP'], ys: [-0.125, -0.065], th: 'คันล้อ: ลากขึ้น = เก็บล้อ (ทำได้เมื่อลอยพ้นพื้นแล้ว) · ไฟเขียว = ล้อล็อกลง · ไฟแดง UNLK = ล้อกำลังเคลื่อน' }
   ];
   /* things you can grab that are not on a panel: the sidesticks */
-  const TIPS = { stkL: ['SIDESTICK (CAPT)', 'คันบังคับข้างตัว ลากขึ้นลงซ้ายขวาเพื่อดูการทำงาน ปล่อยแล้วสปริงคืนกลาง · ตอนวิ่งขึ้นดึงกลับที่ VR เพื่อเงยหัว'], stkR: ['SIDESTICK (F/O)', 'คันบังคับข้างตัวของนักบินผู้ช่วย'] };
+  const DU_N = ['PFD 1', 'ND 1', 'E/WD (ECAM บน)', 'SD (ECAM ล่าง)', 'ND 2', 'PFD 2'];
+  const TIPS = { du0: [DU_N[0], 'แตะเพื่อดูจอใหญ่'], du1: [DU_N[1], 'แตะเพื่อดูจอใหญ่'], du2: [DU_N[2], 'แตะเพื่อดูจอใหญ่'], du3: [DU_N[3], 'แตะเพื่อดูจอใหญ่'], du4: [DU_N[4], 'แตะเพื่อดูจอใหญ่'], du5: [DU_N[5], 'แตะเพื่อดูจอใหญ่'], stkL: ['SIDESTICK (CAPT)', 'คันบังคับข้างตัว ลากขึ้นลงซ้ายขวาเพื่อดูการทำงาน ปล่อยแล้วสปริงคืนกลาง · ตอนวิ่งขึ้นดึงกลับที่ VR เพื่อเงยหัว'], stkR: ['SIDESTICK (F/O)', 'คันบังคับข้างตัวของนักบินผู้ช่วย'] };
   const CTL_BY = {}; CTL.forEach((d) => { CTL_BY[d.id] = d; });
   /* section boxes painted on the panels: panel, x0, y0, x1, y1, title */
   const SECT = [
@@ -797,6 +818,10 @@
     if (c['vord' + sd]) ND_VOR.forEach(([n, e, no]) => { const q = P(e, no); g.strokeStyle = NDC.m; g.lineWidth = 2; g.beginPath(); for (let k = 0; k < 6; k++) { const a = k * Math.PI / 3; g[k ? 'lineTo' : 'moveTo'](q[0] + 9 * Math.cos(a), q[1] + 9 * Math.sin(a)); } g.closePath(); g.stroke(); TN(g, n, q[0] + 14, q[1], 18, NDC.m, 'left'); });
     if (c['ndb' + sd]) ND_NDB.forEach(([n, e, no]) => { const q = P(e, no); g.fillStyle = NDC.m; g.beginPath(); g.moveTo(q[0], q[1] - 9); g.lineTo(q[0] - 8, q[1] + 6); g.lineTo(q[0] + 8, q[1] + 6); g.closePath(); g.fill(); TN(g, n, q[0] + 12, q[1], 18, NDC.m, 'left'); });
     if (c['arpt' + sd]) ND_APT.forEach(([n, e, no]) => { const q = P(e, no); star(g, q[0], q[1], 13, NDC.m); TN(g, n, q[0] + 16, q[1] + 16, 18, NDC.m, 'left'); });
+    if (c.wxSys != null && c.wxSys !== 1 && c.wxMode !== 3 && !plan) {   /* weather radar returns: made-up cells ahead, stronger at the core */
+      ND_WX.forEach(([e, n, r]) => { const q = P(ax + e, n), k = r * sc; [[1, '#00C040'], [0.62, '#E8D800'], [0.3, '#E0302A']].forEach(([f, col]) => { g.globalAlpha = 0.55; g.fillStyle = col; g.beginPath(); g.ellipse(q[0], q[1], k * f * 1.3, k * f, 0.4, 0, 7); g.fill(); }); g.globalAlpha = 1; });
+      if (c.wxMode === 1 || c.wxMode === 2) ND_WX.forEach(([e, n, r]) => { const q = P(ax + e, n); g.fillStyle = '#FF55FF'; g.globalAlpha = 0.6; g.beginPath(); g.ellipse(q[0] + r * sc * 0.4, q[1], r * sc * 0.35, r * sc * 0.25, 0, 0, 7); g.fill(); g.globalAlpha = 1; });
+    }
     if (md === 0 || md === 1) {   /* ROSE LS / VOR: course needle through the centre, deviation dots */
       const col = md ? NDC.c : NDC.m; g.save(); g.translate(cx, cy); g.rotate((90 - H) * D2R);
       L2(g, 0, -R + 20, 0, -60, col, 4); L2(g, 0, 60, 0, R - 20, col, 4); L2(g, 0, -40, 0, 40, col, 4);
@@ -813,6 +838,7 @@
     const n1 = ['ADF1', '', 'VOR1'][c['nav1' + sd] == null ? 2 : c['nav1' + sd]], n2 = ['ADF2', '', 'VOR2'][c['nav2' + sd] == null ? 0 : c['nav2' + sd]];
     if (n1) { TN(g, n1, 12, 474, 20, n1[0] === 'A' ? NDC.g : NDC.w, 'left'); TN(g, '---', 12, 498, 20, NDC.g, 'left'); }
     if (n2) { TN(g, n2, 500, 474, 20, n2[0] === 'A' ? NDC.g : NDC.w, 'right'); TN(g, '---', 500, 498, 20, NDC.g, 'right'); }
+    if (c.wxSys != null && c.wxSys !== 1) TN(g, ['WXR', '', 'WXR'][c.wxSys] + ' ' + CTL_BY.wxTilt.pos[c.wxTilt], 256, 470, 18, NDC.c);
     if (S.t - S.alT[side] < 10) TN(g, 'GPS PRIMARY', 256, 494, 22, NDC.w);
     box();
   }
@@ -1649,7 +1675,7 @@
       if (d.leg === 'off') Lw = { t: 'OFF', c: COL.w, on: v === 0 };
       else if (d.leg === 'on') Lw = { t: 'ON', c: COL.b, on: v === 1 };
       else if (d.leg === 'start') { U = { t: 'AVAIL', c: COL.g, on: S.apuAv }; Lw = { t: 'ON', c: COL.b, on: v === 1 && !S.apuAv }; }
-      else if (d.lg) { const L = (q) => q && q[0] ? { t: q[0], c: COL[q[1]], on: q[2] === 'av' ? S.apuAv : q[2] === 'test' ? !!S.fireT : q[2] === 'mw' ? S.cfgWarn && !S.mwAck && S.t % 0.8 < 0.5 : q[2] === 'mc' ? S.mcOn && !S.mcAck : String(q[2]).startsWith('sd:') ? S.sdSel === q[2].slice(3) : q[2] != null && v === q[2] } : null; U = L(d.lg[0]); Lw = L(d.lg[1]); }
+      else if (d.lg) { const L = (q) => q && q[0] ? { t: q[0], c: COL[q[1]], on: q[2] === 'av' ? S.apuAv : q[2] === 'test' ? !!S.fireT : q[2] === 'mw' ? S.cfgWarn && !S.mwAck && S.t % 0.8 < 0.5 : q[2] === 'mc' ? S.mcOn && !S.mcAck : q[2] === 'decel' ? !S.air && S.v > 3 && v === 1 && Math.max(S.tla[0], S.tla[1]) <= TLA_DET[0] + 1 : String(q[2]).startsWith('sd:') ? S.sdSel === q[2].slice(3) : q[2] != null && v === q[2] } : null; U = L(d.lg[0]); Lw = L(d.lg[1]); }
       const lampT = S.c.annLt === 0;   // ANN LT TEST: every legend lights
       [[U, 36], [Lw, 94]].forEach(([q, y]) => {
         if (!q) return;
@@ -1831,7 +1857,18 @@
     OVH_TXT.forEach(([s, x, y, z]) => PT(P.ovh, s, x, y, z));
     const PP = P.ped;
     /* aft pedestal: radio panel (ACTIVE / STBY windows) and transponder code window; painted for now, driven later */
-    [[-0.12, -0.305, '121.800', '118.100', 'RMP 1'], [0.12, -0.305, '7000', 'XPDR', 'ATC']].forEach(([x, y, a, b, nm]) => { const g = PP.ct.g; [[x - 0.045, a], [x + 0.045, b]].forEach(([xx, s]) => { g.fillStyle = '#0C0F12'; g.fillRect(PP.X(xx - 0.04), PP.Y(y + 0.012), PP.S(0.08), PP.S(0.024)); PT(PP, s, xx, y, 0.0135, s === 'XPDR' ? '#F2F5F8' : '#FFB21F'); }); PT(PP, nm, x, y + 0.03, 0.011); });
+    /* aft pedestal lettering; the radio / transponder windows are live (rmpDraw) */
+    [['RMP 1', -0.12, -0.275, 0.011], ['ATC', 0.12, -0.275, 0.011], ['STBY', -0.055, -0.372, 0.0075], ['XPDR', 0.065, -0.372, 0.0075], ['CODE', 0.12, -0.372, 0.0075], ['TCAS', 0.18, -0.372, 0.0075],
+      ['ACP', -0.12, -0.388, 0.009], ['WX', 0.125, -0.392, 0.009], ['SYS', 0.04, -0.44, 0.0075], ['MODE', 0.095, -0.44, 0.0075], ['TILT', 0.15, -0.44, 0.0075], ['GAIN', 0.205, -0.44, 0.0075], ['DOOR', -0.185, -0.472, 0.009]].forEach(([s, x, y, z]) => PT(PP, s, x, y, z));
+    let radW = null; const mkRadW = () => [-0.12, 0.12].map((x) => { const t = canvasTex(320, 48), m = new T.Mesh(K(new T.PlaneGeometry(0.18, 0.027)), scrM(t.t)); m.position.set(x, -0.305, 0.0016); m.userData.noSh = 1; PP.g.add(m); return t; });
+    let radKey = '';
+    function rmpDraw() {
+      if (!radW) radW = mkRadW();
+      const c = S.c, dc = dcOn(S), key = [dc, c.rmpK, S.rmpAct, c.atcCode, c.atcMode, c.tcas].join('|'); if (key === radKey) return; radKey = key;
+      const win = (t, a, b, ca, cb) => { const g = t.g; g.fillStyle = '#121519'; g.fillRect(0, 0, 320, 48); [[6, a, ca], [166, b, cb]].forEach(([x, s, col]) => { g.fillStyle = '#06080A'; g.fillRect(x, 4, 148, 40); if (dc) { g.shadowColor = col; g.shadowBlur = 6; T2(g, s, x + 74, 25, 30, col); g.shadowBlur = 0; } }); t.t.needsUpdate = true; };
+      win(radW[0], S.rmpAct || '121.800', RMP_F[c.rmpK], COL.o, COL.o);
+      win(radW[1], XPDR_C[c.atcCode], ['STBY', 'AUTO', 'ON'][c.atcMode] + ' ' + ['', 'TA', 'TA/RA'][c.tcas], COL.o, COL.w);
+    }
     /* display units on the main panel: PFD 1 · ND 1 · E/WD · SD · ND 2 · PFD 2 (ND at 512 px so its text stays sharp).
        Each sits in a deep rounded bezel behind a glass face: the picture is the emissive map, a clear coat adds a faint reflection. */
     const MP = P.mip, du = [], DU_AT = [[-0.82, 0.01], [-0.57, 0.01], [0, 0.115], [0, -0.115], [0.57, 0.01], [0.82, 0.01]];
@@ -1840,6 +1877,7 @@
       rboxM(0.236, 0.236, 0.03, 0.014, M.bez, x, y, 0.012, MP.g, 0.004);
       const ct = canvasTex(i === 1 || i === 4 ? 512 : 256, i === 1 || i === 4 ? 512 : 256);
       const scr = new T.Mesh(K(new T.PlaneGeometry(0.2, 0.2)), scrM(ct.t)); scr.position.set(x, y, 0.0275); scr.userData.noSh = 1; MP.g.add(scr);
+      scr.userData.id = 'du' + i; clickables.push(scr);   // tap a screen to see it large
       du.push(ct);
     });
     const isis = canvasTex(128, 128);
@@ -1849,7 +1887,7 @@
     { const m = new T.Mesh(K(new T.CircleGeometry(0.036, 40)), scrM(clk.t)); m.position.set(-0.29, -0.12, 0.0135); m.userData.noSh = 1; MP.g.add(m); }
     { const g = MP.ct.g;
       PT(MP, 'LDG GEAR', 0.29, 0.03, 0.015); [-0.03, 0, 0.03].forEach((dx) => { g.fillStyle = '#0C0F12'; g.fillRect(MP.X(0.29 + dx - 0.013), MP.Y(-0.004), MP.S(0.026), MP.S(0.022)); });
-      PT(MP, 'AUTO BRK', 0.29, 0.19, 0.014); ['LO', 'MED', 'MAX'].forEach((s, i) => { g.fillStyle = '#121519'; g.fillRect(MP.X(0.245 + i * 0.045 - 0.018), MP.Y(0.17), MP.S(0.036), MP.S(0.03)); PT(MP, s, 0.245 + i * 0.045, 0.155, 0.011, '#5D6774'); });
+      PT(MP, 'AUTO BRK', 0.29, 0.19, 0.014); ['LO', 'MED', 'MAX'].forEach((s, i) => PT(MP, s, 0.245 + i * 0.045, 0.135, 0.009)); PT(MP, 'A/SKID', 0.4, 0.15, 0.01); PT(MP, 'N/W STRG', 0.4, 0.138, 0.008);
       PT(MP, 'CLOCK', -0.29, -0.055, 0.013); g.fillStyle = '#0C0F12'; g.beginPath(); g.arc(MP.X(-0.29), MP.Y(-0.12), MP.S(0.04), 0, 7); g.fill(); }
     rboxM(0.09, 0.09, 0.012, 0.04, M.bez, -0.29, -0.12, 0.006, MP.g, 0.003);
     const gearLights = [-0.03, 0, 0.03].map((dx) => { const m = new T.Mesh(K(new T.PlaneGeometry(0.022, 0.018)), K(new T.MeshBasicMaterial({ color: 0x14171C, toneMapped: false }))); m.position.set(0.29 + dx, 0.007, 0.0015); m.userData.noSh = 1; MP.g.add(m); return m; });
@@ -2125,6 +2163,7 @@
       if (d.mom && nv) {
         /* momentary push buttons spring back; FIRE TEST lights FIRE / SQUIB / SMOKE while held */
         if (id === 'fTest') { S.fireT = 1; pbAll(); }
+        if (id === 'rmpXfr') { const a = S.rmpAct || '121.800'; S.rmpAct = RMP_F[c.rmpK]; const k = RMP_F.indexOf(a); if (k >= 0) c.rmpK = k; updCtl(CT.rmpK); }
         if (/^chr[LR]$/.test(id)) { S.chrSt = ((S.chrSt || 0) + 1) % 3; if (S.chrSt === 1) S.chrT = 0; }
         if (d.sd) { const i0 = SD_PAGES.indexOf(S.sdSel); S.sdSel = d.sd === '-' ? null : d.sd === '*' ? SD_PAGES[(i0 + 1) % SD_PAGES.length] : S.sdSel === d.sd ? null : d.sd; pbAll(); }
         if (id === 'mwL' || id === 'mwR') S.mwAck = true;
@@ -2133,6 +2172,7 @@
         setTimeout(() => { if (st.dead || !S.c[id]) return; S.c[id] = 0; if (id === 'fTest') { S.fireT = 0; pbAll(); } updCtl(o); kick(); }, id === 'fTest' ? 1500 : 300);
       }
       if (id === 'annLt' && (nv === 0 || was === 0)) pbAll();
+      if (/^ab(LO|MED|MAX)$/.test(id) && nv) ['abLO', 'abMED', 'abMAX'].forEach((k) => { if (k !== id && c[k]) { c[k] = 0; updCtl(CT[k]); } });
       updCtl(o);
       kick();
       return true;
@@ -2141,6 +2181,19 @@
     /* ---------- input: drag to look, wheel / pinch to zoom, tap a control ---------- */
     const ray = new T.Raycaster(), ndc = new T.Vector2();
     const stage = host.querySelector('.ck-stage'), tip = host.querySelector('.ck-tip');
+    /* zoom: tap a display to see it large; × closes at once, a tap outside or Esc asks first */
+    const zm = document.createElement('div'); zm.className = 'ck-zoom'; zm.hidden = true;
+    zm.innerHTML = '<div class="ck-zb" role="dialog" aria-modal="true"><div class="ck-zh"><b></b><button type="button" class="ck-zx" aria-label="ปิด">×</button></div><canvas width="512" height="512"></canvas></div>';
+    stage.appendChild(zm);
+    const zc = zm.querySelector('canvas'), zg = zc.getContext('2d'); let zoomI = null;
+    function openZoom(i) { zoomI = i; zm.querySelector('b').textContent = DU_N[i]; zm.hidden = false; zoomCopy(); }
+    function closeZoom() { zoomI = null; zm.hidden = true; }
+    const askClose = () => { if (window.confirm('ออกจากหน้านี้?')) closeZoom(); };
+    function zoomCopy() { if (zoomI == null) return; zg.drawImage(du[zoomI].c, 0, 0, 512, 512); }
+    zm.querySelector('.ck-zx').addEventListener('click', (e) => { e.stopPropagation(); closeZoom(); });
+    zm.addEventListener('pointerdown', (e) => { e.stopPropagation(); });
+    zm.addEventListener('click', (e) => { if (e.target === zm) askClose(); });
+    document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && zoomI != null) { e.preventDefault(); askClose(); } });
     const pickHit = (e) => {
       const r = cv.getBoundingClientRect();
       ndc.set((e.clientX - r.left) / r.width * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1);
@@ -2273,6 +2326,7 @@
       pts.delete(e.pointerId); if (pts.size < 2) pinch = null; if (!pts.size) drag = null;
       if (tap) {
         const id = pick(e); if (!id) return;
+        if (/^du\d$/.test(id) && !st.nd) { openZoom(+id[2]); return; }
         if (id.startsWith('mcdu')) { const k = mcduHitKey(); mcduPress(st.hit.object.userData.mcdu, k); if (e.pointerType === 'mouse') tipAt(id, e); return; }
         userAct(id); if (e.pointerType === 'mouse') tipAt(id, e);
       }
@@ -2393,6 +2447,8 @@
       const g = isis.g; g.fillStyle = '#000'; g.fillRect(0, 0, 128, 128);
       if (dcOn(S)) { const cy = 64 + S.pitch * 2; g.fillStyle = '#2E8BD6'; g.fillRect(0, 0, 128, cy); g.fillStyle = '#8A5A2B'; g.fillRect(0, cy, 128, 128); L2(g, 0, cy, 128, cy, COL.w, 1.2); L2(g, 44, 64, 84, 64, COL.y, 3); T2(g, String(Math.round(ktOf(S))), 16, 64, 13, COL.w); T2(g, String(Math.round(S.alt * 3.281 / 10) * 10), 110, 64, 12, COL.w); }
       isis.t.needsUpdate = true;
+      rmpDraw();
+      zoomCopy();
       { const g = clk.g, dc = dcOn(S), hm = (s) => pad(Math.floor(s / 60) % 100, 2) + ':' + pad(Math.floor(s % 60), 2); g.fillStyle = '#06080A'; g.fillRect(0, 0, 128, 128);
         if (dc) { const u = 10 * 3600 + 42 * 60 + S.t; T2(g, 'UTC', 64, 22, 12, COL.w); T2(g, pad(Math.floor(u / 3600) % 24, 2) + ':' + pad(Math.floor(u / 60) % 60, 2) + ':' + pad(Math.floor(u % 60), 2), 64, 42, 19, COL.g);
           T2(g, 'CHR', 30, 72, 11, COL.w); T2(g, S.chrSt ? hm(S.chrT || 0) : '--:--', 82, 72, 16, COL.g); T2(g, 'ET', 30, 98, 11, COL.w); T2(g, hm(S.eng.some((E) => E.phase === 'run') ? S.t : 0), 82, 98, 16, COL.g); }
@@ -2496,7 +2552,7 @@
     load.hidden = true;
     size(); screens(); goStep(0); applyCam(0); rd.render(sc, cam);
     /* hooks for tests / other scripts */
-    const hook = {
+    const hook = { zoom: (i) => openZoom(i),
       state: S, act: (id, v) => act(id, v), step: (n) => goStep(n, true), view: (k) => view(k), nd: (on, k) => { setND(on); if (k) hiND(k); },
       snapCam: () => { if (st.goal) { st.yaw = st.goal.yaw; st.pitch = st.goal.pitch; st.zoom = st.goal.zoom; st.goal = null; } },
       run: (sec) => { for (let t = 0; t < sec; t += 0.05) sim(S, 0.05); updAll(true); },

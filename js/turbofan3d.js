@@ -49,7 +49,12 @@
     { k: 'Bypass duct', t: 'ช่องลมบายพาส', x: 0.46, r: 0.67, int: 1 },
     { k: 'LP shaft (N1)', t: 'เพลาแกนต่ำ', x: 0.7, r: 0.06, int: 1 },
     { k: 'HP shaft (N2)', t: 'เพลาแกนสูง', x: 0.44, r: 0.11, int: 1 },
-    { k: 'Exhaust', t: 'ท่อไอเสีย', x: 0.93, r: 0.2, f: 0.5 }
+    { k: 'Exhaust', t: 'ท่อไอเสีย', x: 0.93, r: 0.2, f: 0.5 },
+    /* accessory gearbox group: shown when the view is focused on it (ph = angle round the axis, bottom = pi/2) */
+    { k: 'Gearbox (AGB)', t: 'กล่องเฟืองขับอุปกรณ์', x: 0.4, r: 0.94, gb: 1, ph: 1.45 },
+    { k: 'Starter', t: 'สตาร์ตเตอร์ ใช้ลมจาก APU', x: 0.29, r: 0.905, gb: 1, ph: 1.2 },
+    { k: 'Radial drive shaft', t: 'เพลาส่งกำลังจากแกน N2', x: 0.3, r: 0.68, gb: 1, ph: 1.5708 },
+    { k: 'Fuel pump · IDG', t: 'ปั๊มน้ำมัน · เครื่องปั่นไฟ', x: 0.5, r: 0.885, gb: 1, ph: 1.62 }
   ];
 
   function create(el, geo) {
@@ -216,8 +221,9 @@
     };
     const mesh = (g, mat, parent) => { const m = new T.Mesh(g, mat); m.castShadow = m.receiveShadow = true; parent.add(m); return m; };
 
-    /* ---------- the engine (built along local y, turned so the axis lies along world x, inlet to the right) ---------- */
-    const eng = new T.Group(); eng.rotation.z = -Math.PI / 2; sc.add(eng);
+    /* ---------- the engine (built along local y, turned so the axis lies along world x, inlet to the left after the mirror below) ---------- */
+    /* mirrored left-right so the inlet faces left and the cut-open quarter sits on the right of the view */
+    const eng = new T.Group(), flip = new T.Group(); eng.rotation.z = -Math.PI / 2; flip.scale.x = -1; flip.add(eng); sc.add(flip);
     const lp = new T.Group(), hp = new T.Group(), shell = new T.Group(); eng.add(lp, hp, shell);
     const outPts = run(OUT, LIP.x, 0.63, 60), inPts = run(IN, LIP.x, 0.63, 60);
     const nacLoop = outPts.concat([[0.795, 0.63]], inPts.slice().reverse(), lipArc(270, 90, 18).slice(1, -1));
@@ -282,7 +288,29 @@
     /* pylon on top (world coordinates: axial along x, up = y) */
     const py = [[0.26, 0.98], [0.36, 1.14], [0.98, 1.14], [0.94, 1.0], [0.9, 0.47], [0.74, 0.51], [0.63, 0.81], [0.44, 0.97]];
     const pyG = K(new T.ExtrudeGeometry(new T.Shape(py.map((p) => new T.Vector2(AX(p[0]), p[1]))), { depth: 0.14, bevelEnabled: true, bevelThickness: 0.03, bevelSize: 0.03, bevelSegments: 3, curveSegments: 4 }));
-    const pylon = new T.Mesh(pyG, M.pylon); pylon.position.z = -0.07; pylon.castShadow = pylon.receiveShadow = true; sc.add(pylon);
+    const pylon = new T.Mesh(pyG, M.pylon); pylon.position.z = -0.07; pylon.castShadow = pylon.receiveShadow = true; flip.add(pylon);   // inside the mirror, so it stays on top of the engine, behind the fan
+    /* accessory gearbox (AGB) under the fan case, inside the cowl: a curved cast housing, the air starter on its front face,
+       fuel pump, oil pump and IDG (generator) on the faces, and the radial drive shaft that takes power off the N2 spool
+       through a bypass strut. The cowl turns see-through when the view is focused on it. */
+    const gbM = K(new T.MeshStandardMaterial({ color: 0x9C8F7A, metalness: 0.55, roughness: 0.48 }));
+    const stM = K(new T.MeshStandardMaterial({ color: 0xC9A15A, metalness: 0.75, roughness: 0.32, emissive: 0x2AA8FF, emissiveIntensity: 0 }));
+    const accM = K(new T.MeshStandardMaterial({ color: 0x7E8794, metalness: 0.7, roughness: 0.38 }));
+    const agb = new T.Group(); eng.add(agb);
+    const gbLoop = [[0.872, 0.33], [0.94, 0.335], [0.94, 0.465], [0.872, 0.47], [0.872, 0.33]], g0 = 1.0, gL = 0.95;
+    const gbBody = mesh(revolve(gbLoop, gL, 24), gbM, agb); gbBody.rotation.y = g0;
+    [g0, g0 + gL].forEach((f) => { const c = capMesh(gbLoop, f, gbM); agb.add(c); });
+    const along = (r, x, ph, len, rad, mat, segs) => {   // cylinder lying along the engine axis at (r, x, angle)
+      const m = mesh(K(new T.CylinderGeometry(rad, rad * 0.92, len * LX, segs || 24)), mat, agb);
+      m.position.set(r * Math.sin(ph), AX(x), r * Math.cos(ph)); return m;
+    };
+    const starter = along(0.905, 0.29, 1.2, 0.08, 0.04, stM, 28);
+    along(0.905, 0.248, 1.2, 0.012, 0.03, accM);                        // starter air inlet flange
+    along(0.9, 0.3, 1.62, 0.06, 0.03, accM);                            // oil pump
+    along(0.885, 0.5, 1.62, 0.06, 0.03, accM);                          // fuel pump
+    along(0.885, 0.5, 1.28, 0.075, 0.036, accM);                        // IDG
+    const rds = mesh(K(new T.CylinderGeometry(0.016, 0.016, 0.39, 14)), accM, agb);
+    rds.rotation.z = -Math.PI / 2; rds.position.set(0.675, AX(0.3), 0);   // radial drive shaft (bottom = +x in local space)
+    const tgb = mesh(K(new T.BoxGeometry(0.06, 0.05, 0.08)), gbM, agb); tgb.position.set(0.49, AX(0.3), 0);   // transfer gearbox on the core
     /* exhaust plumes: hot core jet and the cool bypass jet, streaky and fading */
     const plumeC = new T.Mesh(revolve([[0.35, 0.86], [0.31, 1.05], [0.26, 1.3], [0.2, 1.7]], TAU, 64), M.plumeC);
     const plumeB = new T.Mesh(revolve([[0.8, 0.63], [0.76, 0.85], [0.7, 1.1], [0.62, 1.45]], TAU, 72), M.plumeB);
@@ -316,12 +344,37 @@
     };
 
     /* ---------- camera, orbit and buttons ---------- */
-    const HOME = { yaw: 0.78, pitch: 0.3, zoom: 1 };
-    const st = { yaw: HOME.yaw, pitch: HOME.pitch, zoom: 1, spin: false, cut: true, w: 0, h: 0, lab: -1, l1: 0, l2: 0, flash: 0, t: 0, dead: false };
+    const HOME = { yaw: Math.PI - 0.78, pitch: 0.3, zoom: 1 };   // front-left three-quarter view: inlet to the left, cut on the right
+    const st = { yaw: HOME.yaw, pitch: HOME.pitch, zoom: 1, spin: false, cut: true, w: 0, h: 0, lab: -1, l1: 0, l2: 0, flash: 0, t: 0, dead: false, tgt: [0.05, 0.1, 0], goal: null, foc: 'whole', xr: 0 };
     buildShell(true);
+    /* part picker (left): the camera glides to each part. World x = (x - 0.5) * LX (inlet left); the cut quarter faces +z and up */
+    const W0 = (x) => (x - 0.5) * LX;
+    const FOCUS = {
+      whole: { yaw: HOME.yaw, pitch: 0.3, zoom: 1, tgt: [0.05, 0.1, 0], n: 'ทั้งเครื่อง', d: 'turbofan ขนาด A320neo · อากาศราว 90% ผ่าน bypass อีก 10% เข้าแกนกลาง' },
+      fan: { yaw: Math.PI - 0.5, pitch: 0.14, zoom: 2.3, tgt: [W0(0.12), 0, 0], lab: ['Fan', 'Spinner', 'Nacelle', 'Bypass duct', 'LPC'], n: 'Fan', d: 'พัดลมหน้า 18 ใบหมุนด้วยแกน N1 ดันอากาศผ่าน bypass ให้แรงขับส่วนใหญ่' },
+      comb: { yaw: Math.PI / 2 + 0.3, pitch: 0.6, zoom: 2.1, tgt: [W0(0.5), 0.2, 0.14], lab: ['Combustor', 'HPC', 'HPT', 'HP shaft (N2)'], n: 'Combustor', d: 'ห้องเผาไหม้รูปวงแหวน ฉีดเชื้อเพลิงผสมอากาศอัด จุดติดแล้วเผาต่อเนื่อง' },
+      turb: { yaw: Math.PI / 2 - 0.3, pitch: 0.55, zoom: 2.6, tgt: [W0(0.66), 0.2, 0.16], lab: ['HPT', 'LPT', 'LP shaft (N1)', 'HP shaft (N2)', 'Combustor'], n: 'Turbine', d: 'HPT ร้อนที่สุด ขับ compressor ผ่านแกน N2 · LPT ขับ fan ผ่านแกน N1' },
+      noz: { yaw: 0.6, pitch: 0.16, zoom: 2.3, tgt: [W0(0.93), 0, 0], lab: ['Exhaust', 'LPT', 'Bypass duct', 'LP shaft (N1)'], n: 'Nozzle', d: 'ท่อไอเสียและกรวยท้าย เร่งไอร้อนออกด้านหลัง ส่วนลม bypass ออกรอบนอก' },
+      gear: { yaw: Math.PI / 2 + 0.3, pitch: -0.38, zoom: 3.2, tgt: [W0(0.4), -0.84, 0.2], lab: ['Gearbox (AGB)', 'Starter', 'Radial drive shaft', 'Fuel pump · IDG'], n: 'Gearbox · Starter', d: 'กล่องเฟืองใต้ฝาครอบรับกำลังจากแกน N2 ขับปั๊มและเครื่องปั่นไฟ · ตอนสตาร์ต ลมจาก APU หมุน starter ย้อนเข้าไปหมุนแกน N2' }
+    };
+    el.insertAdjacentHTML('afterbegin', '<div class="tf3-focus"><label><span>ดูส่วน</span><select aria-label="เลือกส่วนของเครื่องยนต์">' +
+      [['whole', 'Whole · ทั้งเครื่อง'], ['fan', 'Fan · พัดลม'], ['comb', 'Combustor · ห้องเผาไหม้'], ['turb', 'Turbine · กังหัน'], ['noz', 'Nozzle · ท่อไอเสีย'], ['gear', 'Gearbox – Starter']]
+        .map((o) => '<option value="' + o[0] + '">' + esc(o[1]) + '</option>').join('') + '</select></label><p></p></div>');
+    const sel = el.querySelector('.tf3-focus select'), fNote = el.querySelector('.tf3-focus p');
+    function focus(k) {
+      const F = FOCUS[k] || FOCUS.whole; st.foc = k; st.spin = false;
+      const sb = el.querySelector('[data-v="spin"]'); if (sb) sb.classList.remove('on');
+      if (k !== 'whole' && k !== 'gear' && !st.cut) { st.cut = true; buildShell(true); const cb = el.querySelector('[data-v="cut"]'); if (cb) { cb.classList.add('on'); cb.textContent = 'ผ่าครึ่ง'; } }
+      /* turn the shortest way round */
+      let y = F.yaw; while (y - st.yaw > Math.PI) y -= TAU; while (st.yaw - y > Math.PI) y += TAU;
+      st.goal = { yaw: y, pitch: F.pitch, zoom: F.zoom, tgt: F.tgt.slice() };
+      fNote.textContent = F.d;
+    }
+    sel.addEventListener('change', () => focus(sel.value));
+    fNote.textContent = FOCUS.whole.d;
     const pts2 = new Map(); let drag = null, pinch = null;
     const gap = () => { const v = [...pts2.values()]; return Math.hypot(v[0].x - v[1].x, v[0].y - v[1].y); };
-    cv.addEventListener('pointerdown', (e) => { pts2.set(e.pointerId, { x: e.clientX, y: e.clientY }); cv.setPointerCapture(e.pointerId); if (pts2.size === 2) { drag = null; pinch = { d: gap(), z: st.zoom }; } else drag = { x: e.clientX, y: e.clientY, yaw: st.yaw, pitch: st.pitch }; });
+    cv.addEventListener('pointerdown', (e) => { st.goal = null; pts2.set(e.pointerId, { x: e.clientX, y: e.clientY }); cv.setPointerCapture(e.pointerId); if (pts2.size === 2) { drag = null; pinch = { d: gap(), z: st.zoom }; } else drag = { x: e.clientX, y: e.clientY, yaw: st.yaw, pitch: st.pitch }; });
     cv.addEventListener('pointermove', (e) => {
       if (!pts2.has(e.pointerId)) return; pts2.set(e.pointerId, { x: e.clientX, y: e.clientY });
       if (pinch && pts2.size === 2) { st.zoom = clamp(pinch.z * gap() / (pinch.d || 1), 0.6, 4); return; }
@@ -329,14 +382,14 @@
     });
     const up = (e) => { pts2.delete(e.pointerId); if (pts2.size < 2) pinch = null; if (!pts2.size) drag = null; };
     cv.addEventListener('pointerup', up); cv.addEventListener('pointercancel', up);
-    cv.addEventListener('wheel', (e) => { e.preventDefault(); st.zoom = clamp(st.zoom * (e.deltaY < 0 ? 1.12 : 1 / 1.12), 0.6, 4); }, { passive: false });
+    cv.addEventListener('wheel', (e) => { e.preventDefault(); st.goal = null; st.zoom = clamp(st.zoom * (e.deltaY < 0 ? 1.12 : 1 / 1.12), 0.6, 4); }, { passive: false });
     el.querySelector('.tf3-tools').addEventListener('click', (e) => {
       const b = e.target.closest('button'); if (!b) return;
       const v = b.dataset.v;
       if (v === 'cut') { st.cut = !st.cut; b.classList.toggle('on', st.cut); b.textContent = st.cut ? 'ผ่าครึ่ง' : 'ปิดฝา'; buildShell(st.cut); }
       if (v === 'spin') { st.spin = !st.spin; b.classList.toggle('on', st.spin); }
-      if (v === 'home') { Object.assign(st, HOME); }
-      if (v === 'in' || v === 'out') st.zoom = clamp(st.zoom * (v === 'in' ? 1.25 : 0.8), 0.6, 4);
+      if (v === 'home') { focus('whole'); sel.value = 'whole'; }
+      if (v === 'in' || v === 'out') st.goal = null, st.zoom = clamp(st.zoom * (v === 'in' ? 1.25 : 0.8), 0.6, 4);
     });
 
     function size() {
@@ -351,12 +404,16 @@
     function labels(on) {
       labBox.hidden = !on; if (!on) return;
       const W = st.w, H = st.h, cen = new T.Vector3(0, 0, 0).project(cam), cx = (cen.x + 1) / 2 * W, cy = (1 - cen.y) / 2 * H;
+      const fb = el.querySelector('.tf3-focus'), top = fb ? fb.offsetTop + fb.offsetHeight + 8 : 74;   // left column starts below the part picker
       const items = [];
       LAB.forEach((L, i) => {
         const tg = tags[i];
+        const FL = FOCUS[st.foc] && FOCUS[st.foc].lab;   // a picked part shows only its own labels
+        if (FL ? FL.indexOf(L.k) < 0 : L.gb) { tg.style.display = 'none'; return; }
         if (L.int && !st.cut) { tg.style.display = 'none'; return; }
         /* interior parts: point into the middle of the cut quarter; outside parts: the side facing the camera */
         let ph = 1.75 * Math.PI;
+        if (L.gb) ph = L.ph; else
         if (!L.int) { const cp = cam.position; ph = Math.atan2(-cp.y, cp.z); }
         v3.set(L.r * Math.sin(ph), AX(L.x), L.r * Math.cos(ph)); eng.localToWorld(v3); v3.project(cam);
         if (v3.z > 1) { tg.style.display = 'none'; return; }
@@ -370,12 +427,12 @@
       [items.filter((it) => it.x < cx), items.filter((it) => it.x >= cx)].forEach((col, side) => {
         col.sort((a, b) => a.y - b.y);
         col.forEach((it) => { it.tx = side ? Math.min(W - it.w - 4, Math.max(x1 + 14, it.x + 24)) : Math.max(4, Math.min(x0 - 14 - it.w, it.x - 24 - it.w)); it.ty = it.y - it.h / 2; });
-        let y = 44; col.forEach((it) => { it.ty = Math.max(it.ty, y); y = it.ty + it.h + 5; });
+        let y = side ? 44 : top; col.forEach((it) => { it.ty = Math.max(it.ty, y); y = it.ty + it.h + 5; });
         y = H - 26; for (let i = col.length - 1; i >= 0; i--) { const it = col[i]; it.ty = Math.min(it.ty, y - it.h); y = it.ty - 5; }
       });
       let lines = '';
       items.forEach((it) => {
-        it.tx = clamp(it.tx, 4, W - it.w - 4); it.ty = clamp(it.ty, 44, H - it.h - 26);
+        it.tx = clamp(it.tx, 4, W - it.w - 4); it.ty = clamp(it.ty, it.tx < W / 2 ? top : 44, H - it.h - 26);
         it.tg.style.transform = 'translate(' + Math.round(it.tx) + 'px,' + Math.round(it.ty) + 'px)';
         const ex = clamp(it.x, it.tx, it.tx + it.w), ey = clamp(it.y, it.ty, it.ty + it.h);
         lines += '<line x1="' + it.x.toFixed(1) + '" y1="' + it.y.toFixed(1) + '" x2="' + ex.toFixed(1) + '" y2="' + ey.toFixed(1) + '"/><circle cx="' + it.x.toFixed(1) + '" cy="' + it.y.toFixed(1) + '" r="2.6"/>';
@@ -422,7 +479,18 @@
       pg.attributes.position.needsUpdate = true; pg.attributes.color.needsUpdate = true;
       pMat.opacity = on ? 0.35 + 0.55 * b : 0;
       /* camera */
-      const fit = 6.6 / Math.min(1, cam.aspect / 1.45), d = fit / st.zoom, tgt = [0.05, 0.1, 0];
+      /* glide to the picked part (eased), and see through the cowl when the gearbox is picked */
+      if (st.goal) {
+        const g = st.goal, k = 1 - Math.exp(-dt * 4);
+        st.yaw += (g.yaw - st.yaw) * k; st.pitch += (g.pitch - st.pitch) * k; st.zoom += (g.zoom - st.zoom) * k;
+        for (let i = 0; i < 3; i++) st.tgt[i] += (g.tgt[i] - st.tgt[i]) * k;
+        if (Math.abs(g.yaw - st.yaw) + Math.abs(g.pitch - st.pitch) + Math.abs(g.zoom - st.zoom) < 0.002) st.goal = null;
+      }
+      st.xr += ((st.foc === 'gear' ? 1 : 0) - st.xr) * (1 - Math.exp(-dt * 4));
+      const xr = st.xr > 0.02; if (M.cowl.transparent !== xr) { M.cowl.transparent = xr; M.cowl.depthWrite = !xr; M.cowl.needsUpdate = true; } M.cowl.opacity = 1 - 0.85 * st.xr;
+      stM.emissiveIntensity = E.phase === 'start' ? 0.55 + 0.35 * Math.sin(st.t * 9) : 0;   // starter lit while it turns the engine
+      starter.rotation.y += (E.phase === 'start' ? E.n2 / 100 * 30 : 0) * dt;
+      const fit = 6.6 / Math.min(1, cam.aspect / 1.45), d = fit / st.zoom, tgt = st.tgt;
       cam.position.set(tgt[0] + d * Math.cos(st.pitch) * Math.cos(st.yaw), tgt[1] + d * Math.sin(st.pitch), tgt[2] + d * Math.cos(st.pitch) * Math.sin(st.yaw));
       cam.lookAt(tgt[0], tgt[1], tgt[2]);
       rd.render(sc, cam);

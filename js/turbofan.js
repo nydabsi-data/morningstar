@@ -165,14 +165,13 @@
     host.dataset.ready = '1';
     host.innerHTML =
       '<div class="tf-top">' +
-        '<span class="tf-seg" role="group" aria-label="มุมมอง"><button type="button" class="gb-b" data-act="v3" aria-pressed="false">3D</button><button type="button" class="gb-b on" data-act="v2" aria-pressed="true">2D ตัดขวาง</button></span>' +
         '<button type="button" class="tf-master on" data-act="master" aria-pressed="true"><i></i>ENG MASTER <b>ON</b></button>' +
         '<button type="button" class="gb-b" data-act="snd" aria-pressed="false">เสียง: ปิด</button>' +
         '<label class="tf-volw" title="ความดัง"><span>ความดัง</span><input class="tf-vol" type="range" min="0" max="100" value="60" aria-label="ความดังของเสียง"></label>' +
         '<button type="button" class="gb-b on" data-act="lab" aria-pressed="true">ชื่อชิ้นส่วน</button>' +
       '</div>' +
       '<div class="tf-main">' +
-        '<div class="tf-stage"><canvas class="tf-cv" aria-label="ภาพตัดเครื่องยนต์ turbofan ที่กำลังทำงาน"></canvas><div class="tf-3d" hidden></div></div>' +
+        '<div class="tf-stage"><canvas class="tf-cv" aria-label="ภาพตัดเครื่องยนต์ turbofan ที่กำลังทำงาน"></canvas><div class="tf-3d" hidden></div><div class="tf-load">กำลังโหลดเครื่องยนต์ 3D…</div></div>' +
         '<div class="tf-lever"><div class="tf-rail" role="slider" tabindex="0" aria-label="คันเร่ง (thrust lever)" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">' +
           '<div class="tf-slot"></div>' +
           DET.map((d) => '<button type="button" class="tf-det" style="--p:' + d.p + '" data-p="' + d.p + '">' + d.k + '</button>').join('') +
@@ -282,8 +281,6 @@
         if (st.snd.on) st.snd.ctx.resume();
         sndBtn.classList.toggle('on', st.snd.on); sndBtn.setAttribute('aria-pressed', st.snd.on);
         sndBtn.textContent = st.snd.on ? 'เสียง: เปิด' : 'เสียง: ปิด';
-      } else if (act === 'v3' || act === 'v2') {
-        setView(act === 'v3' ? '3d' : '2d');
       } else if (act === 'lab') {
         st.labels = !st.labels; b.classList.toggle('on', st.labels); b.setAttribute('aria-pressed', st.labels);
       }
@@ -559,20 +556,19 @@
       if (st.v3p) return st.v3p;
       st.v3p = new Promise((ok, bad) => {
         if (window.MSTurbofan3D) return ok();
-        const s = document.createElement('script'); s.src = 'js/turbofan3d.js?v=1'; s.onload = ok; s.onerror = bad; document.head.appendChild(s);
+        const s = document.createElement('script'); s.src = 'js/turbofan3d.js?v=3'; s.onload = ok; s.onerror = bad; document.head.appendChild(s);
       }).then(() => window.MSTurbofan3D.create(box3, GEO)).then((v) => { st.v3 = v; return v; });
-      st.v3p.catch(() => { const b = host.querySelector('[data-act="v3"]'); b.disabled = true; b.title = 'ภาพ 3D ใช้ไม่ได้บนอุปกรณ์นี้ (ต้องมี WebGL และอินเทอร์เน็ต)'; setView('2d'); });
+      st.v3p.catch(() => setView('2d'));   // no WebGL / offline: the flat section view stands in
       return st.v3p;
     }
     function setView(v) {
       st.view = v;
       const on3 = v === '3d' && !!st.v3;
-      box3.hidden = !on3; cv.hidden = on3;
-      host.querySelectorAll('.tf-seg .gb-b').forEach((b) => { const me = b.dataset.act === (v === '3d' ? 'v3' : 'v2'); b.classList.toggle('on', me); b.setAttribute('aria-pressed', me); });
+      box3.hidden = !on3; cv.hidden = v === '3d'; host.querySelector('.tf-load').hidden = on3 || v !== '3d';
       if (v === '3d' && !st.v3) load3d().then(() => { if (st.view === '3d') setView('3d'); }).catch(() => {});
       st.dirty = true; kick();
     }
-    if (window.WebGLRenderingContext) setView('3d');
+    setView(window.WebGLRenderingContext ? '3d' : '2d');
     setLever(0); resize(); readouts(); kick();
     /* hooks for tests / other scripts */
     host._tf = { E, setLever, force: (on) => { st.force = on; kick(); }, run: (sec) => { for (let t = 0; t < sec; t += 1 / 60) stepEngine(E, 1 / 60); E.events.length = 0; readouts(); }, setView, view: () => st };

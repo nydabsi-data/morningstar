@@ -10,7 +10,7 @@
   'use strict';
 
   /* ---------- Content (loaded once, the first time a subject is opened) ---------- */
-  const CONTENT_V = '22';                       // bump after every edit of data/content.js
+  const CONTENT_V = '23';                       // bump after every edit of data/content.js
   let content = null, loadingP = null;
   function loadContent() {
     if (content) return Promise.resolve();
@@ -291,7 +291,7 @@
       planeP.then(() => window.MSPlane3D && window.MSPlane3D.mount(root)).catch(() => { /* offline */ });
     }
     if (root.querySelector('.nt-turbofan')) {
-      if (!fanP) fanP = lazy('js/turbofan.js?v=2', () => { fanP = null; });
+      if (!fanP) fanP = lazy('js/turbofan.js?v=3', () => { fanP = null; });
       fanP.then(() => window.MSTurbofan && window.MSTurbofan.mount(root)).catch(() => { /* offline */ });
     }
     if (!root.querySelector('.nt-globe')) return;

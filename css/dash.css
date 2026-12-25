@@ -826,3 +826,26 @@ svg tspan.arw-t { font-weight: 700; opacity: .75; }
   .tf-d { grid-column: span 2; }
   .tf-gv b, .tf-d b { font-size: 16px; }
 }
+/* 3D view of the turbofan (js/turbofan3d.js) */
+.tf-seg { display: inline-flex; gap: 4px; }
+.tf-cv[hidden], .tf-3d[hidden], .tf3-lab[hidden] { display: none; }
+.tf-3d { position: relative; line-height: normal; background: radial-gradient(ellipse at 50% 38%, #2A3B58, #111A2B 62%, #0A0F1A); }
+.tf3-cv { display: block; max-width: 100%; touch-action: none; cursor: grab; }
+.tf3-cv:active { cursor: grabbing; }
+.tf3-tools { position: absolute; top: 8px; right: 8px; z-index: 2; display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 6px; }
+.tf3-tools .gb-b { height: 30px; font-size: 12px; padding: 0 11px; background: rgba(18,26,42,.78); color: #DDE4EE; border-color: #3A465C; }
+.tf3-tools .gb-b.on { background: #DDE4EE; color: #1B2232; border-color: #DDE4EE; }
+.tf3-hint { position: absolute; left: 12px; bottom: 8px; font-size: 11px; color: rgba(214,224,240,.55); pointer-events: none; }
+.tf3-lab { position: absolute; inset: 0; pointer-events: none; z-index: 1; }
+.tf3-lab svg { position: absolute; left: 0; top: 0; width: 100%; height: 100%; overflow: visible; }
+.tf3-lab line { stroke: rgba(225,234,246,.75); stroke-width: 1.2; }
+.tf3-lab circle { fill: #7FE0FF; stroke: #0F1828; stroke-width: 1; }
+.tf3-tag { position: absolute; left: 0; top: 0; padding: 3px 8px 4px; border-radius: 8px; background: rgba(13,20,34,.84); border: 1px solid rgba(150,180,225,.35); color: #E9EEF6; font-size: 11px; line-height: 1.2; white-space: nowrap; box-shadow: 0 2px 6px rgba(0,0,0,.35); }
+.tf3-tag b { font-weight: 700; }
+.tf3-tag small { display: block; font-size: 10px; color: #9FB0C6; }
+@media (max-width: 600px) {
+  .tf3-tag small { display: none; }
+  .tf3-tag { font-size: 10px; padding: 2px 6px; }
+  .tf3-tools .gb-b { height: 28px; padding: 0 8px; font-size: 11px; }
+  .tf3-hint { display: none; }
+}

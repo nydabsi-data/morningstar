@@ -165,13 +165,14 @@
     host.dataset.ready = '1';
     host.innerHTML =
       '<div class="tf-top">' +
+        '<span class="tf-seg" role="group" aria-label="มุมมอง"><button type="button" class="gb-b" data-act="v3" aria-pressed="false">3D</button><button type="button" class="gb-b on" data-act="v2" aria-pressed="true">2D ตัดขวาง</button></span>' +
         '<button type="button" class="tf-master on" data-act="master" aria-pressed="true"><i></i>ENG MASTER <b>ON</b></button>' +
         '<button type="button" class="gb-b" data-act="snd" aria-pressed="false">เสียง: ปิด</button>' +
         '<label class="tf-volw" title="ความดัง"><span>ความดัง</span><input class="tf-vol" type="range" min="0" max="100" value="60" aria-label="ความดังของเสียง"></label>' +
         '<button type="button" class="gb-b on" data-act="lab" aria-pressed="true">ชื่อชิ้นส่วน</button>' +
       '</div>' +
       '<div class="tf-main">' +
-        '<div class="tf-stage"><canvas class="tf-cv" aria-label="ภาพตัดเครื่องยนต์ turbofan ที่กำลังทำงาน"></canvas></div>' +
+        '<div class="tf-stage"><canvas class="tf-cv" aria-label="ภาพตัดเครื่องยนต์ turbofan ที่กำลังทำงาน"></canvas><div class="tf-3d" hidden></div></div>' +
         '<div class="tf-lever"><div class="tf-rail" role="slider" tabindex="0" aria-label="คันเร่ง (thrust lever)" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">' +
           '<div class="tf-slot"></div>' +
           DET.map((d) => '<button type="button" class="tf-det" style="--p:' + d.p + '" data-p="' + d.p + '">' + d.k + '</button>').join('') +
@@ -199,7 +200,7 @@
     const phB = host.querySelector('.tf-phase b'), phS = host.querySelector('.tf-phase span');
     const V = {}; host.querySelectorAll('[data-v]').forEach((el) => { V[el.dataset.v] = el; });
     const bar = host.querySelector('.tf-bar i');
-    const st = { seen: true, force: false, labels: true, dirty: true, raf: 0, last: 0, cw: 0, ch: 0, dpr: 1, snd: null, frame: 0, phase: '' };
+    const st = { seen: true, force: false, labels: true, dirty: true, raf: 0, last: 0, cw: 0, ch: 0, dpr: 1, snd: null, frame: 0, phase: '', view: '2d', v3: null, v3p: null };
 
     /* dials */
     const A0 = 210, SW = 240, CX = 50, CY = 44, RR = 36;
@@ -281,6 +282,8 @@
         if (st.snd.on) st.snd.ctx.resume();
         sndBtn.classList.toggle('on', st.snd.on); sndBtn.setAttribute('aria-pressed', st.snd.on);
         sndBtn.textContent = st.snd.on ? 'เสียง: เปิด' : 'เสียง: ปิด';
+      } else if (act === 'v3' || act === 'v2') {
+        setView(act === 'v3' ? '3d' : '2d');
       } else if (act === 'lab') {
         st.labels = !st.labels; b.classList.toggle('on', st.labels); b.setAttribute('aria-pressed', st.labels);
       }
@@ -531,12 +534,12 @@
     /* loop */
     function tick(now) {
       st.raf = 0;
-      if (!host.isConnected) { if (st.snd) { try { st.snd.ctx.close(); } catch (e) { /* closed */ } } return; }
+      if (!host.isConnected) { if (st.snd) { try { st.snd.ctx.close(); } catch (e) { /* closed */ } } if (st.v3) st.v3.dispose(); return; }
       const dt = Math.min(0.1, st.last ? (now - st.last) / 1000 : 1 / 60); st.last = now;
       stepEngine(E, dt);
       const ev = E.events.splice(0);
       if (st.snd) { if (st.snd.on) ev.forEach(st.snd.event); st.snd.update(E); }
-      resize(); draw(dt);
+      if (st.view === '3d' && st.v3) st.v3.frame(E, dt, st.labels, ev); else { resize(); draw(dt); }
       if (++st.frame % 3 === 0 || st.dirty) readouts();
       st.dirty = false;
       kick();
@@ -550,10 +553,31 @@
     if (window.IntersectionObserver) new IntersectionObserver((es) => { st.seen = es[0].isIntersecting; if (!st.seen) st.last = 0; audioState(); kick(); }).observe(host);
     document.addEventListener('visibilitychange', () => { st.last = 0; audioState(); kick(); });
     if (window.ResizeObserver) new ResizeObserver(() => { st.dirty = true; kick(); }).observe(stage);
+    /* 3D view (js/turbofan3d.js + three.js from a CDN): shown by default once it loads; offline / no WebGL -> stays 2D */
+    const box3 = host.querySelector('.tf-3d');
+    function load3d() {
+      if (st.v3p) return st.v3p;
+      st.v3p = new Promise((ok, bad) => {
+        if (window.MSTurbofan3D) return ok();
+        const s = document.createElement('script'); s.src = 'js/turbofan3d.js?v=1'; s.onload = ok; s.onerror = bad; document.head.appendChild(s);
+      }).then(() => window.MSTurbofan3D.create(box3, GEO)).then((v) => { st.v3 = v; return v; });
+      st.v3p.catch(() => { const b = host.querySelector('[data-act="v3"]'); b.disabled = true; b.title = 'ภาพ 3D ใช้ไม่ได้บนอุปกรณ์นี้ (ต้องมี WebGL และอินเทอร์เน็ต)'; setView('2d'); });
+      return st.v3p;
+    }
+    function setView(v) {
+      st.view = v;
+      const on3 = v === '3d' && !!st.v3;
+      box3.hidden = !on3; cv.hidden = on3;
+      host.querySelectorAll('.tf-seg .gb-b').forEach((b) => { const me = b.dataset.act === (v === '3d' ? 'v3' : 'v2'); b.classList.toggle('on', me); b.setAttribute('aria-pressed', me); });
+      if (v === '3d' && !st.v3) load3d().then(() => { if (st.view === '3d') setView('3d'); }).catch(() => {});
+      st.dirty = true; kick();
+    }
+    if (window.WebGLRenderingContext) setView('3d');
     setLever(0); resize(); readouts(); kick();
     /* hooks for tests / other scripts */
-    host._tf = { E, setLever, force: (on) => { st.force = on; kick(); }, run: (sec) => { for (let t = 0; t < sec; t += 1 / 60) stepEngine(E, 1 / 60); E.events.length = 0; readouts(); } };
+    host._tf = { E, setLever, force: (on) => { st.force = on; kick(); }, run: (sec) => { for (let t = 0; t < sec; t += 1 / 60) stepEngine(E, 1 / 60); E.events.length = 0; readouts(); }, setView, view: () => st };
   }
 
-  window.MSTurbofan = { mount: (root) => (root || document).querySelectorAll('.nt-turbofan').forEach(mount) };
+  const GEO = { hub, coreTip, coreOut, nacIn, ROWS, VANES };
+  window.MSTurbofan = { mount: (root) => (root || document).querySelectorAll('.nt-turbofan').forEach(mount), geo: GEO };
 })();

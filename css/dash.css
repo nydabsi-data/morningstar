@@ -344,12 +344,10 @@ nav { flex: 1 1 auto; min-height: 120px; display: flex; flex-direction: column; 
 .subj-act { position: relative; z-index: 1; display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 14px; }
 .subj-act a { text-align: center; text-decoration: none; color: inherit; }
 .subj-act .btn-p { color: var(--on-pri); }
-.subj-act .btn-g { border: 1px solid #C9CCD3; background: #DCDEE3; color: var(--ink); }
-.subj-act .btn-g:hover { background: #CFD2D8; }
+#view .subj-act a.btn-g, .subj-act .btn-g { border: 0; background: linear-gradient(135deg, #6B6F79 0%, #3A3D45 55%, #1F2126 100%); color: #FFFFFF; box-shadow: 0 6px 16px rgba(20, 20, 25, .18); }
+.subj-act .btn-g:hover { background: linear-gradient(135deg, #6B6F79 0%, #3A3D45 55%, #1F2126 100%); filter: brightness(1.15); }
 #view .subj-act a.btn-p, .subj-act .btn-p { border: 1px solid #C9CCD3; background: #FFFFFF; color: #17181C; box-shadow: 0 4px 12px rgba(20, 20, 25, .10); }
 .subj-act .btn-p:hover { filter: none; background: #F6F7FA; }
-:root.dark .subj-act .btn-g { border-color: #4A4C55; background: #3A3C45; color: #F2F2F5; }
-:root.dark .subj-act .btn-g:hover { background: #454750; }
 
 /* ---------- Subject pages (js/study.js) ---------- */
 #view a.btn-p, #view a.btn-g { display: inline-block; text-decoration: none; text-align: center; }
@@ -670,7 +668,14 @@ nav { flex: 1 1 auto; min-height: 120px; display: flex; flex-direction: column; 
 .st-tcard b { font-size: 24px; letter-spacing: .3px; }
 .st-tcard small { color: var(--ink2); flex: 1; }
 .st-tcard i { font-style: normal; font-size: 13px; color: var(--ink2); }
-.st-tcard[data-id="avi-abbr"] { grid-column: -2 / -1; }
+/* aircraft topic: 2 big cards (Airbus, Boeing) over 3 equal cards (Turbofan, Cockpit, abbreviations) - no gaps */
+.st-topic { container-type: inline-size; }
+@container (min-width: 700px) {
+  .st-topic-cards:has(> [data-id="avi-abbr"]) { grid-template-columns: repeat(6, 1fr); }
+  .st-topic-cards:has(> [data-id="avi-abbr"]) > .st-tcard { grid-column: span 2; }
+  .st-topic-cards:has(> [data-id="avi-abbr"]) > [data-id="avi-airbus"], .st-topic-cards:has(> [data-id="avi-abbr"]) > [data-id="avi-boeing"] { grid-column: span 3; }
+}
+@container (min-width: 480px) and (max-width: 699px) { .st-tcard[data-id="avi-abbr"] { grid-column: 1 / -1; } }
 /* illustrated figures (atmosphere) */
 .nt-fig svg.fig-wide { width: 580px; }
 .nt-fig text.at-w { font-size: 12.5px; font-weight: 500; fill: #fff; paint-order: stroke; stroke: rgba(6, 12, 40, .45); stroke-width: 3px; }

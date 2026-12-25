@@ -224,16 +224,16 @@
 
   /* parts of the aircraft shown by the "ส่วนประกอบ" button: colour, English name, Thai name, what it does */
   const PART = {
-    slat: { c: '#7C9CBF', en: 'Slats', th: 'แสลต', s: 'ขอบหน้าปีก · เพิ่มแรงยกตอนบินช้า', d: 'แผ่นขอบหน้าปีก เลื่อนยื่นออกตอนขึ้นและลง ให้อากาศไหลเกาะปีกได้แม้มุมปะทะสูง จึงบินช้าได้โดยไม่ stall' },
-    flap: { c: '#8FB5A0', en: 'Flaps', th: 'แฟลป', s: 'ยื่นออกตอนขึ้น-ลง · แรงยกมากขึ้น', d: 'ขอบหลังปีกช่วงใน เลื่อนออกและกดลง เพิ่มพื้นที่และความโค้งของปีก แรงยกมากขึ้นที่ความเร็วต่ำ (แรงต้านก็เพิ่ม) ใช้ตอนขึ้นและลงจอด' },
-    ail: { c: '#D4A373', en: 'Ailerons', th: 'เอเลอรอน', s: 'ปลายปีก · เอียงซ้าย-ขวา (Roll)', d: 'ขอบหลังช่วงปลายปีก ขยับสวนกัน ข้างหนึ่งขึ้น อีกข้างลง ทำให้เครื่องเอียง (Roll) รอบแกนตามยาว' },
-    spoil: { c: '#A99DC6', en: 'Spoilers', th: 'สปอยเลอร์', s: 'ยกขึ้น · ลดแรงยก เบรกอากาศ', d: 'แผ่นบนปีกที่ยกตั้งขึ้น ลดแรงยกและเพิ่มแรงต้าน ใช้เป็น speed brake ช่วยเอเลอรอนเอียงเครื่อง และกดล้อติดพื้นหลังแตะ (ground spoiler)' },
-    vstab: { c: '#8DB7B3', en: 'Vertical stabilizer', th: 'แพนหางดิ่ง', s: 'ตายตัว · กันหัวส่าย', d: 'ส่วนตายตัวของหางตั้ง ทำให้หัวเครื่องไม่ส่ายซ้ายขวาเอง (เสถียรภาพทางทิศ)' },
-    rud: { c: '#DEC27F', en: 'Rudder', th: 'หางเสือ', s: 'pedal · หันหัว (Yaw)', d: 'ส่วนที่ขยับได้ท้ายแพนหางดิ่ง เหยียบ pedal เพื่อหันหัวซ้ายขวา (Yaw) รอบแกนตั้ง ใช้มากตอนลมขวางและตอนเครื่องยนต์ดับข้างเดียว' },
-    hstab: { c: '#A9B1BB', en: 'Horizontal stabilizer · Trim', th: 'แพนหางระดับ (THS)', s: 'กันหัวกระดก · ปรับมุมทั้งแผ่น = Trim', d: 'ทำให้หัวไม่กระดกขึ้นลงเอง Airbus ปรับมุมได้ทั้งแผ่น เรียกว่า THS ใช้ทำ Pitch Trim คือตั้งให้เครื่องบินนิ่งเองโดยไม่ต้องดันหรือดึง sidestick ค้างไว้' },
-    elev: { c: '#D3A3A8', en: 'Elevator', th: 'แพนลิฟต์', s: 'sidestick · เงย-ก้ม (Pitch)', d: 'ขอบหลังแพนหางระดับ ดึง sidestick แพนยกขึ้น หัวเงย ดันแพนลง หัวก้ม (Pitch) รอบแกนขวาง' }
+    slat: { c: '#7DB3FF', en: 'Slats', th: 'แสลต', s: 'ขอบหน้าปีก · เพิ่มแรงยกตอนบินช้า', d: 'แผ่นขอบหน้าปีก เลื่อนยื่นออกตอนขึ้นและลง ให้อากาศไหลเกาะปีกได้แม้มุมปะทะสูง จึงบินช้าได้โดยไม่ stall' },
+    flap: { c: '#5FD6A8', en: 'Flaps', th: 'แฟลป', s: 'ยื่นออกตอนขึ้น-ลง · แรงยกมากขึ้น', d: 'ขอบหลังปีกช่วงใน เลื่อนออกและกดลง เพิ่มพื้นที่และความโค้งของปีก แรงยกมากขึ้นที่ความเร็วต่ำ (แรงต้านก็เพิ่ม) ใช้ตอนขึ้นและลงจอด' },
+    ail: { c: '#FFA970', en: 'Ailerons', th: 'เอเลอรอน', s: 'ปลายปีก · เอียงซ้าย-ขวา (Roll)', d: 'ขอบหลังช่วงปลายปีก ขยับสวนกัน ข้างหนึ่งขึ้น อีกข้างลง ทำให้เครื่องเอียง (Roll) รอบแกนตามยาว' },
+    spoil: { c: '#B79DFF', en: 'Spoilers', th: 'สปอยเลอร์', s: 'ยกขึ้น · ลดแรงยก เบรกอากาศ', d: 'แผ่นบนปีกที่ยกตั้งขึ้น ลดแรงยกและเพิ่มแรงต้าน ใช้เป็น speed brake ช่วยเอเลอรอนเอียงเครื่อง และกดล้อติดพื้นหลังแตะ (ground spoiler)' },
+    vstab: { c: '#5ED0D8', en: 'Vertical stabilizer', th: 'แพนหางดิ่ง', s: 'ตายตัว · กันหัวส่าย', d: 'ส่วนตายตัวของหางตั้ง ทำให้หัวเครื่องไม่ส่ายซ้ายขวาเอง (เสถียรภาพทางทิศ)' },
+    rud: { c: '#FFD45E', en: 'Rudder', th: 'หางเสือ', s: 'pedal · หันหัว (Yaw)', d: 'ส่วนที่ขยับได้ท้ายแพนหางดิ่ง เหยียบ pedal เพื่อหันหัวซ้ายขวา (Yaw) รอบแกนตั้ง ใช้มากตอนลมขวางและตอนเครื่องยนต์ดับข้างเดียว' },
+    hstab: { c: '#A3B5E0', en: 'Horizontal stabilizer · Trim', th: 'แพนหางระดับ (THS)', s: 'กันหัวกระดก · ปรับมุมทั้งแผ่น = Trim', d: 'ทำให้หัวไม่กระดกขึ้นลงเอง Airbus ปรับมุมได้ทั้งแผ่น เรียกว่า THS ใช้ทำ Pitch Trim คือตั้งให้เครื่องบินนิ่งเองโดยไม่ต้องดันหรือดึง sidestick ค้างไว้' },
+    elev: { c: '#FF8FBA', en: 'Elevator', th: 'แพนลิฟต์', s: 'sidestick · เงย-ก้ม (Pitch)', d: 'ขอบหลังแพนหางระดับ ดึง sidestick แพนยกขึ้น หัวเงย ดันแพนลง หัวก้ม (Pitch) รอบแกนขวาง' }
   };
-  const grad = (c) => 'background:' + c;   // minimal: flat colour dots
+  const grad = (c) => 'background:linear-gradient(135deg,color-mix(in srgb,' + c + ' 55%,#fff),' + c + ')';   // pastel dot with a soft sheen
   const PART_TIP = 'ทริคจำ: Aileron = Roll · Elevator = Pitch · Rudder = Yaw ส่วน Trim คือการตั้งให้เครื่องทรงตัวเองโดยไม่ต้องออกแรงค้าง Airbus ไม่มี trim tab แต่ใช้ THS ทั้งแผ่นสำหรับ Pitch trim และมี Rudder trim สำหรับ Yaw';
 
   function buildGL(T, m, lv) {
@@ -358,8 +358,8 @@
       const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(pos, 3)); g.setIndex(idx); return g;
     };
     const patch = (P, f0, f1, p0, p1, k, nrm, area) => {   // area = fixed surface: soft fill in parts mode only, no seam
-      const fm = fillM[k] || (fillM[k] = ovM({ vertexColors: true, opacity: area ? 0.28 : 0.8 }));
-      const cD = new T.Color(PART[k].c), cL = cD.clone().lerp(new T.Color(0xFFFFFF), 0.18), cE = cD.clone().multiplyScalar(0.94);   // minimal: only a hint of shading across the panel
+      const fm = fillM[k] || (fillM[k] = ovM({ vertexColors: true, opacity: area ? 0.34 : 0.9 }));
+      const cD = new T.Color(PART[k].c), cL = cD.clone().lerp(new T.Color(0xFFFFFF), 0.35), cE = cD.clone().multiplyScalar(0.9);   // lively pastel: soft light-to-colour gradient across the panel
       [1, -1].forEach((s) => {
         const NF = 12, NQ = 4, pos = [], idx = [], ring = [];
         const at = (i, j) => P(f0 + (f1 - f0) * i / NF, p0 + (p1 - p0) * j / NQ, s);
@@ -502,11 +502,20 @@
     });
     /* cabin windows (skip where a door is) */
     const busy = doors.concat(exits).map((s) => [s - 0.35, s + 1.15]);
+    /* real window size and pitch per type (m): the A220 and A350 have notably big windows, the A350 also a wider pitch.
+       Each window = light grey rubber seal, then glass that reflects the sky (lighter at the top, dark lower down) and a soft highlight. */
+    const WIN = { a220: [0.27, 0.4, 0.56], a350: [0.28, 0.44, 0.64], a35k: [0.28, 0.44, 0.64], a380: [0.25, 0.37, 0.53], a330: [0.24, 0.35, 0.53] }[m.id] || [0.23, 0.33, 0.53];
     const row = (a, from, to) => sides.forEach((sd) => {
-      for (let s = from; s < to; s += 0.53) {
+      const ww = WIN[0], wh = WIN[1];
+      for (let s = from; s < to; s += WIN[2]) {
         if (busy.some((q) => s > q[0] && s < q[1])) continue;
-        const b = box(s, s + 0.27, a - dA(0.2), a + dA(0.2), sd);
-        g.fillStyle = '#1B2432'; rr(b[0], b[1], b[2], b[3], Math.min(b[2], b[3]) * 0.45); g.fill();
+        let b = box(s - 0.035, s + ww + 0.035, a - dA(wh / 2 + 0.035), a + dA(wh / 2 + 0.035), sd);
+        g.fillStyle = '#C3C9D1'; rr(b[0], b[1], b[2], b[3], Math.min(b[2], b[3]) * 0.42); g.fill();
+        b = box(s, s + ww, a - dA(wh / 2), a + dA(wh / 2), sd);
+        const yT = V(sd(a - dA(wh / 2))), yB = V(sd(a + dA(wh / 2))), gl = g.createLinearGradient(0, yT, 0, yB);
+        gl.addColorStop(0, '#6F8299'); gl.addColorStop(0.35, '#2C3A4D'); gl.addColorStop(1, '#141B25');
+        g.fillStyle = gl; rr(b[0], b[1], b[2], b[3], Math.min(b[2], b[3]) * 0.42); g.fill();
+        g.fillStyle = 'rgba(255,255,255,0.22)'; const hb = box(s + ww * 0.18, s + ww * 0.42, a - dA(wh * 0.36), a - dA(wh * 0.12), sd); rr(hb[0], hb[1], hb[2], hb[3], Math.min(hb[2], hb[3]) * 0.5); g.fill();
       }
     });
     row(aw, nose + 2.2, L - tail * 0.55);
@@ -521,20 +530,37 @@
     const MK = m.mask ? [0.6, 0.46, 0.38, 0.19] : null;    // A350 mask: centre x, centre y, half length, half height (rounded box)
     g.strokeStyle = '#D9DDE3'; g.lineWidth = 2; g.beginPath(); g.moveTo(U(m.d * (m.d > 5 ? 0.33 : 0.25)), 0); g.lineTo(U(m.d * (m.d > 5 ? 0.33 : 0.25)), HH); g.stroke();   // radome seam
     const W1 = Math.ceil(U(Math.min(L, m.d * 1.1))) + 1, img = g.getImageData(0, 0, W1, HH), px = img.data;
-    for (let iy = 0; iy < HH; iy++) {
-      const a = (iy + 0.5) / HH * 2 * Math.PI, ca = Math.cos(a), sa = Math.sin(a);
-      for (let ix = 0; ix < W1; ix++) {
-        const s = (ix + 0.5) / W * L, p = prof(s), yn = (p[0] + ca * p[1]) / H, sd = s / m.d, zd = sa * p[2] / m.d;
-        let col = null;
-        if (MK && Math.pow((sd - MK[0]) / MK[2], 4) + Math.pow((yn - MK[1]) / MK[3], 4) < 1) col = [20, 22, 27];
-        if (yn > CK.yb && yn < CK.yt) {
-          const t = (yn - CK.yb) / (CK.yt - CK.yb);
-          for (let k = 0; k < 3; k++) {
-            const w = CK.w[k];
-            if (sd > w[0] + w[2] * t && sd < w[1] + w[3] * t && (k || Math.abs(zd) > 0.028)) { col = [Math.round(24 + 40 * t), Math.round(33 + 46 * t), Math.round(48 + 58 * t)]; break; }
+    /* colour of the skin at (s, angle) or null = leave the paint; sampled 3x3 per texel so pane edges come out smooth */
+    const ckAt = (s, a) => {
+      const p = prof(s), yn = (p[0] + Math.cos(a) * p[1]) / H, sd = s / m.d, zd = Math.sin(a) * p[2] / m.d;
+      let col = null;
+      if (MK && Math.pow((sd - MK[0]) / MK[2], 4) + Math.pow((yn - MK[1]) / MK[3], 4) < 1) col = [20, 22, 27];
+      if (yn > CK.yb && yn < CK.yt) {
+        const t = (yn - CK.yb) / (CK.yt - CK.yb);
+        for (let k = 0; k < 3; k++) {
+          const w = CK.w[k], x0 = w[0] + w[2] * t, x1 = w[1] + w[3] * t;
+          if (sd > x0 && sd < x1 && (k || Math.abs(zd) > 0.028)) {
+            /* black gasket round every pane, glass that reflects the sky at the top, one soft diagonal glare band per pane,
+               and the parked wiper along the bottom of the windscreen */
+            const ey = Math.min(t, 1 - t) * (CK.yt - CK.yb) * H / m.d, ex = Math.min(sd - x0, x1 - sd, k ? 9 : Math.abs(zd) - 0.028);
+            if (Math.min(ex, ey) < 0.011) return [12, 14, 18];
+            const u = (sd - x0) / (x1 - x0) + (t - 0.5) * 0.45, gl = Math.max(0, 1 - Math.abs(u - 0.58) / 0.09) * 30;
+            col = [20 + 70 * t * t + gl, 28 + 82 * t * t + gl, 42 + 98 * t * t + gl];
+            if (!k && t < 0.09 && t > 0.035 && sd > x0 + 0.05 && sd < x0 + 0.05 + (x1 - x0) * 0.5) col = [70, 74, 82];
+            return col;
           }
         }
-        if (col) { const o = (iy * W1 + ix) * 4; px[o] = col[0]; px[o + 1] = col[1]; px[o + 2] = col[2]; }
+      }
+      return col;
+    };
+    for (let iy = 0; iy < HH; iy++) {
+      for (let ix = 0; ix < W1; ix++) {
+        const o = (iy * W1 + ix) * 4; let r = 0, gg = 0, bb = 0, hit = 0;
+        for (let sy = 0; sy < 3; sy++) for (let sx = 0; sx < 3; sx++) {
+          const c0 = ckAt((ix + (sx + 0.5) / 3) / W * L, (iy + (sy + 0.5) / 3) / HH * 2 * Math.PI);
+          if (c0) { r += c0[0]; gg += c0[1]; bb += c0[2]; hit++; } else { r += px[o]; gg += px[o + 1]; bb += px[o + 2]; }
+        }
+        if (hit) { px[o] = Math.round(r / 9); px[o + 1] = Math.round(gg / 9); px[o + 2] = Math.round(bb / 9); }
       }
     }
     g.putImageData(img, 0, 0);

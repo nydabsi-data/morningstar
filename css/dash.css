@@ -906,11 +906,14 @@ svg tspan.arw-t { font-weight: 700; opacity: .75; }
 .ck-stage { position: relative; border-radius: 14px; overflow: hidden; background: #0E131B; min-height: 180px; }
 .ck-3d canvas { display: block; width: 100%; touch-action: none; cursor: grab; }
 .ck-load { padding: 70px 16px; text-align: center; color: #C9D3E0; font-size: 13px; }
-.ck-tip { position: absolute; z-index: 3; pointer-events: none; padding: 4px 9px; border-radius: 8px; background: rgba(13,20,34,.9); border: 1px solid rgba(150,180,225,.35); color: #E9EEF6; font-size: 11.5px; white-space: nowrap; }
+.ck-tip { position: absolute; z-index: 3; pointer-events: none; padding: 5px 9px; border-radius: 8px; background: rgba(13,20,34,.92); border: 1px solid rgba(150,180,225,.35); color: #E9EEF6; font-size: 11.5px; max-width: 240px; line-height: 1.35; }
+.ck-tip b { display: block; font-weight: 700; white-space: nowrap; }
+.ck-tip span { display: block; margin-top: 2px; color: #B9C4D4; font-size: 11px; }
 .ck-thr { position: absolute; right: 8px; bottom: 8px; z-index: 2; display: flex; align-items: center; gap: 3px; padding: 4px; border-radius: 10px; background: rgba(13,20,34,.82); border: 1px solid rgba(150,180,225,.3); }
 .ck-thr span { padding: 0 6px; font-size: 10.5px; font-weight: 700; letter-spacing: .06em; color: #9FB0C6; }
 .ck-thr button { height: 26px; padding: 0 8px; border-radius: 7px; border: 1px solid #3A465C; background: #1A2332; color: #E9EEF6; font: inherit; font-size: 11px; font-weight: 700; cursor: pointer; }
 .ck-thr button:hover { border-color: #7FD3FF; }
+.ck-thr button.on { border-color: #7FD3FF; background: #22344C; }
 .ck-done { position: absolute; left: 50%; top: 14px; transform: translateX(-50%); z-index: 3; max-width: calc(100% - 24px); padding: 10px 14px; border-radius: 12px; background: rgba(10,30,20,.9); border: 1px solid #2ED16B; color: #E9F7EE; text-align: center; }
 .ck-done b { display: block; font-size: 15px; color: #6CF29C; }
 .ck-done span { font-size: 12px; }
@@ -944,7 +947,9 @@ svg tspan.arw-t { font-weight: 700; opacity: .75; }
   .ck-view select { min-width: 0; height: 32px; font-size: 12px; }
   .ck-top .gb-b, .ck-seg button { font-size: 11.5px; }
   .ck-thr { left: 8px; right: 8px; justify-content: space-between; }
-  .ck-thr button { flex: 1; }
+  .ck-thr button { flex: 1; min-width: 0; padding: 0 4px; }
+  .ck-thr span { padding: 0 3px; }
+  .ck-thr button[data-split] { flex: 1.6; }
   .ck-ndm button { width: 22px; height: 22px; left: -11px; top: -11px; font-size: 11.5px; }
   .ck-nav .gb-b { flex: 1; }
 }

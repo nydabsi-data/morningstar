@@ -3,7 +3,10 @@
    canvas textures (three.js 0.160 from a CDN, no add-ons): clickable overhead / pedestal / FCU controls, six live
    display units, a step-by-step flow from cold & dark to take-off and a numbered "read the ND" explainer.
    Teaching model only: times are shortened (IR align, APU, engine start, take-off roll) and every number is rounded.
-   Waypoint names and frequencies are made up. */
+   Waypoint names and frequencies are made up.
+   SOUNDS: control sounds are single takes cut from Freesound CC0 1.0 recordings (ids 879759, 795663, 700985, 637863, 512502,
+   877301, 643563, 788043, 188194, 815493, 556633, 818295, 588466, 609534, 378085) in audio/sfx; engine audio: Freesound 322178
+   by ikbenraar, CC0 1.0 (audio/engine-start-idle.mp3). Alerts and a few small events are synthesized here. */
 (function () {
   'use strict';
   const THREE_URL = 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
@@ -47,22 +50,28 @@
     { id: 'hdg', p: 'fcu', k: 'fk', x: -0.12, y: -0.028, n: 'FCU HDG', pos: ['managed', 'selected'] },
     { id: 'alt', p: 'fcu', k: 'fk', x: 0.12, y: -0.028, n: 'FCU ALT', pos: ['100', '5000', '10000', '15000'] },
     { id: 'vs', p: 'fcu', k: 'fk', x: 0.32, y: -0.028, n: 'FCU V/S', pos: ['managed', 'selected'] },
-    { id: 'thr', p: 'ped', k: 'lv', x: 0, y: 0, n: 'THRUST LEVERS', pos: ['IDLE', 'CL', 'FLX/MCT', 'TOGA'], ys: [0.07, 0.19, 0.26, 0.33] },
-    { id: 'flap', p: 'ped', k: 'lv', x: 0.165, y: 0, n: 'FLAPS', pos: ['0', '1', '2', '3', 'FULL'], ys: [0.33, 0.28, 0.23, 0.18, 0.13] },
-    { id: 'splr', p: 'ped', k: 'lv', x: -0.165, y: 0.27, n: 'SPEED BRAKE', pos: ['RET', 'ARM'] },
-    { id: 'm1', p: 'ped', k: 'tg', x: -0.11, y: -0.1, n: 'ENG MASTER 1', lab: 'MASTER 1', pos: ['OFF', 'ON'], big: 1 },
-    { id: 'm2', p: 'ped', k: 'tg', x: -0.03, y: -0.1, n: 'ENG MASTER 2', lab: 'MASTER 2', pos: ['OFF', 'ON'], big: 1 },
-    { id: 'mode', p: 'ped', k: 'kn', x: 0.1, y: -0.1, n: 'ENG MODE', pos: ['CRANK', 'NORM', 'IGN/START'], v: 1, ang: [0.75, 0, -0.75] },
-    { id: 'park', p: 'ped', k: 'kn', x: 0.1, y: -0.33, n: 'PARKING BRAKE', pos: ['OFF', 'ON'], v: 1, ang: [0.8, -0.8] },
-    { id: 'gear', p: 'mip', k: 'lv', x: 0.29, y: -0.1, n: 'LANDING GEAR', pos: ['DOWN', 'UP'], ys: [-0.125, -0.065] }
+    /* pedestal (local y = forward): thrust quadrant on an arc round a pivot under the panel, detent angles in degrees */
+    { id: 'thr', p: 'ped', k: 'lv', x: 0, y: 0.05, n: 'THRUST LEVERS', pos: ['IDLE', 'CL', 'FLX/MCT', 'TOGA'], ang: [-24, -4, 9, 22], th: 'คันเร่ง 2 คัน ลากไปตามร่อง: IDLE · CL (ไต่) · FLX/MCT (วิ่งขึ้นแบบลดแรง) · TOGA (แรงขับสูงสุด) · ลากต่ำกว่า IDLE = ถอยแรงขับ (REV) ใช้ตอนลงจอด' },
+    { id: 'rev', p: 'ped', k: 'vx', x: 0, y: 0.05, n: 'REVERSE LATCH', pos: ['STOW', 'REV'], th: 'คันยกถอยแรงขับหน้าคันเร่ง ยกได้เฉพาะคันเร่งอยู่ IDLE และอยู่บนพื้น' },
+    { id: 'flap', p: 'ped', k: 'lv', x: 0.178, y: 0, n: 'FLAPS', pos: ['0', '1', '2', '3', 'FULL'], ys: [0.15, 0.1, 0.05, 0, -0.05], th: 'คันแฟลป: ต้องยกด้ามขึ้นก่อนแล้วเลื่อนเข้าช่อง 0 / 1 / 2 / 3 / FULL · วิ่งขึ้นใช้ 1+F' },
+    { id: 'splr', p: 'ped', k: 'lv', x: -0.178, y: 0, n: 'SPEED BRAKE', pos: ['RET', 'ARM', '1/2', 'FULL'], ys: [0.15, 0.15, 0.075, 0], th: 'คันสปอยเลอร์: ดึงขึ้น = ARM (กางเองตอนแตะพื้นหรือยกเลิกวิ่งขึ้น) · ดึงถอยหลัง = กางสปอยเลอร์ช่วยชะลอ' },
+    { id: 'ths', p: 'ped', k: 'whl', x: 0, y: 0.02, n: 'PITCH TRIM', pos: [], th: 'ล้อปรับ trim หัวเครื่อง (THS) อยู่ข้างคันเร่งทั้งสองฝั่ง หมุนขึ้นลงด้วยการลาก ตั้งค่าตามหน้า PERF ก่อนวิ่งขึ้น' },
+    { id: 'm1', p: 'ped', k: 'tg', x: -0.1, y: -0.185, n: 'ENG MASTER 1', lab: 'MASTER 1', pos: ['OFF', 'ON'], big: 1, th: 'สวิตช์เปิดเชื้อเพลิงและจุดระเบิดเครื่องยนต์ 1 ต้องดึงก้านขึ้นก่อนโยก' },
+    { id: 'm2', p: 'ped', k: 'tg', x: -0.03, y: -0.185, n: 'ENG MASTER 2', lab: 'MASTER 2', pos: ['OFF', 'ON'], big: 1, th: 'สวิตช์เปิดเชื้อเพลิงและจุดระเบิดเครื่องยนต์ 2 ต้องดึงก้านขึ้นก่อนโยก' },
+    { id: 'mode', p: 'ped', k: 'kn', x: 0.1, y: -0.185, n: 'ENG MODE', pos: ['CRANK', 'NORM', 'IGN/START'], v: 1, ang: [0.75, 0, -0.75], th: 'โหมดเครื่องยนต์: IGN/START = เตรียมสตาร์ต · NORM = บินปกติ · CRANK = หมุนเครื่องโดยไม่จุดระเบิด' },
+    { id: 'rud', p: 'ped', k: 'rk', x: -0.07, y: -0.495, n: 'RUD TRIM', pos: [], th: 'ปุ่มหมุน trim หางเสือ (rudder) ซ้าย/ขวา ตัวเลขบอกองศา · ปกติวิ่งขึ้นที่ 0' },
+    { id: 'park', p: 'ped', k: 'pk', x: 0.07, y: -0.495, n: 'PARKING BRAKE', pos: ['OFF', 'ON'], v: 1, th: 'เบรกจอด: ดึงขึ้นแล้วบิดตามเข็ม = ON · ต้องปลด (OFF) ก่อนวิ่งขึ้น' },
+    { id: 'gear', p: 'mip', k: 'lv', x: 0.29, y: -0.1, n: 'LANDING GEAR', pos: ['DOWN', 'UP'], ys: [-0.125, -0.065], th: 'คันล้อ: ลากขึ้น = เก็บล้อ (ทำได้เมื่อลอยพ้นพื้นแล้ว) · ไฟเขียว = ล้อล็อกลง · ไฟแดง UNLK = ล้อกำลังเคลื่อน' }
   ];
+  /* things you can grab that are not on a panel: the sidesticks */
+  const TIPS = { stkL: ['SIDESTICK (CAPT)', 'คันบังคับข้างตัว ลากขึ้นลงซ้ายขวาเพื่อดูการทำงาน ปล่อยแล้วสปริงคืนกลาง · ตอนวิ่งขึ้นดึงกลับที่ VR เพื่อเงยหัว'], stkR: ['SIDESTICK (F/O)', 'คันบังคับข้างตัวของนักบินผู้ช่วย'] };
   const CTL_BY = {}; CTL.forEach((d) => { CTL_BY[d.id] = d; });
   /* section boxes painted on the panels: panel, x0, y0, x1, y1, title */
   const SECT = [
     ['ovh', -0.52, 0.15, -0.2, 0.36, 'ADIRS'], ['ovh', -0.15, 0.15, 0.15, 0.36, 'AIR COND'], ['ovh', 0.2, 0.15, 0.52, 0.36, 'APU'],
     ['ovh', -0.52, -0.08, -0.2, 0.11, 'ELEC'], ['ovh', -0.16, -0.08, 0.16, 0.11, 'FUEL'], ['ovh', 0.2, -0.08, 0.52, 0.11, 'SIGNS'],
     ['ovh', -0.52, -0.37, 0.52, -0.15, 'EXT LT'],
-    ['ped', -0.2, -0.2, 0.2, -0.01, 'ENG'], ['ped', -0.2, -0.43, 0.2, -0.24, '']
+    ['ped', -0.22, -0.255, 0.22, -0.115, 'ENG'], ['ped', -0.235, -0.54, 0.235, -0.27, '']
   ];
 
   /* ---------- the flow: need = [control, value] pairs, wait = extra condition (systems spooling) ---------- */
@@ -90,7 +99,7 @@
     mip: { a: [-0.15, 0.8, -0.88], z: 1.45, n: 'จอแสดงผล (Displays)' },
     ovh: { a: [0, 1.74, -0.16], z: 1.15, n: 'แผงเพดาน (Overhead)' },
     fcu: { a: [0, 1.065, -0.8], z: 2.5, n: 'FCU (Glareshield)' },
-    ped: { a: [0, 0.5, -0.34], z: 1.55, n: 'คันเร่ง (Pedestal)' },
+    ped: { a: [0, 0.47, -0.27], z: 1.55, n: 'คันเร่ง (Pedestal)' },
     out: { a: [-0.5, 1.18, -20], z: 0.95, n: 'นอกกระจก' }
   };
   const PZ = { ovh: 1.75, ped: 1.8, fcu: 2.6, mip: 1.4 };
@@ -107,12 +116,27 @@
   ];
 
   /* ---------- systems model ---------- */
-  const IDLE_N1 = 19.5, IDLE_N2 = 58.5, DETN1 = [IDLE_N1, 85, 93, 98];
+  const IDLE_N1 = 19.5, IDLE_N2 = 58.5;
+  /* thrust lever angle (degrees on the quadrant arc) → commanded N1, continuous between the detents */
+  const TLA_DET = [-24, -4, 9, 22], TLA_REV = -40;
+  const TLA_N1 = [[-24, IDLE_N1], [-4, 85], [9, 93], [22, 98]];
+  function n1Cmd(a) {
+    if (a < -24) return IDLE_N1 + (72 - IDLE_N1) * clamp((-24 - a) / 16, 0, 1);   // reverse range: idle reverse → full reverse
+    for (let i = 1; i < TLA_N1.length; i++) if (a <= TLA_N1[i][0]) { const [a0, n0] = TLA_N1[i - 1], [a1, n1] = TLA_N1[i]; return n0 + (n1 - n0) * (a - a0) / (a1 - a0); }
+    return 98;
+  }
+  const detOf = (a) => a >= 20 ? 3 : a >= 7 ? 2 : a >= -6 ? 1 : 0;
+  /* critically damped spring, solved exactly so any frame step is stable: x → goal with no overshoot */
+  function spring(x, v, goal, w, dt) {
+    const e = Math.exp(-w * dt), d = x - goal, c = v + w * d;
+    return [goal + (d + c * dt) * e, (v - w * c * dt) * e];
+  }
   const newEng = () => ({ phase: 'off', lit: false, n1: 0, n2: 0, egt: 15, ff: 0, av: 0 });
   function freshState() {
     const c = {}; CTL.forEach((d) => { c[d.id] = d.v || 0; });
     return { c, apuN: 0, apuEgt: 15, apuFlap: 0, apuAv: false, align: [0, 0, 0], alT: [-99, -99, -99], eng: [newEng(), newEng()], v: 0, dist: 0, pitch: 0, alt: 0, vs: 0, air: false, rot: false, posClimb: false, gearT: 0, gearUp: false, t: 0, cfgWarn: false, du: [0, 0, 0, 0, 0, 0], duOn: [0, 0, 0, 0, 0, 0],
-      sel: { spd: 160, hdg: 90, vs: 1200 }, prev: { spd: 0, hdg: 0, vs: 0 } };
+      sel: { spd: 160, hdg: 90, vs: 1200 }, prev: { spd: 0, hdg: 0, vs: 0 }, ths: 0, rudT: 0, stk: { x: 0, y: 0 },
+      tla: [-24, -24], tlv: [0, 0], tlg: [-24, -24], tlw: 9, revOn: false };
   }
   const acOn = (S) => !!((S.apuAv && S.c.apuG) || S.eng[0].phase === 'run' || S.eng[1].phase === 'run');
   const dcOn = (S) => !!(S.c.bat1 || S.c.bat2 || acOn(S));
@@ -126,8 +150,9 @@
     else if ((E.phase === 'off' || E.phase === 'stop') && canStart) { E.phase = 'start'; E.lit = false; }
     if (E.av > 0) E.av -= dt;
     if (E.phase === 'run') {
-      const tgt = DETN1[lever], d = tgt - E.n1, rate = d > 0 ? 0.12 + 1.2 * Math.pow(E.n1 / 100, 2) : 0.5;
-      E.n1 += clamp(d * rate * dt, -12 * dt, 16 * dt);
+      /* spool-up is slow at low N1 and quickens as the core speeds up (about 7 s IDLE → TOGA); spool-down is quicker */
+      const tgt = lever, d = tgt - E.n1, rate = d > 0 ? 0.1 + 0.7 * Math.pow(E.n1 / 100, 2) : 0.45;
+      E.n1 += clamp(d * rate * dt, -12 * dt, 14 * dt);
       const f = clamp((E.n1 - IDLE_N1) / (98 - IDLE_N1), 0, 1.05);
       E.n2 += (IDLE_N2 + (E.n1 - IDLE_N1) * (99 - IDLE_N2) / (98 - IDLE_N1) - E.n2) * k(0.35);
       E.egt += (430 + 470 * Math.pow(f, 1.25) + Math.max(0, d) * 1.3 - E.egt) * k(1.6);
@@ -135,9 +160,9 @@
     } else if (E.phase === 'start') {
       if (!E.lit) {
         if (!canStart) { E.phase = 'stop'; return; }   // start air lost before light-off: the start stops
-        E.n2 += (25 - E.n2) * k(4.5);
+        E.n2 += (25 - E.n2) * k(7.5);   // starter: ignition at 16 % N2, light-off a few seconds later
         E.egt += (15 + E.n2 * 0.6 - E.egt) * k(3);
-        if (E.n2 >= 16) E.lit = true;
+        E.ign = E.n2 >= 16; if (E.n2 >= 19) E.lit = true;
       } else {
         E.n2 += clamp((IDLE_N2 + 0.6 - E.n2) * 0.22, 1.1, 5) * dt;
         E.ff += ((E.n2 < 50 ? 260 : 300) - E.ff) * k(0.6);
@@ -147,7 +172,7 @@
       E.n1 += (n1t - E.n1) * k(1.5);
       if (E.lit && E.n2 >= IDLE_N2 - 0.3) { E.phase = 'run'; E.av = 10; }
     } else {
-      E.n1 += -E.n1 * k(4); E.n2 += -E.n2 * k(5); E.egt += (15 - E.egt) * k(9); E.ff = 0;
+      E.n1 += -E.n1 * k(5); E.n2 += -E.n2 * k(6); E.egt += (15 - E.egt) * k(9); E.ff = 0;
       if (E.phase === 'stop' && E.n2 < 0.4) E.phase = 'off';
     }
   }
@@ -167,8 +192,13 @@
       if (was < ALIGN_T && S.align[i] >= ALIGN_T) S.alT[i] = S.t;
     }
     const can = c.mode === 2 && bleed(S) && dc;
-    stepEng(S.eng[0], dt, c.m1 === 1 && dc, can, c.thr);
-    stepEng(S.eng[1], dt, c.m2 === 1 && dc, can, c.thr);
+    /* thrust levers: each angle chases its goal (the pointer while dragging, a detent after a THR button) on a critically damped spring */
+    if (!c.rev) S.tlg = S.tlg.map((g) => Math.max(g, TLA_DET[0]));   // latch down: no reverse range
+    for (let i = 0; i < 2; i++) { const r = spring(S.tla[i], S.tlv[i], S.tlg[i], S.tlw, dt); S.tla[i] = r[0]; S.tlv[i] = r[1]; }
+    c.thr = detOf(Math.max(S.tlg[0], S.tlg[1]));
+    S.revOn = !S.air && c.rev && Math.min(S.tla[0], S.tla[1]) < -26;
+    stepEng(S.eng[0], dt, c.m1 === 1 && dc, can, n1Cmd(S.tla[0]));
+    stepEng(S.eng[1], dt, c.m2 === 1 && dc, can, n1Cmd(S.tla[1]));
     /* display units: E/WD runs on DC (battery), the others need AC; each boots with a short self test */
     const ac = acOn(S);
     for (let i = 0; i < 6; i++) {
@@ -184,15 +214,17 @@
     S.cfgWarn = !S.air && c.thr >= 2 && (c.flap === 0 || c.park === 1) && (S.eng[0].phase === 'run' || S.eng[1].phase === 'run');
     if (!S.air) {
       if (c.park) S.v = 0;
-      else S.v = Math.max(0, S.v + (3.0 * f - (f < 0.06 ? 0.35 : 0.02)) * dt);
+      else if (S.revOn) S.v = Math.max(0, S.v - (0.6 + 2.4 * f + (c.splr >= 1 ? 0.8 : 0)) * dt);   // reverse thrust (+ ground spoilers) slow the aircraft
+      else S.v = Math.max(0, S.v + (3.0 * f - (f < 0.06 ? 0.35 : 0.02) - (c.splr >= 2 ? 0.25 : 0)) * dt);
       S.dist += S.v * dt;
-      if (kt >= VR) S.rot = true;
+      if (kt >= VR || (kt >= VR - 10 && S.stk.y > 0.35)) S.rot = true;   // auto rotation at VR, or pull the sidestick back a little earlier
       if (S.rot) S.pitch = Math.min(15, S.pitch + 2.8 * dt);
       if (S.pitch >= 9 && kt >= VR + 4) S.air = true;
     } else {
       S.v = Math.min(88, S.v + (1.3 * f - 0.25) * dt);
       const tgtFt = Number(CTL_BY.alt.pos[c.alt]) || 5000, ft = S.alt * 3.281, lvl = ft >= tgtFt - 60;
-      S.pitch += ((lvl ? 2.5 : 15) - S.pitch) * (1 - Math.exp(-dt / 2));
+      S.pitch += ((lvl ? 2.5 : 15) + S.stk.y * 5 - S.pitch) * (1 - Math.exp(-dt / 2));
+      if (!lvl) S.ths += (1.5 + S.pitch * 0.12 - S.ths) * (1 - Math.exp(-dt / 6));   // auto pitch trim follows in the climb: the wheels turn
       const vs = lvl ? (tgtFt / 3.281 - S.alt) * 0.5 : S.v * Math.sin((S.pitch - 3) * D2R);
       S.alt = Math.max(0, S.alt + vs * dt); S.vs = vs;
       S.dist += S.v * dt;
@@ -440,37 +472,270 @@
     T2(g, 'GW', 186, 244, 9, COL.b); T2(g, '64200', 246, 244, 10, COL.g, 'right');
   }
 
-  /* ---------- sound (Web Audio, created on the first press of the sound button) ---------- */
+  /* ---------- sound ----------
+     Controls: synthesized here with Web Audio. Every kind of control has its own recipe (filtered-noise transients + resonant
+     tones), pre-rendered once (OfflineAudioContext) in 3 slightly different takes and played from a small voice pool with a
+     little random pitch (±1.5 %) and level (±10 %), so repeated presses never sound robotic. On and off differ.
+     Engines: a real turbofan recording is the base. engine audio: Freesound 322178 "F16 fighter jet start up" by ikbenraar,
+     CC0 1.0 (audio/engine-start-idle.mp3, 59.8 s), fetched only once sound is on and the cockpit is in view. Segments measured
+     from its RMS / high-band envelope: 0–10 s starter, 10–12.5 s ignition, ~12.5–14 s light-off, 14–18 s spool to idle,
+     18–54 s steady idle (the loop is cut from 24–48 s with an equal-power cross-fade), 54–60 s fade. Each engine plays its own
+     copy panned left / right, its rate following N2; a synthesized roar (low-passed noise, cut-off rising with N1, soft
+     saturation) adds the thrust; if the file cannot load, a fully synthesized engine stands in. Everything outside is heard
+     through the hull: low-shelf lift, high-shelf cut, low-pass ~4.5 kHz and a short generated room. Alert tones are our own. */
+  /* event: n = noise (filter type, centre f, q) or o = oscillator wave (f -> f2); g peak, a attack, d decay (time constant), t start, len hold */
+  const SFX = {
+    /* lit push-button (overhead): plastic thock, faint spring tail; release (off) a little lower and softer */
+    korry: [{ t: 0, n: 'bandpass', f: 900, q: 3, g: 0.75, a: 0.002, d: 0.01 }, { t: 0, o: 'sine', f: 900, f2: 720, g: 0.25, d: 0.02 }, { t: 0.07, n: 'bandpass', f: 2200, q: 4, g: 0.18, d: 0.004 }, { t: 0.075, o: 'sine', f: 1900, g: 0.035, d: 0.05 }],
+    korryOff: [{ t: 0, n: 'bandpass', f: 760, q: 3, g: 0.55, a: 0.002, d: 0.011 }, { t: 0, o: 'sine', f: 780, f2: 620, g: 0.2, d: 0.02 }, { t: 0.06, n: 'bandpass', f: 1900, q: 4, g: 0.12, d: 0.004 }],
+    /* toggle switch: two-stage metallic snap (pull-up, then throw) with a ~180 Hz thunk */
+    toggle: [{ t: 0, n: 'bandpass', f: 3800, q: 4, g: 0.3, d: 0.003 }, { t: 0.045, n: 'highpass', f: 4500, q: 0.7, g: 0.9, a: 0.0005, d: 0.004 }, { t: 0.045, o: 'sine', f: 180, f2: 140, g: 0.55, d: 0.025 }, { t: 0.046, o: 'sine', f: 4700, g: 0.05, d: 0.05 }],
+    toggleOff: [{ t: 0, n: 'bandpass', f: 3300, q: 4, g: 0.25, d: 0.003 }, { t: 0.04, n: 'highpass', f: 4000, q: 0.7, g: 0.7, a: 0.0005, d: 0.004 }, { t: 0.04, o: 'sine', f: 158, f2: 125, g: 0.5, d: 0.025 }],
+    /* ENG MASTER: lift the lever over its lock, then a heavy drop */
+    master: [{ t: 0, n: 'bandpass', f: 1500, q: 3, g: 0.4, d: 0.006 }, { t: 0.02, n: 'bandpass', f: 600, q: 1, g: 0.12, a: 0.04, d: 0.05 }, { t: 0.17, o: 'sine', f: 120, f2: 80, g: 0.9, d: 0.05 }, { t: 0.17, n: 'lowpass', f: 500, q: 1, g: 0.8, d: 0.03 }, { t: 0.17, n: 'bandpass', f: 2600, q: 3, g: 0.3, d: 0.005 }],
+    masterOff: [{ t: 0, n: 'bandpass', f: 1350, q: 3, g: 0.35, d: 0.006 }, { t: 0.13, o: 'sine', f: 105, f2: 72, g: 0.8, d: 0.05 }, { t: 0.13, n: 'lowpass', f: 450, q: 1, g: 0.7, d: 0.03 }],
+    /* red guard cover: hinge creak + light clack (open), clack + short creak (close) */
+    guardOpen: [{ t: 0, o: 'sawtooth', f: 92, f2: 118, g: 0.05, a: 0.02, d: 0.04, len: 0.08 }, { t: 0.12, n: 'bandpass', f: 2200, q: 3, g: 0.55, d: 0.006 }],
+    guardClose: [{ t: 0, n: 'bandpass', f: 1700, q: 3, g: 0.6, d: 0.007 }, { t: 0.01, o: 'sawtooth', f: 110, f2: 90, g: 0.035, a: 0.01, d: 0.03, len: 0.04 }],
+    /* rotary selector (ENG MODE, IR modes, nav lights): chunky clunk */
+    selector: [{ t: 0, n: 'bandpass', f: 1200, q: 2, g: 0.8, d: 0.008 }, { t: 0, o: 'sine', f: 260, f2: 200, g: 0.4, d: 0.03 }, { t: 0.012, n: 'bandpass', f: 3200, q: 3, g: 0.3, d: 0.003 }],
+    /* knob detent (FCU SPD/HDG/ALT/V/S, BARO, brightness): tiny ratchet tick; knob push / pull: deeper clicks */
+    enc: [{ t: 0, n: 'bandpass', f: 5200, q: 6, g: 0.35, a: 0.0005, d: 0.0018 }, { t: 0.004, n: 'bandpass', f: 3600, q: 5, g: 0.15, d: 0.0015 }],
+    fcuPush: [{ t: 0, n: 'bandpass', f: 1300, q: 2, g: 0.7, d: 0.008 }, { t: 0, o: 'sine', f: 520, f2: 400, g: 0.25, d: 0.02 }],
+    fcuPull: [{ t: 0, n: 'lowpass', f: 700, q: 1, g: 0.7, d: 0.012 }, { t: 0, o: 'sine', f: 330, f2: 240, g: 0.35, d: 0.03 }, { t: 0.03, n: 'bandpass', f: 2400, q: 3, g: 0.2, d: 0.004 }],
+    /* thrust levers: deep detent clunk (the friction slide runs live); reverse latch: metallic latch */
+    thrDet: [{ t: 0, o: 'sine', f: 190, f2: 130, g: 0.7, d: 0.035 }, { t: 0, n: 'lowpass', f: 480, q: 1, g: 0.6, d: 0.02 }, { t: 0, n: 'bandpass', f: 2100, q: 2, g: 0.22, d: 0.005 }],
+    latch: [{ t: 0, n: 'bandpass', f: 2600, q: 3, g: 0.7, d: 0.006 }, { t: 0, o: 'sine', f: 1300, g: 0.16, d: 0.06 }, { t: 0.05, n: 'bandpass', f: 1500, q: 2, g: 0.45, d: 0.006 }],
+    /* flap lever: lift click, then a lower, longer clunk than the thrust levers */
+    flapLift: [{ t: 0, n: 'bandpass', f: 2200, q: 3, g: 0.5, d: 0.005 }, { t: 0.01, n: 'bandpass', f: 700, q: 1, g: 0.15, a: 0.02, d: 0.05 }],
+    flapDet: [{ t: 0, o: 'sine', f: 150, f2: 100, g: 0.85, d: 0.06 }, { t: 0, n: 'lowpass', f: 350, q: 1, g: 0.75, d: 0.035 }, { t: 0, n: 'bandpass', f: 1500, q: 2, g: 0.3, d: 0.007 }],
+    /* speed brake: its own ratchet */
+    sbRatchet: [0, 0.025, 0.05].map((t) => ({ t, n: 'bandpass', f: 3000, q: 4, g: 0.5, d: 0.003 })).concat([{ t: 0.085, n: 'bandpass', f: 1600, q: 2, g: 0.7, d: 0.008 }, { t: 0.085, o: 'sine', f: 420, g: 0.15, d: 0.02 }]),
+    /* pitch trim wheel clack, rudder trim knob tick */
+    trimWhl: [{ t: 0, n: 'bandpass', f: 1800, q: 4, g: 0.45, d: 0.004 }, { t: 0, o: 'sine', f: 900, g: 0.06, d: 0.01 }],
+    rudTick: [{ t: 0, n: 'bandpass', f: 2600, q: 8, g: 0.4, d: 0.003 }, { t: 0, o: 'sine', f: 1250, g: 0.08, d: 0.012 }],
+    /* gear lever: pull click and big thunk; then (in the air) hydraulic motor + door thumps */
+    gearPull: [{ t: 0, n: 'bandpass', f: 2000, q: 3, g: 0.5, d: 0.005 }, { t: 0.13, o: 'sine', f: 115, f2: 80, g: 0.95, d: 0.07 }, { t: 0.13, n: 'lowpass', f: 300, q: 1, g: 0.75, d: 0.05 }],
+    gearMotor: [{ t: 0, n: 'bandpass', f: 380, q: 2, g: 0.22, a: 0.3, d: 1.2, len: 2.7 }, { t: 0, o: 'sawtooth', f: 132, f2: 150, g: 0.035, a: 0.3, d: 1.2, len: 2.7 },
+      { t: 1.15, o: 'sine', f: 85, f2: 60, g: 0.8, d: 0.08 }, { t: 1.15, n: 'lowpass', f: 250, q: 1, g: 0.6, d: 0.06 }, { t: 2.85, o: 'sine', f: 75, f2: 55, g: 0.9, d: 0.1 }, { t: 2.85, n: 'lowpass', f: 220, q: 1, g: 0.6, d: 0.08 }],
+    /* parking brake: pull-and-turn clunk + hydraulic hiss */
+    park: [{ t: 0, n: 'bandpass', f: 1100, q: 2, g: 0.3, d: 0.006 }, { t: 0.08, o: 'sine', f: 145, f2: 100, g: 0.8, d: 0.06 }, { t: 0.08, n: 'lowpass', f: 500, q: 1, g: 0.7, d: 0.04 }, { t: 0.2, n: 'bandpass', f: 6000, q: 0.7, g: 0.22, a: 0.02, d: 0.3 }],
+    /* sidestick: faint spring; its take-over push-button: its own click */
+    stick: [{ t: 0, n: 'lowpass', f: 300, q: 0.8, g: 0.14, a: 0.02, d: 0.12 }, { t: 0, o: 'sine', f: 520, f2: 640, g: 0.012, a: 0.03, d: 0.1 }],
+    prio: [{ t: 0, n: 'bandpass', f: 2000, q: 2, g: 0.5, d: 0.005 }, { t: 0.04, n: 'bandpass', f: 2800, q: 3, g: 0.2, d: 0.003 }],
+    /* keys: MCDU rubber tap (CLR a little different), radio / ATC key, ECAM key, EFIS key, master warning / caution button */
+    key: [{ t: 0, n: 'lowpass', f: 900, q: 0.7, g: 0.5, a: 0.002, d: 0.008 }, { t: 0, o: 'sine', f: 230, f2: 180, g: 0.14, d: 0.012 }],
+    keyClr: [{ t: 0, n: 'lowpass', f: 700, q: 0.7, g: 0.55, a: 0.002, d: 0.012 }, { t: 0, o: 'sine', f: 190, f2: 150, g: 0.16, d: 0.015 }],
+    rmpKey: [{ t: 0, n: 'bandpass', f: 3600, q: 3, g: 0.6, d: 0.0035 }, { t: 0, o: 'sine', f: 2100, g: 0.05, d: 0.006 }],
+    ecpKey: [{ t: 0, n: 'bandpass', f: 2400, q: 2.5, g: 0.55, d: 0.005 }, { t: 0, o: 'sine', f: 1400, g: 0.06, d: 0.01 }],
+    efisKey: [{ t: 0, n: 'bandpass', f: 1800, q: 3, g: 0.55, d: 0.006 }, { t: 0, o: 'sine', f: 1100, f2: 950, g: 0.08, d: 0.012 }],
+    mwPb: [{ t: 0, n: 'bandpass', f: 1100, q: 1.5, g: 0.7, d: 0.012 }, { t: 0, o: 'sine', f: 640, f2: 520, g: 0.25, d: 0.02 }],
+    fire: [{ t: 0, o: 'sine', f: 110, f2: 75, g: 1, d: 0.09 }, { t: 0, n: 'lowpass', f: 600, q: 1, g: 0.9, d: 0.06 }, { t: 0, n: 'bandpass', f: 2500, q: 2, g: 0.3, d: 0.008 }],
+    door: [{ t: 0, o: 'sawtooth', f: 118, g: 0.06, a: 0.01, d: 0.25, len: 0.35 }, { t: 0.36, n: 'bandpass', f: 1400, q: 2, g: 0.6, d: 0.01 }],
+    printer: [{ t: 0, o: 'square', f: 210, g: 0.02, a: 0.01, d: 0.05, len: 0.7 }].concat([0.1, 0.25, 0.4, 0.55].map((t) => ({ t, n: 'bandpass', f: 3000, q: 3, g: 0.2, d: 0.004 }))),
+    /* engine start: igniter snap, light-off whump (synthesized, played on top of the recording) */
+    ign: [{ t: 0, n: 'highpass', f: 5000, q: 0.7, g: 0.6, a: 0.0003, d: 0.0025 }, { t: 0, n: 'bandpass', f: 1800, q: 2, g: 0.25, d: 0.004 }],
+    whump: [{ t: 0, o: 'sine', f: 70, f2: 45, g: 1, a: 0.03, d: 0.25 }, { t: 0, n: 'lowpass', f: 220, q: 0.7, g: 0.9, a: 0.05, d: 0.3 }],
+    /* alerts: original tones, kept gentle */
+    warn: [{ t: 0, o: 'triangle', f: 880, g: 0.28, a: 0.005, d: 0.22 }, { t: 0, o: 'sine', f: 1320, g: 0.16, a: 0.005, d: 0.2 }],
+    caut: [{ t: 0, o: 'sine', f: 660, g: 0.3, a: 0.004, d: 0.45 }, { t: 0, o: 'sine', f: 990, g: 0.14, a: 0.004, d: 0.4 }],
+    apdisc: [523, 659, 784, 659, 523, 659, 784, 1047].map((f, i) => ({ t: i * 0.11, o: 'triangle', f, g: 0.22, a: 0.004, d: 0.06 })),
+    alt: [523, 659, 784].map((f) => ({ t: 0, o: 'sine', f, g: 0.13, a: 0.02, d: 0.55 })),
+    /* stand-in for the IR selector clip */
+    irSel: [{ t: 0, n: 'bandpass', f: 1500, q: 2, g: 0.7, d: 0.006 }, { t: 0, o: 'sine', f: 330, f2: 260, g: 0.3, d: 0.025 }]
+  };
+  /* which sound each control makes: [on / forward, off / back]. No generic fallback: a control without a sound is reported. */
+  const SND_KIND = { pb: ['korry', 'korryOff'], tg: ['toggle', 'toggleOff'], kn: ['selector'], fk: ['fcuPush', 'fcuPull'], vx: ['latch'], pk: ['park'], whl: ['trimWhl'], rk: ['rudTick'] };
+  const SND_ID = { m1: ['master', 'masterOff'], m2: ['master', 'masterOff'], thr: ['thrDet'], flap: ['flapDet'], splr: ['sbRatchet'], gear: ['gearPull'], ir1: ['irSel'], ir2: ['irSel'], ir3: ['irSel'] };
+  /* recorded control sounds (audio/sfx/*.wav, single takes cut from Freesound CC0 1.0 recordings: ids 879759, 795663, 700985,
+     637863, 512502, 877301, 643563, 788043, 188194, 815493, 556633, 818295, 588466, 609534, 378085). Each sound key plays one
+     clip family (random take, ±3 % pitch, ±10 % level); the same family is never used by two kinds of control. The synthesized
+     recipes above stay as the fallback if the clips cannot load, and for the few events with no recording (alerts, igniter). */
+  const CLIP_OF = {
+    korry: ['korry', 2, 1], korryOff: ['korryOff', 2, 1], toggle: ['toggle', 1, 1], toggleOff: ['toggleOff', 1, 1], master: ['master', 2, 0.85], masterOff: ['master', 2, 0.75],
+    irSel: ['irSel', 3, 1], selector: ['selector', 2, 1], enc: ['enc', 3, 1], rudTick: ['rud', 3, 1], fcuPush: ['fcuPush', 2, 1], fcuPull: ['fcuPull', 2, 0.9],
+    thrDet: ['thrDet', 3, 0.8], latch: ['latch', 1, 1], flapDet: ['flapDet', 1, 0.95], gearPull: ['gear', 1, 0.62], park: ['park', 1, 1], sbRatchet: ['sb', 2, 1],
+    trimWhl: ['trim', 3, 1], key: ['key', 3, 1], keyClr: ['keyClr', 1, 1], ecpKey: ['pkey', 1, 1], efisKey: ['pkey', 1, 1.15], rmpKey: ['pkey', 1, 1.32]
+  };
+  function sndKey(d, v) {
+    const s = SND_ID[d.id] || SND_KIND[d.k];
+    if (!s) return null;
+    if (d.k === 'fk') return v === 1 && d.id !== 'alt' ? s[1] : s[0];
+    return s[v || !s[1] ? 0 : 1] || s[0];
+  }
+  function sndMap() { return CTL.map((d) => [d.id, sndKey(d, 1), sndKey(d, 0)]); }
+  /* sound is off by default; only a tap on the sound button turns it on (remembered on this device under a new key, so older test builds' "on" does not count) */
+  const SND_LS = 'ms-ck-snd-v2';
+  function sndPref() { try { return localStorage.getItem(SND_LS) === '1'; } catch (e) { return false; } }
+  function setSndPref(on) { try { localStorage.setItem(SND_LS, on ? '1' : '0'); } catch (e) { /* private mode */ } }
+  const ENG_URL = 'audio/engine-start-idle.mp3';
+  const REC = { ign: 10, lit: 12.5, idle: 18, loop0: 24, loop1: 48, xf: 1.5 };
+  /* where in the recording a start should be for a given N2 (our start curve is rate-matched to it) */
+  const recAt = (n2) => n2 < 16 ? n2 / 16 * REC.ign : n2 < 19 ? REC.ign + (n2 - 16) / 3 * (REC.lit - REC.ign) : Math.min(REC.idle, REC.lit + (n2 - 19) / (IDLE_N2 - 23) * (REC.idle - REC.lit));
   function makeSound() {
-    const AC = window.AudioContext || window.webkitAudioContext;
+    const AC = window.AudioContext || window.webkitAudioContext, OAC = window.OfflineAudioContext || window.webkitOfflineAudioContext;
     if (!AC) return null;
-    const ctx = new AC(), sr = ctx.sampleRate, out = ctx.createGain(); out.gain.value = 0; out.connect(ctx.destination);
-    const nb = ctx.createBuffer(1, sr * 2, sr), w = nb.getChannelData(0);
-    for (let i = 0; i < w.length; i++) w[i] = Math.random() * 2 - 1;
+    const ctx = new AC(), sr = ctx.sampleRate;
     const flt = (type, f, q) => { const n = ctx.createBiquadFilter(); n.type = type; n.frequency.value = f; n.Q.value = q; return n; };
-    const gain = () => { const g = ctx.createGain(); g.gain.value = 0; return g; };
+    const gain = (v) => { const g = ctx.createGain(); g.gain.value = v || 0; return g; };
     const osc = (type, f) => { const o = ctx.createOscillator(); o.type = type; o.frequency.value = f; o.start(); return o; };
-    const noise = ctx.createBufferSource(); noise.buffer = nb; noise.loop = true; noise.start();
-    const apuO = osc('sine', 400), apuG = gain(); apuO.connect(apuG); apuG.connect(out);
-    const apuNF = flt('bandpass', 900, 0.8), apuNG = gain(); noise.connect(apuNF); apuNF.connect(apuNG); apuNG.connect(out);
-    const engF = flt('lowpass', 300, 0.6), engG = gain(); noise.connect(engF); engF.connect(engG); engG.connect(out);
-    const fanO = osc('triangle', 200), fanF = flt('lowpass', 2400, 0.7), fanG = gain(); fanO.connect(fanF); fanF.connect(fanG); fanG.connect(out);
-    const rollF = flt('lowpass', 160, 0.8), rollG = gain(); noise.connect(rollF); rollF.connect(rollG); rollG.connect(out);
-    const S2 = { ctx, on: false };
-    S2.update = (S) => {
-      const t = ctx.currentTime, T = (p, v) => p.setTargetAtTime(v, t, 0.12);
-      T(out.gain, S2.on ? 0.5 : 0);
-      const a = S.apuN / 100; T(apuO.frequency, 300 + 1900 * a); T(apuG.gain, 0.012 * a); T(apuNG.gain, 0.05 * a);
-      let n1 = 0, n2 = 0; S.eng.forEach((E) => { n1 += E.n1 / 200; n2 += E.n2 / 200; });
-      T(engF.frequency, 150 + 2200 * n1); T(engG.gain, 0.04 * n2 + 0.5 * n1 * n1);
-      T(fanO.frequency, 40 + 1400 * n1); T(fanG.gain, 0.05 * Math.min(1, n2 * 2));
-      T(rollG.gain, S.air ? 0 : Math.min(0.5, S.v / 60) * 0.6);
+    const chain = (...n) => { for (let i = 0; i < n.length - 1; i++) n[i].connect(n[i + 1]); return n[n.length - 1]; };
+    /* master: out → limiter → speakers */
+    const out = gain(0), lim = ctx.createDynamicsCompressor();
+    lim.threshold.value = -10; lim.knee.value = 6; lim.ratio.value = 12; lim.attack.value = 0.003; lim.release.value = 0.25;
+    chain(out, lim, ctx.destination);
+    /* hull: engines, APU and runway rumble are heard from inside */
+    const hull = gain(1), ls = flt('lowshelf', 180, 0.7), hs = flt('highshelf', 3000, 0.7), lp = flt('lowpass', 4500, 0.5);
+    ls.gain.value = 3; hs.gain.value = -5;
+    chain(hull, ls, hs, lp, out);
+    const room = ctx.createConvolver(), wet = gain(0.18);
+    { const n = Math.round(sr * 0.32), ir = ctx.createBuffer(2, n, sr);
+      for (let c = 0; c < 2; c++) { const d = ir.getChannelData(c); for (let i = 0; i < n; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / n, 2.2) * (i < sr * 0.004 ? 0 : 1); }
+      room.buffer = ir; }
+    chain(lp, room, wet, out);
+    const sfxBus = gain(0.9); sfxBus.connect(out);
+    const amb = gain(1); amb.connect(out);
+    const nb = ctx.createBuffer(1, sr * 3, sr), w = nb.getChannelData(0);
+    for (let i = 0; i < w.length; i++) w[i] = Math.random() * 2 - 1;
+    const noise = (off) => { const s = ctx.createBufferSource(); s.buffer = nb; s.loop = true; s.start(0, off || 0); return s; };
+    const nz = noise(0);
+    /* ambience: APU (whine + intake roar), packs, avionics fans, runway rumble */
+    const apuO = osc('sine', 400), apuG = gain(); chain(apuO, apuG, hull);
+    const apuNF = flt('bandpass', 900, 0.8), apuNG = gain(); chain(nz, apuNF, apuNG, hull);
+    const rollF = flt('lowpass', 160, 0.8), rollG = gain(); chain(nz, rollF, rollG, hull);
+    const packF = flt('bandpass', 2600, 0.5), packG = gain(); chain(nz, packF, packG, amb);
+    const avF = flt('lowpass', 520, 0.7), avG = gain(); chain(nz, avF, avG, amb);
+    const avO = osc('sine', 117), avOG = gain(); chain(avO, avOG, amb);
+    /* thrust lever friction slide, gain follows lever speed */
+    const slF = flt('bandpass', 700, 1.2), slG = gain(); chain(nz, slF, slG, sfxBus);
+    /* soft saturation for the roar at high thrust */
+    const sat = new Float32Array(1024); for (let i = 0; i < 1024; i++) { const x = i / 511.5 - 1; sat[i] = Math.tanh(2.2 * x) / Math.tanh(2.2); }
+    /* engines: each its own chain, panned left / right */
+    const engs = [-0.6, 0.6].map((pan, i) => {
+      const pn = ctx.createStereoPanner ? ctx.createStereoPanner() : null; if (pn) pn.pan.value = pan;
+      const bus = gain(1); if (pn) chain(bus, pn, hull); else bus.connect(hull);
+      const det = i ? 1.012 : 0.991, nzE = noise(0.7 + i * 1.1);
+      const wh = osc('sine', 3000 * det), wh2 = osc('sine', 6000 * det), whG = gain(), wh2G = gain(0.3);
+      chain(wh, whG, bus); chain(wh2, wh2G, whG);
+      const fan = osc('sawtooth', 60 * det), fanF = flt('lowpass', 900, 0.8), fanG = gain(); chain(fan, fanF, fanG, bus);
+      const rumF = flt('lowpass', 160, 0.7), rumG = gain(); chain(nzE, rumF, rumG, bus);
+      const roarF = flt('lowpass', 400, 0.6), drive = gain(1), shp = ctx.createWaveShaper(), roarG = gain();
+      shp.curve = sat; shp.oversample = '2x'; chain(nzE, roarF, drive, shp, roarG, bus);
+      const st = osc('sawtooth', 300), stF = flt('bandpass', 800, 5), stG = gain(); chain(st, stF, stG, bus);
+      const recG = gain(); recG.connect(bus);
+      return { bus, det, wh, wh2, whG, fan, fanF, fanG, rumF, rumG, roarF, drive, roarG, st, stF, stG, recG, src: null, sg: null, mode: '', pos: 0, ignT: 0, lit: false, last: '' };
+    });
+    /* control sounds: 3 takes each */
+    const bufs = {};
+    function render(rec, jit) {
+      const len = Math.max(...rec.map((e) => e.t + (e.len || 0) + (e.a || 0.002) + e.d * 7)) + 0.02;
+      const oc = new OAC(1, Math.ceil(len * sr), sr);
+      const nzb = oc.createBuffer(1, Math.ceil(len * sr), sr), nd = nzb.getChannelData(0);
+      for (let i = 0; i < nd.length; i++) nd[i] = Math.random() * 2 - 1;
+      rec.forEach((e) => {
+        const pf = 1 + (Math.random() - 0.5) * 0.06 * jit, gv = e.g * (1 + (Math.random() - 0.5) * 0.2 * jit), a = e.a || 0.002, t0 = e.t, hold = e.len || 0;
+        let src;
+        if (e.n) { src = oc.createBufferSource(); src.buffer = nzb; const f = oc.createBiquadFilter(); f.type = e.n; f.frequency.value = e.f * pf; f.Q.value = e.q || 1; src.connect(f); src.out = f; }
+        else { src = oc.createOscillator(); src.type = e.o; src.frequency.setValueAtTime(e.f * pf, t0); if (e.f2) src.frequency.exponentialRampToValueAtTime(e.f2 * pf, t0 + a + hold + e.d * 3); src.out = src; }
+        const g = oc.createGain(); g.gain.setValueAtTime(0, t0); g.gain.linearRampToValueAtTime(gv, t0 + a);
+        if (hold) g.gain.setValueAtTime(gv, t0 + a + hold);
+        g.gain.setTargetAtTime(0, t0 + a + hold, e.d);
+        src.out.connect(g); g.connect(oc.destination);
+        src.start(t0); src.stop(t0 + a + hold + e.d * 7 + 0.01);
+      });
+      return oc.startRendering();
+    }
+    const S2 = { ctx, on: false, ready: null, bufs, voices: 0, rec: null, recErr: '', gains: {} };
+    S2.ready = OAC ? Promise.all(Object.keys(SFX).map((k) => Promise.all([0, 1, 1].map((j) => render(SFX[k], j))).then((b) => { bufs[k] = b; }))).then(() => Object.keys(bufs).length) : Promise.resolve(0);
+    const clips = {};
+    S2.clips = clips;
+    S2.play = (k, vol, dest) => {
+      if (S2.voices > 14) return null;
+      const cf = CLIP_OF[k], cb = cf && clips[cf[0]], b = cb && cb.length ? cb : bufs[k]; if (!b) return null;
+      const s = ctx.createBufferSource(), g = ctx.createGain();
+      s.buffer = b[(Math.random() * b.length) | 0]; s.playbackRate.value = (cb && cb.length ? cf[2] : 1) * (0.97 + Math.random() * 0.06);
+      g.gain.value = (vol == null ? 1 : vol) * (cb && cb.length ? 0.75 : 1) * (0.9 + Math.random() * 0.2);
+      s.connect(g); g.connect(dest || sfxBus); S2.voices++; s.onended = () => { S2.voices--; }; s.start();
+      return s;
     };
-    S2.click = () => {
-      const s = ctx.createBufferSource(); s.buffer = nb; const f = flt('bandpass', 2600, 1.4), g = ctx.createGain(), t = ctx.currentTime;
-      s.connect(f); f.connect(g); g.connect(out);
-      g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(0.9, t + 0.004); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.06);
-      s.start(t, Math.random()); s.stop(t + 0.08);
+    /* recorded control clips: fetched once, a family that fails to load keeps its synthesized stand-in */
+    S2.loadClips = () => S2.clipsP || (S2.clipsP = Promise.all([...new Set(Object.values(CLIP_OF).map((c) => c[0] + '|' + c[1]))].map((fk) => {
+      const [nm, n] = fk.split('|');
+      return Promise.all(Array.from({ length: +n }, (x, i) => fetch('audio/sfx/' + nm + '-' + (i + 1) + '.wav').then((r) => { if (!r.ok) throw new Error(r.status); return r.arrayBuffer(); })
+        .then((ab) => new Promise((ok, no) => { const p = ctx.decodeAudioData(ab, ok, no); if (p && p.catch) p.catch(no); }))))
+        .then((bs) => { clips[nm] = bs; }, () => { /* keep the synthesized stand-in */ });
+    })).then(() => Object.keys(clips).length));
+    /* the recording: fetched once, cut into a start one-shot and a seamless idle loop */
+    S2.load = () => {
+      S2.loadClips();
+      if (S2.rec || S2.loading || S2.recErr) return S2.loading;
+      const fail = (e) => { S2.recErr = String(e && e.message || e || 'decode'); S2.loading = null; };
+      S2.loading = fetch(ENG_URL).then((r) => { if (!r.ok) throw new Error('HTTP ' + r.status); return r.arrayBuffer(); })
+        .then((ab) => new Promise((ok, no) => { const p = ctx.decodeAudioData(ab, ok, no); if (p && p.catch) p.catch(no); }))
+        .then((b) => {
+          const r = b.sampleRate, nc = b.numberOfChannels, cut = (t0, t1) => { const o = ctx.createBuffer(nc, Math.round((t1 - t0) * r), r); for (let c = 0; c < nc; c++) o.getChannelData(c).set(b.getChannelData(c).subarray(Math.round(t0 * r), Math.round(t0 * r) + o.length)); return o; };
+          const start = cut(0, REC.idle + REC.xf + 0.5);
+          /* idle loop: N = L − X samples; the first X are an equal-power blend of the head with the samples just past N,
+             so the wrap from N−1 to 0 continues the recording without a seam */
+          const seg = cut(REC.loop0, REC.loop1), X = Math.round(REC.xf * r), N = seg.length - X, loop = ctx.createBuffer(nc, N, r);
+          for (let c = 0; c < nc; c++) { const s = seg.getChannelData(c), o = loop.getChannelData(c); o.set(s.subarray(0, N)); for (let i = 0; i < X; i++) { const a = i / X * Math.PI / 2; o[i] = s[i] * Math.sin(a) + s[N + i] * Math.cos(a); } }
+          S2.rec = { start, loop, dur: b.duration, ch: nc, loopLen: N / r }; S2.loading = null;
+          return S2.rec;
+        }).catch(fail);
+      return S2.loading;
+    };
+    const fadeTo = (g, v, t, dur) => { g.gain.cancelScheduledValues(t); g.gain.setValueAtTime(g.gain.value, t); g.gain.linearRampToValueAtTime(v, t + dur); };
+    function play(e, buf, off, loop, fade) {
+      const t = ctx.currentTime, s = ctx.createBufferSource(), g = gain(0);
+      s.buffer = buf; s.loop = !!loop; chain(s, g, e.recG); s.start(t, Math.max(0, off % buf.duration));
+      if (e.src) { const os = e.src, og = e.sg; fadeTo(og, 0, t, fade); try { os.stop(t + fade + 0.05); } catch (x) { /* stopped */ } }
+      fadeTo(g, 1, t, fade); e.src = s; e.sg = g;
+    }
+    function stopRec(e, fade) { if (!e.src) return; const t = ctx.currentTime; fadeTo(e.sg, 0, t, fade); try { e.src.stop(t + fade + 0.05); } catch (x) { /* stopped */ } e.src = null; e.sg = null; e.mode = ''; }
+    let lastT = 0;
+    S2.update = (S) => {
+      const t = ctx.currentTime, dt = Math.min(0.2, lastT ? Math.max(0, t - lastT) : 0); lastT = t;
+      const T = (p, v, tc) => p.setTargetAtTime(v, t, tc || 0.12);
+      T(out.gain, S2.on ? 0.5 : 0);
+      if (S2.on && !S2.rec && !S2.recErr) S2.load();
+      const rec = S2.rec, G = S2.gains;
+      const a = S.apuN / 100; T(apuO.frequency, 300 + 1900 * a); T(apuG.gain, G.apu = 0.04 * a); T(apuNG.gain, 0.25 * a);
+      T(rollG.gain, S.air ? 0 : Math.min(0.5, S.v / 60) * 0.8);
+      const packs = (S.c.pack1 || S.c.pack2) && (bleed(S) || S.eng.some((E) => E.phase === 'run'));
+      T(packG.gain, packs ? 0.06 : 0);
+      const av = dcOn(S); T(avG.gain, av ? 0.1 : 0); T(avOG.gain, av ? 0.004 : 0);
+      T(slG.gain, Math.min(1, (Math.abs(S.tlv[0]) + Math.abs(S.tlv[1])) / 90) * 0.35, 0.03);
+      S.eng.forEach((E, i) => {
+        const e = engs[i], n2 = E.n2, n1 = E.n1, sp = clamp(n2 / IDLE_N2, 0, 1.8), f = clamp((n1 - IDLE_N1) / (98 - IDLE_N1), 0, 1.05), synth = !rec;
+        /* recording: start one-shot rate-matched to N2, then the idle loop whose rate follows N2 */
+        if (rec) {
+          if (E.phase === 'start' && e.mode !== 'start' && n2 < 40) { e.mode = 'start'; e.pos = recAt(n2); play(e, rec.start, e.pos, false, 0.15); }
+          if (e.mode === 'start') {
+            const r = clamp(1 + (recAt(n2) - e.pos) * 0.6, 0.7, 1.5); e.src.playbackRate.setTargetAtTime(r * e.det, t, 0.1); e.pos += r * dt;
+            if (E.phase === 'run' || e.pos >= REC.idle - 0.3 || E.phase !== 'start') { e.mode = 'loop'; play(e, rec.loop, Math.random() * rec.loopLen, true, 1.2); }
+          } else if (n2 > 0.6 && E.phase !== 'off' && e.mode !== 'loop') { e.mode = 'loop'; play(e, rec.loop, Math.random() * rec.loopLen, true, 0.6); }
+          if (e.mode === 'loop') {
+            const r = n2 >= IDLE_N2 ? 1 + (n2 - IDLE_N2) / (99 - IDLE_N2) * 0.16 : Math.max(0.3, sp);
+            e.src.playbackRate.setTargetAtTime(r * e.det, t, 0.15);
+            if (E.phase === 'off' && n2 < 0.6) stopRec(e, 0.8);
+          }
+          const rg = e.mode === 'start' ? 1.1 : 1.1 * Math.pow(Math.min(1, sp), 1.6) * (1 + 0.5 * f);
+          T(e.recG.gain, rg); G['rec' + i] = rg;
+        } else T(e.recG.gain, 0);
+        /* synthesized layers: full engine when there is no recording, a little body on top of it otherwise */
+        T(e.wh.frequency, Math.max(60, 3000 * e.det * sp)); T(e.wh2.frequency, Math.max(120, 6000 * e.det * sp));
+        T(e.whG.gain, (synth ? 0.05 : 0.01) * Math.min(1, sp * 1.2));
+        T(e.fan.frequency, (30 + n1 * 2.2) * e.det); T(e.fanF.frequency, 300 + n1 * 25); T(e.fanG.gain, (synth ? 0.05 : 0.012) * Math.min(1, n1 / 15));
+        T(e.rumF.frequency, 120 + n1 * 4); T(e.rumG.gain, (synth ? 1 : 0.25) * Math.min(1, sp));
+        T(e.roarF.frequency, 250 + f * f * 3500); T(e.drive.gain, 1 + 3 * f); T(e.roarG.gain, G['roar' + i] = 0.32 * Math.pow(f, 1.5));
+        const starting = E.phase === 'start' || (E.phase === 'run' && E.av > 8);
+        T(e.st.frequency, 260 + n2 * 22); T(e.stF.frequency, (260 + n2 * 22) * 2); T(e.stG.gain, starting && n2 < 50 ? (synth ? 0.06 : 0.015) * Math.min(1, n2 / 8) : 0, 0.4);
+        /* igniter ticks ~2 / s from 16 % N2 until light-off, then the light-off whump */
+        if (E.phase === 'start' && E.ign && !E.lit) { e.ignT -= dt; if (e.ignT <= 0) { e.ignT = 0.5; if (S2.on) S2.play('ign', 0.5, e.bus); } } else e.ignT = 0;
+        if (E.lit && !e.lit && E.phase === 'start' && S2.on) S2.play('whump', 0.9, e.bus);
+        e.lit = E.lit;
+        G['wh' + i] = (synth ? 0.05 : 0.01) * Math.min(1, sp * 1.2); G['rum' + i] = (synth ? 1 : 0.25) * Math.min(1, sp);
+      });
     };
     return S2;
   }
@@ -485,12 +750,12 @@
           Object.keys(VIEWS).map((k) => '<option value="' + k + '">' + esc(VIEWS[k].n) + '</option>').join('') + '</select></label>' +
         '<button type="button" class="gb-b" data-a="nd" aria-pressed="false">อ่านจอ ND</button>' +
         '<div class="ck-seg" role="group" aria-label="โหมด"><button type="button" class="on" data-m="learn">สอนทีละขั้น</button><button type="button" data-m="free">เล่นอิสระ</button></div>' +
-        '<button type="button" class="gb-b" data-a="snd" aria-pressed="false">เสียง: ปิด</button>' +
+        '<button type="button" class="gb-b' + (sndPref() ? ' on' : '') + '" data-a="snd" aria-pressed="' + sndPref() + '">เสียง: ' + (sndPref() ? 'เปิด' : 'ปิด') + '</button>' +
         '<button type="button" class="gb-b" data-a="reset">เริ่มใหม่</button>' +
       '</div>' +
       '<div class="ck-stage"><div class="ck-3d"></div><div class="ck-load">กำลังโหลดห้องนักบิน 3D…</div><div class="ck-tip" hidden></div>' +
         '<div class="ck-ndm" hidden>' + ND_PARTS.map((p) => '<button type="button" data-k="' + p.k + '" aria-label="' + esc(p.t) + '">' + p.k + '</button>').join('') + '</div>' +
-        '<div class="ck-thr" role="group" aria-label="คันเร่ง"><span>THR</span>' + CTL_BY.thr.pos.map((p, i) => '<button type="button" data-t="' + i + '">' + (i === 2 ? 'FLX' : p) + '</button>').join('') + '</div>' +
+        '<div class="ck-thr" role="group" aria-label="คันเร่ง"><span>THR</span>' + CTL_BY.thr.pos.map((p, i) => '<button type="button" data-t="' + i + '">' + (i === 2 ? 'FLX' : p) + '</button>').join('') + '<button type="button" data-split aria-pressed="false" title="ลากคันเร่งทีละคัน (หรือกด Shift ค้างขณะลาก)">แยกคันเร่ง</button></div>' +
         '<div class="ck-done" hidden></div></div>' +
       '<div class="ck-ndl" hidden><p class="ck-ndh">อ่านจอ ND (Navigation Display) · แตะหมายเลขเพื่อดูส่วนนั้นบนจอ<span class="ck-ndw" hidden> · ต้องเปิดไฟและ align ADIRS ก่อน (ขั้น 1–3) จอ ND จึงแสดงครบ</span></p><ol>' +
         ND_PARTS.map((p) => '<li><button type="button" data-k="' + p.k + '"><i>' + p.k + '</i><b>' + esc(p.t) + '</b><span>' + esc(p.d) + '</span></button></li>').join('') + '</ol></div>' +
@@ -673,16 +938,84 @@
       s.quadraticCurveTo(1.1, 1.14, 1.135, 1.118); s.lineTo(1.15, 1.09); s.lineTo(1.15, 0.985); s.lineTo(0.8, 0.985);
       pit.add(new T.Mesh(extrudeX(s, 2.26, PROF, 0.012), M.dark)); }
     rboxM(2.1, 0.46, 0.06, 0.03, M.dark, 0, 0.28, -0.86, pit);                     // knee panel
-    /* pedestal body with rounded edges, side consoles, walls */
-    rboxM(0.46, 0.46, 0.95, 0.04, M.dark, 0, 0.23, -0.32, pit, 0.012);
-    /* windscreen + side windows: rounded tube frames (they form the posts) and faint glass */
+    /* pedestal body: side profile (high at the main panel, low at the back) extruded across */
+    { const s = new T.Shape(); s.moveTo(0.82, 0); s.lineTo(0.82, 0.598); s.lineTo(-0.272, 0.326); s.lineTo(-0.272, 0); s.lineTo(0.82, 0);
+      pit.add(new T.Mesh(extrudeX(s, 0.5, PROF, 0.012), M.dark)); }
+    /* ---------- windows. Each pane is a quad c0 bottom-front/inner, c1 bottom-aft/outer, c2 top-outer, c3 top-inner (it may be
+       slightly twisted, so everything is built from a bilinear map of it). Round the opening: a lining trim band the colour of
+       the walls, a reveal that steps out to the glass (shows the thickness), a black rubber seal, then tinted glass. ---------- */
+    const trimM = std(0xBCC3CB, 0.85, 0.02, { side: T.DoubleSide }), sealM = std(0x121417, 0.55, 0, { side: T.DoubleSide }), revM = std(0x8C939C, 0.75, 0.05, { side: T.DoubleSide });
+    const tintM = K(new T.MeshPhysicalMaterial({ color: 0x9DB6C9, roughness: 0.03, metalness: 0, transparent: true, opacity: 0.13, clearcoat: 1, clearcoatRoughness: 0.02, envMapIntensity: 1.6, side: T.DoubleSide, depthWrite: false }));
+    const smokeM = K(new T.MeshStandardMaterial({ color: 0x1B2631, roughness: 0.15, metalness: 0.1, transparent: true, opacity: 0.6, side: T.DoubleSide }));
+    const EYE0 = new T.Vector3(0, 1.3, 0);
+    function pane(q) {
+      const c = q.map((p) => new T.Vector3(p[0], p[1], p[2])), W = c[0].distanceTo(c[1]), H = c[0].distanceTo(c[3]);
+      const at = (u, v) => { const a = c[0].clone().lerp(c[1], u), b = c[3].clone().lerp(c[2], u); return a.lerp(b, v); };
+      const n = new T.Vector3().subVectors(c[1], c[0]).cross(new T.Vector3().subVectors(c[3], c[0])).normalize();
+      if (n.dot(at(0.5, 0.5).sub(EYE0)) < 0) n.negate();   // n points out of the aircraft
+      /* rounded-rectangle loop in the pane's (u, v), m = margin outside the opening (m), off = shift outwards along n */
+      const loop = (m, rr, off) => {
+        const mu = m / W, mv = m / H, ru = (rr + m) / W, rv = (rr + m) / H, pts = [];
+        [[1 + mu - ru, 1 + mv - rv, 0], [-mu + ru, 1 + mv - rv, Math.PI / 2], [-mu + ru, -mv + rv, Math.PI], [1 + mu - ru, -mv + rv, Math.PI * 1.5]].forEach(([cu, cv, a0]) => {
+          for (let i = 0; i <= 6; i++) { const a = a0 + i / 6 * Math.PI / 2; pts.push(at(cu + Math.cos(a) * ru, cv + Math.sin(a) * rv).addScaledVector(n, off || 0)); }
+        });
+        return pts;
+      };
+      return { c, at, n, W, H, loop };
+    }
+    function band(A, B, mat) {
+      const pos = [];
+      for (let i = 0; i < A.length; i++) { const j = (i + 1) % A.length; [A[i], B[i], B[j], A[i], B[j], A[j]].forEach((p) => pos.push(p.x, p.y, p.z)); }
+      const g = K(new T.BufferGeometry()); g.setAttribute('position', new T.Float32BufferAttribute(pos, 3)); g.computeVertexNormals();
+      const m = new T.Mesh(g, mat); pit.add(m); return m;
+    }
+    function fan(A, mat) {
+      const o = A.reduce((s, p) => s.add(p), new T.Vector3()).divideScalar(A.length), pos = [];
+      for (let i = 0; i < A.length; i++) { const j = (i + 1) % A.length; [o, A[i], A[j]].forEach((p) => pos.push(p.x, p.y, p.z)); }
+      const g = K(new T.BufferGeometry()); g.setAttribute('position', new T.Float32BufferAttribute(pos, 3)); g.computeVertexNormals();
+      const m = new T.Mesh(g, mat); m.userData.noSh = 1; pit.add(m); return m;
+    }
+    function bar(a, b, w, h, mat) {   // thin box from a to b
+      const d = new T.Vector3().subVectors(b, a), m = new T.Mesh(rbox(d.length(), w, h, Math.min(w, h) / 2.2, Math.min(w, h) / 4), mat);
+      m.position.copy(a).add(b).multiplyScalar(0.5); m.quaternion.setFromUnitVectors(new T.Vector3(1, 0, 0), d.normalize()); pit.add(m); return m;
+    }
+    function opening(q, rr, m, depth) {
+      const P2 = pane(q);
+      band(P2.loop(0.012, rr, 0), P2.loop(m, rr, 0), trimM);                          // lining trim
+      band(P2.loop(0.012, rr, 0), P2.loop(0, rr, depth), revM);                       // reveal out to the glass
+      band(P2.loop(-0.012, rr, depth + 0.002), P2.loop(0.001, rr, depth + 0.002), sealM);   // rubber seal on the glass edge
+      fan(P2.loop(-0.004, rr, depth + 0.004), tintM);                                 // glass
+      return P2;
+    }
     const WS = { yb: 1.13, yt: 1.635, zbC: -1.17, zbS: -1.07, ztC: -0.9, ztS: -0.84 };
+    const sticks = [];
     [-1, 1].forEach((s) => {
-      const L = [[s * 0.03, WS.yb, WS.zbC], [s * 1.065, WS.yb, WS.zbS], [s * 1.0, WS.yt, WS.ztS], [s * 0.03, WS.yt, WS.ztC]];
-      frameLoop(L, 0.06, 0.04, M.post, pit);
-      const gl = new T.Mesh(K(new T.BufferGeometry().setFromPoints([L[0], L[1], L[2], L[0], L[2], L[3]].map((p) => new T.Vector3(p[0], p[1], p[2])))), glassM); gl.geometry.computeVertexNormals(); gl.userData.noSh = 1; pit.add(gl);
-      /* side windows: front (sliding) and rear pane on the side wall */
-      [[-0.96, -0.36], [-0.3, 0.34]].forEach(([z0, z1]) => frameLoop([[s * 1.16, 1.07, z0], [s * 1.16, 1.07, z1], [s * 1.15, 1.58, z1 - 0.02], [s * 1.15, 1.58, z0 + 0.06]], 0.06, 0.034, M.post, pit));
+      /* windscreen: big raked pane, narrow centre post (the two trims meet at x = 0) */
+      const wq = [[s * 0.03, WS.yb, WS.zbC], [s * 1.065, WS.yb, WS.zbS], [s * 1.0, WS.yt, WS.ztS], [s * 0.03, WS.yt, WS.ztC]];
+      const wp = opening(wq, 0.05, 0.08, 0.04);
+      /* wiper parked along the bottom edge, outside the glass */
+      const o2 = (u, v, k) => wp.at(u, v).addScaledVector(wp.n, k);
+      bar(o2(0.86, 0.015, 0.07), o2(0.3, 0.05, 0.07), 0.012, 0.007, M.knob);
+      bar(o2(0.08, 0.06, 0.065), o2(0.66, 0.06, 0.065), 0.006, 0.012, M.knob);
+      { const hub = new T.Mesh(K(new T.CylinderGeometry(0.014, 0.016, 0.02, 14)), M.knob); hub.position.copy(o2(0.86, 0.015, 0.068)); hub.quaternion.setFromUnitVectors(new T.Vector3(0, 1, 0), wp.n); pit.add(hub); }
+      /* sun visor folded up under the brow on a rail */
+      { const g = new T.Group(), xa = new T.Vector3().subVectors(wp.c[1], wp.c[0]).normalize(), za = wp.n.clone().negate(), ya = new T.Vector3().crossVectors(za, xa);
+        g.quaternion.setFromRotationMatrix(new T.Matrix4().makeBasis(xa, ya, za)); g.position.copy(wp.at(0.5, 0.97)).addScaledVector(wp.n, -0.075); pit.add(g);
+        const v = new T.Mesh(rbox(0.46, 0.2, 0.005, 0.02, 0.002), smokeM); v.rotation.x = -1.15; v.position.set(0, -0.04, 0.03); g.add(v);
+        const fr = new T.Mesh(rbox(0.47, 0.012, 0.01, 0.004, 0.002), M.knob); g.add(fr);
+        bar(wp.at(0.05, 1).addScaledVector(wp.n, -0.07), wp.at(0.95, 1).addScaledVector(wp.n, -0.07), 0.01, 0.01, M.metal); }
+      /* side windows: the front one slides aft (sash, handle, lock, rails), the rear one is fixed */
+      const sq = [[s * 1.14, 1.07, -0.96], [s * 1.14, 1.07, -0.36], [s * 1.13, 1.58, -0.38], [s * 1.13, 1.58, -0.9]];
+      const sw = opening(sq, 0.05, 0.065, 0.035);
+      band(sw.loop(-0.004, 0.05, 0.026), sw.loop(-0.03, 0.05, 0.026), std(0x3B4048, 0.5, 0.4, { side: T.DoubleSide }));   // sliding sash
+      { const pt = (u, v, k) => sw.at(u, v).addScaledVector(sw.n, k);
+        const hc = new T.CatmullRomCurve3([pt(0.93, 0.32, 0.02), pt(0.93, 0.34, -0.03), pt(0.93, 0.66, -0.03), pt(0.93, 0.68, 0.02)]);
+        pit.add(new T.Mesh(K(new T.TubeGeometry(hc, 24, 0.0085, 10, false)), M.knob));
+        bar(pt(0.86, 0.14, -0.012), pt(0.96, 0.14, -0.012), 0.02, 0.012, M.red);    // lock lever
+        [0.02, 0.98].forEach((v) => bar(pt(-0.02, v, -0.012), sw.at(1, v).addScaledVector(sw.n, -0.012).add(new T.Vector3(0, 0, 0.62)), 0.012, 0.01, M.metal)); }
+      opening([[s * 1.14, 1.07, -0.3], [s * 1.14, 1.07, 0.34], [s * 1.13, 1.58, 0.32], [s * 1.13, 1.58, -0.24]], 0.05, 0.06, 0.035);
+      /* corner post between windscreen and side window: lining panel */
+      band([wp.at(1, -0.12).addScaledVector(wp.n, 0.002), wp.at(1, 1.12).addScaledVector(wp.n, 0.002)], [new T.Vector3(s * 1.15, 1.0, -1.02), new T.Vector3(s * 1.15, 1.71, -0.93)], trimM);
       rboxM(0.1, 1.07, 1.95, 0.04, M.shell, s * 1.21, 0.535, -0.05, pit);          // wall under the side windows
       rboxM(0.1, 0.4, 1.95, 0.04, M.liner, s * 1.2, 1.78, -0.05, pit);             // wall above
       rboxM(0.12, 0.08, 1.9, 0.03, M.frame, s * 1.18, 1.03, -0.05, pit);           // sill
@@ -696,6 +1029,7 @@
       const gp = [[0, 0], [0.017, 0.004], [0.019, 0.03], [0.022, 0.065], [0.021, 0.095], [0.016, 0.115], [0.008, 0.124], [0, 0.126]].map((p) => new T.Vector2(p[0], p[1]));
       const grip = new T.Mesh(K(new T.LatheGeometry(gp, 24)), M.leather); grip.position.y = 0.07; grip.rotation.x = 0.22; grip.rotation.z = -s * 0.08; grip.scale.set(1, 1, 1.18); stick.add(grip);
       const btn = new T.Mesh(K(new T.CylinderGeometry(0.006, 0.006, 0.006, 12)), M.red); btn.position.set(0, 0.125, 0.03); btn.rotation.x = 0.6; grip.add(btn);
+      sticks.push({ g: stick, grip, id: s < 0 ? 'stkL' : 'stkR', x: 0, y: 0 });
       /* seats: cushion, curved back, headrest, arm rests */
       const seat = new T.Group(); seat.position.set(s * 0.55, 0, 0.5); pit.add(seat);
       rboxM(0.5, 0.11, 0.5, 0.05, M.seat, 0, 0.47, 0, seat, 0.03);
@@ -703,8 +1037,6 @@
       const hr = rboxM(0.32, 0.17, 0.11, 0.06, M.seat, 0, 1.3, 0.31, seat, 0.03); hr.rotation.x = -0.14;
       [-1, 1].forEach((k) => rboxM(0.06, 0.05, 0.36, 0.02, M.leather, k * 0.29, 0.69, 0.02, seat, 0.01));
       rboxM(0.12, 0.42, 0.12, 0.03, M.dark, 0, 0.21, 0.02, seat, 0.01);
-      /* window-side posts behind the rear side window */
-      const sp = rboxM(0.07, 0.75, 0.09, 0.03, M.frame, s * 1.16, 1.35, 0.42, pit); sp.rotation.x = -0.25;
     });
     /* brow above the windscreen up to the roof, the roof liner, overhead housing */
     { const b = rboxM(2.36, 0.4, 0.04, 0.02, M.liner, 0, 1.79, -0.73, pit); b.rotation.x = 0.66; }
@@ -729,7 +1061,7 @@
     const dirty = (p) => { p.ct.t.needsUpdate = true; p.lt.t.needsUpdate = true; };
     panel('ovh', 1.1, 0.8, [0, 1.76, -0.2], 1.25, 1800, 0.08);
     rboxM(1.24, 0.92, 0.1, 0.04, M.liner, 0, 0, -0.07, P.ovh.g, 0.02);            // overhead housing in the roof
-    panel('ped', 0.44, 0.9, [0, 0.5, -0.34], -1.32, 1500, 0.3);
+    panel('ped', 0.5, 1.1, [0, 0.47, -0.265], -1.32, 1500, 0.03);
     panel('mip', 2.1, 0.48, [0, 0.77, -0.87], -0.12, 800, 0.05);
     panel('fcu', 0.9, 0.11, [0, 1.06, -0.786], 0, 1700, 0.02, '#3A424C');
     panel('efl', 0.26, 0.11, [-0.72, 1.06, -0.786], 0, 1200, 0.02, '#3A424C');
@@ -766,6 +1098,7 @@
 
     /* ---------- controls ---------- */
     const CT = {}, clickables = [];
+    sticks.forEach((k) => { k.grip.userData.id = k.id; clickables.push(k.grip); });
     const ringT = canvasTex(128, 128);
     { const g = ringT.g; g.shadowColor = '#FFD54A'; g.shadowBlur = 14; g.strokeStyle = '#FFE27A'; g.lineWidth = 9; g.beginPath(); if (g.roundRect) g.roundRect(16, 16, 96, 96, 18); else g.rect(16, 16, 96, 96); g.stroke(); }
     const ringM = K(new T.MeshBasicMaterial({ map: ringT.t, transparent: true, depthTest: false, depthWrite: false, blending: T.AdditiveBlending, toneMapped: false }));
@@ -834,34 +1167,116 @@
         const dot = new T.Mesh(K(new T.PlaneGeometry(0.0016, 0.006)), K(new T.MeshBasicMaterial({ color: 0xF2F5F8 }))); dot.position.set(0, 0.0115, 0.0182); piv.add(dot);
         o.fp = [0.04, 0.04]; o.top = 0.02; o.ang = 0;
       } else if (d.id === 'thr') {
-        [-0.05, 0.05].forEach((x) => { const slot = new T.Mesh(rbox(0.013, 0.32, 0.004, 0.006, 0.001), slotM); slot.position.set(x, 0.2, 0.001); p.g.add(slot); });
-        o.mov = root; root.position.y = d.ys[0];
-        [-0.05, 0.05].forEach((x, j) => {
-          const arm = new T.Mesh(armG, M.metal); arm.position.x = x; root.add(mark(arm));
-          const grip = new T.Mesh(rbox(0.05, 0.03, 0.03, 0.011, 0.006), M.knob); grip.position.set(x, -0.012, 0.082); root.add(mark(grip));
-          const pad2 = new T.Mesh(rbox(0.036, 0.016, 0.004, 0.006, 0.0015), M.metal); pad2.position.set(x, -0.012, 0.0985); root.add(pad2);
-          const ath = new T.Mesh(K(new T.CylinderGeometry(0.0045, 0.0045, 0.005, 14)), M.red); ath.rotation.z = Math.PI / 2; ath.position.set(x + (j ? -0.027 : 0.027), -0.012, 0.084); root.add(ath);
+        /* thrust quadrant: a raised arc block with two levers turning round a pivot under the panel; engraved cheeks either side */
+        const QY = d.y, QZ = -0.12, QR = 0.165, A = (deg) => deg * D2R;
+        const arcPts = (r, a0, a1, n) => { const out = []; for (let i = 0; i <= n; i++) { const a = A(a0 + (a1 - a0) * i / n); out.push([QY + r * Math.sin(a), QZ + r * Math.cos(a)]); } return out; };
+        const block = (r, a0, a1, w, mat, x) => { const s = new T.Shape(), q = arcPts(r, a0, a1, 32); s.moveTo(q[0][0], -0.02); q.forEach((v) => s.lineTo(v[0], v[1])); s.lineTo(q[q.length - 1][0], -0.02); s.lineTo(q[0][0], -0.02); const m = new T.Mesh(extrudeX(s, w, LEVR, Math.min(0.006, w / 3)), mat); m.position.x = x || 0; p.g.add(m); return m; };
+        block(QR, -50, 40, 0.17, M.dark);
+        [-0.091, 0.091].forEach((x) => block(QR + 0.014, -52, 42, 0.007, M.bez, x));
+        [-0.05, 0.05].forEach((x) => { const s = new T.Shape(), o1 = arcPts(QR + 0.0015, -46, 30, 24), i1 = arcPts(QR - 0.006, 30, -46, 24); s.moveTo(o1[0][0], o1[0][1]); o1.concat(i1).forEach((v) => s.lineTo(v[0], v[1])); const sl = new T.Mesh(extrudeX(s, 0.012, LEVR, 0), slotM); sl.position.x = x; p.g.add(sl); });
+        [-1, 1].forEach((sd) => {
+          const ct = canvasTex(720, 400), g = ct.g, PXM = 2000, zc = -0.02;
+          const toPx = (y, z) => [((sd < 0 ? -(y - QY) : (y - QY)) + 0.18) * PXM, (0.1 - (z - zc)) * PXM];
+          const at = (r, deg) => toPx(QY + r * Math.sin(A(deg)), QZ + r * Math.cos(A(deg)));
+          g.clearRect(0, 0, 720, 400); g.lineCap = 'round';
+          [['REV', -40], ['IDLE', -24], ['CL', -4], ['FLX/MCT', 9], ['TOGA', 22]].forEach(([nm, deg]) => {
+            const p0 = at(QR + 0.003, deg), p1 = at(QR + 0.012, deg);
+            g.strokeStyle = nm === 'REV' ? '#FFB21F' : '#F2F5F8'; g.lineWidth = 6; g.beginPath(); g.moveTo(p0[0], p0[1]); g.lineTo(p1[0], p1[1]); g.stroke();
+            const pt = at(QR - 0.024, deg);
+            g.save(); g.translate(pt[0], pt[1]); g.rotate((sd < 0 ? -1 : 1) * A(deg)); g.font = '700 26px Arial, sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillStyle = nm === 'REV' ? '#FFB21F' : '#F2F5F8'; g.fillText(nm, 0, 0); g.restore();
+          });
+          g.strokeStyle = 'rgba(242,245,248,.75)'; g.lineWidth = 3; g.beginPath();
+          for (let k = 0; k <= 20; k++) { const v = at(QR + 0.007, -24 + k); if (k) g.lineTo(v[0], v[1]); else g.moveTo(v[0], v[1]); } g.stroke();
+          g.strokeStyle = 'rgba(255,178,31,.8)'; g.beginPath(); for (let k = 0; k <= 16; k++) { const v = at(QR + 0.007, -40 + k); if (k) g.lineTo(v[0], v[1]); else g.moveTo(v[0], v[1]); } g.stroke();
+          ct.t.needsUpdate = true;
+          const pl = new T.Mesh(K(new T.PlaneGeometry(0.36, 0.2)), K(new T.MeshBasicMaterial({ map: ct.t, transparent: true, depthWrite: false, toneMapped: false, color: 0xC8CCD2 })));
+          const xa = new T.Vector3(0, sd < 0 ? -1 : 1, 0), ya = new T.Vector3(0, 0, 1), za = new T.Vector3().crossVectors(xa, ya);
+          pl.quaternion.setFromRotationMatrix(new T.Matrix4().makeBasis(xa, ya, za)); pl.position.set(sd * 0.0985, QY, zc); pl.userData.noSh = 1; p.g.add(pl);
         });
-        o.fp = [0.16, 0.05]; o.top = 0.1;
-        d.pos.forEach((s, i) => { PT(p, s, -0.093, d.ys[i], 0.0115, '#F2F5F8', 'right'); L2(p.ct.g, p.X(-0.088), p.Y(d.ys[i]), p.X(-0.064), p.Y(d.ys[i]), '#F2F5F8', 2.5); });
-        PT(p, 'THR', 0, 0.395, 0.015); PT(p, '1', -0.05, 0.03, 0.014); PT(p, '2', 0.05, 0.03, 0.014);
+        o.QR = QR; o.QZ = QZ;
+        o.lev = [-0.05, 0.05].map((x, j) => {
+          const g = new T.Group(); g.position.set(x, QY, QZ); p.g.add(g);
+          const arm = new T.Mesh(armG, M.metal); arm.position.z = QR - 0.006; g.add(mark(arm)); arm.userData.ix = j;
+          const grip = new T.Mesh(rbox(0.05, 0.03, 0.03, 0.011, 0.006), M.knob); grip.position.set(0, -0.012, QR + 0.076); g.add(mark(grip)); grip.userData.ix = j;
+          const pad2 = new T.Mesh(rbox(0.036, 0.016, 0.004, 0.006, 0.0015), M.metal); pad2.position.set(0, -0.012, QR + 0.0925); g.add(pad2);
+          const ath = new T.Mesh(K(new T.CylinderGeometry(0.0045, 0.0045, 0.005, 14)), M.red); ath.rotation.z = Math.PI / 2; ath.position.set(j ? -0.027 : 0.027, -0.012, QR + 0.078); g.add(ath);
+          /* reverse latch in front of the grip: lift it to unlock the reverse range */
+          const lt = new T.Group(); lt.position.set(0, 0.006, QR + 0.058); g.add(lt);
+          const lb = new T.Mesh(rbox(0.036, 0.008, 0.012, 0.003, 0.0015), M.metal); lb.position.set(0, 0.008, 0); lt.add(lb);
+          lb.userData.id = 'rev'; clickables.push(lb);
+          g.latch = lt; return g;
+        });
+        o.fp = [0.17, 0.13]; o.top = QR + 0.01;
+        PT(p, 'THR', 0, 0.215, 0.015); PT(p, '1', -0.05, -0.115, 0.014); PT(p, '2', 0.05, -0.115, 0.014);
+      } else if (d.k === 'vx') {
+        o.fp = [0.12, 0.05]; o.top = 0.16;
       } else if (d.id === 'flap') {
-        const slot = new T.Mesh(rbox(0.011, 0.24, 0.004, 0.005, 0.001), slotM); slot.position.set(d.x, 0.23, 0.001); p.g.add(slot);
+        /* flap gate: slot with a notch at every position; the handle must be lifted to leave a notch */
+        const y0 = d.ys[d.ys.length - 1] - 0.016, y1 = d.ys[0] + 0.016;
+        const slot = new T.Mesh(rbox(0.011, y1 - y0, 0.004, 0.005, 0.001), slotM); slot.position.set(d.x, (y0 + y1) / 2, 0.001); p.g.add(slot);
+        d.ys.forEach((y) => { const nt = new T.Mesh(rbox(0.012, 0.007, 0.004, 0.002, 0.001), slotM); nt.position.set(d.x + 0.009, y, 0.001); p.g.add(nt); });
         o.mov = root; root.position.y = d.ys[0];
-        const stem = new T.Mesh(K(new T.CylinderGeometry(0.0045, 0.0055, 0.05, 12)), M.metal); stem.rotation.x = Math.PI / 2; stem.position.z = 0.025; root.add(mark(stem));
-        /* flap handle: a small wing-section block, light grey */
+        const lifter = new T.Group(); root.add(lifter); o.lifter = lifter;
+        const stem = new T.Mesh(K(new T.CylinderGeometry(0.0045, 0.0055, 0.05, 12)), M.metal); stem.rotation.x = Math.PI / 2; stem.position.z = 0.025; lifter.add(mark(stem));
         const af = new T.Shape(); af.moveTo(-0.012, 0); af.quadraticCurveTo(-0.012, 0.012, 0, 0.011); af.quadraticCurveTo(0.014, 0.008, 0.016, 0); af.quadraticCurveTo(0.012, -0.006, 0, -0.007); af.quadraticCurveTo(-0.012, -0.007, -0.012, 0);
-        const grip = new T.Mesh(extrudeX(af, 0.058, LEVR, 0.002), M.white); grip.position.z = 0.056; root.add(mark(grip));
+        const grip = new T.Mesh(extrudeX(af, 0.058, LEVR, 0.002), M.white); grip.position.z = 0.056; lifter.add(mark(grip));
         o.fp = [0.07, 0.04]; o.top = 0.07;
-        d.pos.forEach((s, i) => PT(p, s, d.x + 0.037, d.ys[i], 0.0115, '#F2F5F8', 'left'));
-        PT(p, 'FLAPS', d.x, 0.375, 0.014);
+        d.pos.forEach((s, i) => PT(p, s, d.x + 0.04, d.ys[i], 0.0115, '#F2F5F8', 'left'));
+        PT(p, 'FLAPS', d.x, d.ys[d.ys.length - 1] - 0.034, 0.014);
       } else if (d.id === 'splr') {
-        const slot = new T.Mesh(rbox(0.011, 0.17, 0.004, 0.005, 0.001), slotM); slot.position.set(d.x, 0.24, 0.001); p.g.add(slot);
-        o.mov = root;
-        const stem = new T.Mesh(K(new T.CylinderGeometry(0.004, 0.005, 0.04, 10)), M.metal); stem.rotation.x = Math.PI / 2; stem.position.z = 0.02; root.add(mark(stem));
-        const grip = new T.Mesh(rbox(0.04, 0.016, 0.018, 0.006, 0.003), M.knob); grip.position.z = 0.045; root.add(mark(grip));
-        o.lift = grip; o.fp = [0.05, 0.04]; o.top = 0.06;
-        PT(p, 'SPEED BRAKE', d.x, 0.375, 0.0115); PT(p, 'RET', d.x - 0.03, 0.3, 0.0105, '#F2F5F8', 'right'); PT(p, 'ARM', d.x - 0.03, 0.27, 0.0105, '#F2F5F8', 'right');
+        const y0 = d.ys[3] - 0.016, y1 = d.ys[0] + 0.016;
+        const slot = new T.Mesh(rbox(0.011, y1 - y0, 0.004, 0.005, 0.001), slotM); slot.position.set(d.x, (y0 + y1) / 2, 0.001); p.g.add(slot);
+        o.mov = root; root.position.y = d.ys[0];
+        const lifter = new T.Group(); root.add(lifter); o.lifter = lifter;
+        const stem = new T.Mesh(K(new T.CylinderGeometry(0.004, 0.005, 0.04, 10)), M.metal); stem.rotation.x = Math.PI / 2; stem.position.z = 0.02; lifter.add(mark(stem));
+        const grip = new T.Mesh(rbox(0.04, 0.016, 0.018, 0.006, 0.003), M.knob); grip.position.z = 0.045; lifter.add(mark(grip));
+        o.fp = [0.05, 0.04]; o.top = 0.06;
+        PT(p, 'SPEED BRAKE', d.x, d.ys[3] - 0.034, 0.0115);
+        PT(p, 'RET', d.x - 0.03, d.ys[0] + 0.006, 0.0105, '#F2F5F8', 'right'); PT(p, 'ARM', d.x - 0.03, d.ys[0] - 0.014, 0.009, '#F2F5F8', 'right');
+        PT(p, '1/2', d.x - 0.03, d.ys[2], 0.0105, '#F2F5F8', 'right'); PT(p, 'FULL', d.x - 0.03, d.ys[3], 0.0105, '#F2F5F8', 'right');
+      } else if (d.k === 'pk') {
+        /* parking brake: T-handle, pull and turn */
+        rboxM(0.05, 0.05, 0.006, 0.024, M.bez, 0, 0, 0.003, root, 0.002);
+        const piv = new T.Group(); root.add(piv); o.piv = piv;
+        const sh = new T.Mesh(K(new T.CylinderGeometry(0.006, 0.007, 0.03, 12)), M.metal); sh.rotation.x = Math.PI / 2; sh.position.z = 0.015; piv.add(mark(sh));
+        const tb = new T.Mesh(rbox(0.06, 0.016, 0.016, 0.0075, 0.004), M.knob); tb.position.z = 0.034; piv.add(mark(tb));
+        o.fp = [0.07, 0.07]; o.top = 0.045;
+        PT(p, 'PARK BRK', d.x, d.y + 0.042, 0.0115); PT(p, 'OFF', d.x - 0.034, d.y + 0.018, 0.0095); PT(p, 'ON', d.x + 0.034, d.y - 0.018, 0.0095);
+      } else if (d.k === 'whl') {
+        /* pitch trim wheels: one in each side of the pedestal, rims showing through slots; the THS scale with its pointer is on the side wall */
+        const tg = K(new T.CylinderGeometry(0.075, 0.075, 0.022, 48)); tg.rotateZ(Math.PI / 2);
+        const rimG = K(new T.TorusGeometry(0.075, 0.0035, 6, 48)); rimG.rotateY(Math.PI / 2);
+        o.wh = [-1, 1].map((sd) => {
+          const g = new T.Group(); g.position.set(sd * 0.226, d.y, -0.052); p.g.add(g);
+          g.add(mark(new T.Mesh(tg, M.knob)));
+          [-0.0105, 0.0105].forEach((x) => { const r = new T.Mesh(rimG, M.metal); r.position.x = x; g.add(r); });
+          for (let k = 0; k < 6; k++) { const a = k / 6 * Math.PI * 2, st2 = new T.Mesh(rbox(0.023, 0.012, 0.004, 0.002, 0.001), M.white); st2.position.set(0, Math.sin(a) * 0.0755, Math.cos(a) * 0.0755); st2.rotation.x = -a; g.add(st2); }
+          const sl = new T.Mesh(rbox(0.03, 0.16, 0.004, 0.004, 0.001), slotM); sl.position.set(sd * 0.226, d.y, 0.0015); p.g.add(sl);
+          return g;
+        });
+        /* side-wall scale: canvas plane on each outer face, pointer slides along it */
+        o.ptr = [-1, 1].map((sd) => {
+          const ct = canvasTex(256, 96), g = ct.g; g.fillStyle = '#0C0F12'; g.fillRect(0, 0, 256, 96);
+          g.strokeStyle = '#F2F5F8'; g.lineWidth = 3; g.beginPath(); g.moveTo(20, 30); g.lineTo(236, 30); g.stroke();
+          for (let k = 0; k <= 8; k++) { const x = 20 + k * 27; g.beginPath(); g.moveTo(x, 30); g.lineTo(x, k % 2 ? 40 : 46); g.stroke(); }
+          g.font = '700 20px Arial, sans-serif'; g.fillStyle = '#F2F5F8'; g.textAlign = 'center'; g.textBaseline = 'middle';
+          g.fillText('UP', sd < 0 ? 236 : 20, 72); g.fillText('DN', sd < 0 ? 20 : 236, 72); g.fillText('0', sd < 0 ? 69 : 187, 72); g.beginPath(); g.moveTo(sd < 0 ? 69 : 187, 24); g.lineTo(sd < 0 ? 69 : 187, 52); g.stroke(); g.fillText('PITCH TRIM', 128, 12);
+          ct.t.needsUpdate = true;
+          const pl = new T.Mesh(K(new T.PlaneGeometry(0.16, 0.06)), K(new T.MeshBasicMaterial({ map: ct.t, toneMapped: false, color: 0xC8CCD2 })));
+          const xa = new T.Vector3(0, sd < 0 ? -1 : 1, 0), ya = new T.Vector3(0, 0, 1), za = new T.Vector3().crossVectors(xa, ya);
+          pl.quaternion.setFromRotationMatrix(new T.Matrix4().makeBasis(xa, ya, za)); pl.position.set(sd * 0.2515, d.y, -0.04); pl.userData.noSh = 1; p.g.add(pl);
+          const m = new T.Mesh(K(new T.ConeGeometry(0.0045, 0.012, 3)), M.white); m.rotation.x = Math.PI; m.position.set(sd * 0.253, d.y, -0.022); p.g.add(m); return m;
+        });
+        o.fp = [0.04, 0.16]; o.top = 0.03; root.position.x = -0.226;
+      } else if (d.k === 'rk') {
+        /* rudder trim knob with its L / R readout */
+        const piv = new T.Group(); root.add(piv); o.piv = piv;
+        const kb = new T.Mesh(knurlS, M.knob); kb.position.z = 0.008; piv.add(mark(kb));
+        const ln = new T.Mesh(K(new T.PlaneGeometry(0.0018, 0.013)), K(new T.MeshBasicMaterial({ color: 0xF2F5F8 }))); ln.position.set(0, 0.0085, 0.0162); piv.add(ln);
+        o.win = canvasTex(160, 56);
+        const wm = new T.Mesh(K(new T.PlaneGeometry(0.05, 0.0175)), K(new T.MeshBasicMaterial({ map: o.win.t, toneMapped: false }))); wm.position.set(0, -0.034, 0.0015); wm.userData.noSh = 1; root.add(wm);
+        o.fp = [0.06, 0.08]; o.top = 0.025;
+        PT(p, 'RUD TRIM', d.x, d.y + 0.04, 0.0115); PT(p, 'L', d.x - 0.03, d.y, 0.01); PT(p, 'R', d.x + 0.03, d.y, 0.01);
       } else if (d.id === 'gear') {
         const slot = new T.Mesh(rbox(0.012, 0.09, 0.004, 0.005, 0.001), slotM); slot.position.set(d.x, -0.095, 0.001); p.g.add(slot);
         o.mov = root; root.position.y = d.ys[0];
@@ -880,9 +1295,8 @@
     ['ovh', 'ped'].forEach((k) => paintSections(P[k]));
     [['L TK', -0.1], ['CTR TK', 0], ['R TK', 0.1]].forEach(([s, x]) => PT(P.ovh, s, x, 0.074, 0.0125));
     const PP = P.ped;
-    PT(PP, 'PARK BRK', 0.1, -0.29, 0.0125);
-    [[-0.1, -0.3, '121.800'], [-0.1, -0.37, '118.100']].forEach(([x, y, f]) => { const g = PP.ct.g; g.fillStyle = '#0C0F12'; g.fillRect(PP.X(x - 0.07), PP.Y(y + 0.016), PP.S(0.14), PP.S(0.032)); PT(PP, f, x, y, 0.016, '#2ED16B'); });
-    PT(PP, 'RADIO', -0.1, -0.263, 0.011);
+    /* aft pedestal: radio panel (ACTIVE / STBY windows) and transponder code window; painted for now, driven later */
+    [[-0.12, -0.305, '121.800', '118.100', 'RMP 1'], [0.12, -0.305, '7000', 'XPDR', 'ATC']].forEach(([x, y, a, b, nm]) => { const g = PP.ct.g; [[x - 0.045, a], [x + 0.045, b]].forEach(([xx, s]) => { g.fillStyle = '#0C0F12'; g.fillRect(PP.X(xx - 0.04), PP.Y(y + 0.012), PP.S(0.08), PP.S(0.024)); PT(PP, s, xx, y, 0.0135, s === 'XPDR' ? '#F2F5F8' : '#FFB21F'); }); PT(PP, nm, x, y + 0.03, 0.011); });
     /* display units on the main panel: PFD 1 · ND 1 · E/WD · SD · ND 2 · PFD 2 (ND at 512 px so its text stays sharp).
        Each sits in a deep rounded bezel behind a glass face: the picture is the emissive map, a clear coat adds a faint reflection. */
     const MP = P.mip, du = [], DU_AT = [[-0.82, 0.01], [-0.57, 0.01], [0, 0.115], [0, -0.115], [0.57, 0.01], [0.82, 0.01]];
@@ -928,7 +1342,8 @@
       else if (d.k === 'tg') { const n = d.pos.length; o.goalR = -(v - (n - 1) / 2) * 0.55; }
       else if (d.k === 'kn') o.goalR = d.ang[v];
       else if (d.k === 'fk') o.goalR = -o.ang;
-      else if (d.k === 'lv') { if (d.ys) o.goalY = d.ys[v]; if (o.lift) o.goalY = d.y + (v ? -0.03 : 0); }
+      else if (d.k === 'lv' && d.ys) o.goalY = d.ys[v];
+      else if (d.k === 'pk') o.goalR = v ? -Math.PI / 2 : 0;
       if (snap) {
         if (o.piv && o.goalR != null) { if (d.k === 'tg') o.piv.rotation.x = o.goalR; else o.piv.rotation.z = o.goalR; }
         if (o.mov && o.goalY != null) o.mov.position.y = o.goalY;
@@ -1024,13 +1439,24 @@
     function act(id, v, quiet) {
       const o = CT[id]; if (!o) return false;
       const d = o.d, c = S.c;
-      let nv = v != null ? v : (c[id] + 1) % d.pos.length;
+      let nv = v != null ? v : (c[id] + 1) % Math.max(1, d.pos.length);
       if (id === 'apuS') { if (!c.apuM || !dcOn(S)) nv = 0; else if (c.apuS) nv = 1; }
       if (id === 'gear' && nv && !S.air) nv = 0;                   // squat switch: the gear stays down on the ground
+      if (id === 'rev' && nv && (S.air || Math.max(S.tlg[0], S.tlg[1]) > TLA_DET[0] + 1)) nv = 0;   // reverse only on the ground from IDLE
       if (d.k === 'fk' && id !== 'alt' && v == null && nv) S.prev[id] = 0;
+      const was = c[id];
       c[id] = nv;
       if (id === 'apuM' && !nv) c.apuS = 0;
-      if (!quiet && st.snd && st.snd.on) st.snd.click();
+      if (id === 'thr') {
+        /* the THR buttons / a tap glide both levers to the detent (~0.4 s); instant when the tutorial sets things up */
+        S.tlg = [d.ang[nv], d.ang[nv]]; S.tlw = 9;
+        if (quiet) { S.tla = S.tlg.slice(); S.tlv = [0, 0]; }
+      }
+      if (id === 'rev') { S.tlg = nv ? [TLA_REV, TLA_REV] : S.tlg.map((g) => Math.max(g, TLA_DET[0])); S.tlw = 7; if (quiet) { S.tla = S.tlg.slice(); S.tlv = [0, 0]; } }
+      if (!quiet && st.snd && st.snd.on) {
+        const k = sndKey(d, nv); if (k && (nv !== was || d.k === 'pb' || d.k === 'fk')) st.snd.play(k);
+        if (id === 'gear' && nv && S.air) st.snd.play('gearMotor', 0.8);
+      }
       if (d.k === 'fk') { o.push = 0.15; paintFCU(); }
       updCtl(o);
       kick();
@@ -1040,21 +1466,108 @@
     /* ---------- input: drag to look, wheel / pinch to zoom, tap a control ---------- */
     const ray = new T.Raycaster(), ndc = new T.Vector2();
     const stage = host.querySelector('.ck-stage'), tip = host.querySelector('.ck-tip');
-    function pick(e) {
+    const pickHit = (e) => {
       const r = cv.getBoundingClientRect();
       ndc.set((e.clientX - r.left) / r.width * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1);
       ray.setFromCamera(ndc, cam);
       const h = ray.intersectObjects(clickables, false)[0];
-      return h ? h.object.userData.id : null;
+      return h ? h.object : null;
+    };
+    const pick = (e) => { const o = pickHit(e); return o ? o.userData.id : null; };
+    const tipAt = (id, e) => {
+      const d = CTL_BY[id], r = stage.getBoundingClientRect(), tp = TIPS[id];
+      let val = '';
+      if (id === 'thr') val = S.tla.map((a) => n1Cmd(a).toFixed(0) + '% N1').join(' / ') + ' · ' + CTL_BY.thr.pos[S.c.thr];
+      else if (id === 'ths') val = (S.ths >= 0 ? 'UP ' : 'DN ') + Math.abs(S.ths).toFixed(1) + '°';
+      else if (id === 'rud') val = (S.rudT < 0 ? 'L ' : S.rudT > 0 ? 'R ' : '') + Math.abs(S.rudT).toFixed(1) + '°';
+      else if (d && d.pos.length) val = d.pos[S.c[id]];
+      const name = d ? d.n : tp ? tp[0] : id, th = d ? d.th : tp ? tp[1] : '';
+      tip.innerHTML = '<b>' + esc(name) + (val ? ' · ' + esc(val) : '') + '</b>' + (th ? '<span>' + esc(th) + '</span>' : '');
+      tip.hidden = false; tip.style.left = Math.max(4, Math.min(e.clientX - r.left + 14, r.width - 250)) + 'px'; tip.style.top = Math.min(e.clientY - r.top + 12, r.height - 90) + 'px';
+    };
+    /* ---- dragging levers, wheels, knobs and sidesticks (each pointer its own drag: two fingers can move two levers) ---- */
+    const DRAG_IDS = { thr: 1, flap: 1, splr: 1, gear: 1, ths: 1, rud: 1, stkL: 1, stkR: 1 };
+    const cdrag = new Map();
+    const toScr = (v) => { const r = cv.getBoundingClientRect(), p = v.clone().project(cam); return { x: r.left + (p.x + 1) / 2 * r.width, y: r.top + (1 - p.y) / 2 * r.height }; };
+    const snd = (k, v, dest) => { if (st.snd && st.snd.on) st.snd.play(k, v, dest); };
+    /* soft magnetic detents: within ±3° a notch pulls the lever in (quadratic), so leaving it takes a little extra travel */
+    function magnet(raw) {
+      const Z = 3, ds = S.c.rev ? TLA_DET.concat([TLA_REV]) : TLA_DET;
+      for (const d of ds) { const x = raw - d; if (Math.abs(x) < Z) return d + x * Math.abs(x) / Z; }
+      return raw;
     }
-    const tipAt = (id, e) => { const d = CTL_BY[id], r = stage.getBoundingClientRect(); tip.textContent = d.n + ' · ' + d.pos[S.c[id]]; tip.hidden = false; tip.style.left = Math.min(e.clientX - r.left + 14, r.width - 170) + 'px'; tip.style.top = (e.clientY - r.top + 12) + 'px'; };
+    function startCtlDrag(e, obj) {
+      const id = obj.userData.id, dg = { id, x0: e.clientX, y0: e.clientY, lx: e.clientX, ly: e.clientY, moved: 0, t: performance.now(), acc: 0 };
+      if (id === 'thr') {
+        const q = CT.thr, ix = obj.userData.ix || 0, R = q.QR + 0.076;
+        const pt = (a) => toScr(P.ped.g.localToWorld(new T.Vector3(q.lev[ix].position.x, CTL_BY.thr.y + R * Math.sin(a * D2R), q.QZ + R * Math.cos(a * D2R))));
+        const p0 = pt(S.tla[ix]), p1 = pt(S.tla[ix] + 1);
+        dg.dir = { x: p1.x - p0.x, y: p1.y - p0.y }; dg.a0 = S.tla.slice(); dg.ix = ix; dg.both = !(e.shiftKey || st.split); dg.det = null;
+        cdrag.forEach((o) => { if (o.id === 'thr' && o.ix !== ix) { o.both = false; dg.both = false; } });
+      } else if (id === 'flap' || id === 'splr' || id === 'gear') {
+        const o = CT[id], m = o.mov, p0 = toScr(m.parent.localToWorld(m.position.clone())), p1 = toScr(m.parent.localToWorld(m.position.clone().add(new T.Vector3(0, 0.01, 0))));
+        dg.dir = { x: p1.x - p0.x, y: p1.y - p0.y }; dg.y0m = m.position.y; o.drag = true; o.dragY = m.position.y;
+        if (id === 'flap') snd('flapLift');
+      } else if (id === 'stkL' || id === 'stkR') { const k = sticks.find((s) => s.id === id); k.held = true; dg.k = k; snd('stick', 0.8); }
+      cdrag.set(e.pointerId, dg);
+    }
+    function moveCtlDrag(dg, e) {
+      const dx = e.clientX - dg.x0, dy = e.clientY - dg.y0, ddx = e.clientX - dg.lx, ddy = e.clientY - dg.ly; dg.lx = e.clientX; dg.ly = e.clientY;
+      dg.moved = Math.max(dg.moved, Math.abs(dx) + Math.abs(dy));
+      if (dg.moved <= 4) return;
+      tip.hidden = true;
+      if (dg.dir) {
+        const L = dg.dir.x * dg.dir.x + dg.dir.y * dg.dir.y || 1, k = (dx * dg.dir.x + dy * dg.dir.y) / L;
+        if (dg.id === 'thr') {
+          const lo = S.c.rev ? TLA_REV : TLA_DET[0], a = magnet(clamp(dg.a0[dg.ix] + k, lo, 22));
+          if (dg.both) S.tlg = [a, a]; else S.tlg[dg.ix] = a;
+          S.tlw = 28;
+          const near = (S.c.rev ? TLA_DET.concat([TLA_REV]) : TLA_DET).find((d) => Math.abs(a - d) < 0.4);
+          if (near != null && near !== dg.det) snd('thrDet', near === TLA_DET[3] || near === TLA_REV ? 1 : 0.8);
+          dg.det = near != null ? near : (dg.det != null && Math.abs(a - dg.det) > 1.5 ? null : dg.det);
+        } else {
+          const o = CT[dg.id], ys = o.d.ys, lo = Math.min(...ys), hi = Math.max(...ys);
+          o.dragY = clamp(dg.y0m + k * 0.01, lo, hi);
+        }
+      } else if (dg.id === 'ths') {
+        const was = S.ths; S.ths = clamp(S.ths - ddy * 0.03, -4, 13.5); dg.acc += Math.abs(S.ths - was);
+        if (dg.acc >= 0.5) { dg.acc = 0; snd('trimWhl'); }
+      } else if (dg.id === 'rud') {
+        const was = S.rudT; S.rudT = Math.round(clamp(S.rudT + ddx * 0.05, -20, 20) * 10) / 10; dg.acc += Math.abs(S.rudT - was);
+        if (dg.acc >= 0.5) { dg.acc = 0; snd('rudTick'); }
+      } else if (dg.k) { dg.k.x = clamp(dx / 70, -1, 1); dg.k.y = clamp(dy / 70, -1, 1); }
+      kick();
+    }
+    function endCtlDrag(dg, e) {
+      const tap = dg.moved <= 4 && performance.now() - dg.t < 700;
+      const o = CT[dg.id];
+      if (o && o.drag) {
+        o.drag = false;
+        if (!tap) {
+          const ys = o.d.ys; let bi = 0; ys.forEach((y, i) => { if (Math.abs(y - o.dragY) < Math.abs(ys[bi] - o.dragY)) bi = i; });
+          if (dg.id === 'splr' && ys[bi] === ys[0]) bi = S.c.splr <= 1 ? S.c.splr : 0;
+          o.mov.position.y = o.dragY; act(dg.id, bi);
+        }
+      }
+      if (dg.k) { dg.k.held = false; if (!tap) snd('stick', 0.6); }
+      if (tap) {
+        if (dg.id === 'stkL' || dg.id === 'stkR') snd('prio');
+        else if (dg.id !== 'ths' && dg.id !== 'rud') act(dg.id);
+        tipAt(dg.id, e);
+      }
+      kick();
+    }
     const pts = new Map(); let drag = null, pinch = null, hoverT = 0;
     const gap = () => { const v = [...pts.values()]; return Math.hypot(v[0].x - v[1].x, v[0].y - v[1].y); };
     cv.addEventListener('pointerdown', (e) => {
+      unlockAudio();
+      const hit = pickHit(e), hid = hit && hit.userData.id;
+      if (hid && DRAG_IDS[hid]) { cv.setPointerCapture(e.pointerId); startCtlDrag(e, hit); return; }
       pts.set(e.pointerId, { x: e.clientX, y: e.clientY }); cv.setPointerCapture(e.pointerId);
       if (pts.size === 2) { drag = null; pinch = { d: gap(), z: st.zoom }; } else drag = { x: e.clientX, y: e.clientY, yaw: st.yaw, pitch: st.pitch, moved: 0, t: performance.now() };
     });
     cv.addEventListener('pointermove', (e) => {
+      const dg = cdrag.get(e.pointerId); if (dg) { moveCtlDrag(dg, e); return; }
       if (pts.has(e.pointerId)) {
         pts.set(e.pointerId, { x: e.clientX, y: e.clientY });
         if (pinch && pts.size === 2) { st.goal = null; st.zoom = clamp(pinch.z * gap() / (pinch.d || 1), 0.8, 6); kick(); return; }
@@ -1067,17 +1580,19 @@
       if (e.pointerType !== 'mouse' || performance.now() - hoverT < 50) return;
       hoverT = performance.now();
       const id = pick(e);
-      cv.style.cursor = id ? 'pointer' : 'grab';
+      cv.style.cursor = id ? (DRAG_IDS[id] ? 'ns-resize' : 'pointer') : 'grab';
       if (id) tipAt(id, e); else tip.hidden = true;
     });
     const up = (e) => {
+      const dg = cdrag.get(e.pointerId); if (dg) { cdrag.delete(e.pointerId); endCtlDrag(dg, e); return; }
       const tap = e.type === 'pointerup' && pts.has(e.pointerId) && pts.size === 1 && drag && drag.moved <= 5 && performance.now() - drag.t < 700;
       pts.delete(e.pointerId); if (pts.size < 2) pinch = null; if (!pts.size) drag = null;
       if (tap) { const id = pick(e); if (id) { act(id); if (e.pointerType === 'mouse') tipAt(id, e); } }
     };
     cv.addEventListener('pointerup', up); cv.addEventListener('pointercancel', up);
     cv.addEventListener('pointerleave', () => { tip.hidden = true; });
-    /* wheel over an FCU knob turns it (SPD 1 kt · HDG 1° · V/S 100 ft/min · ALT one preset); elsewhere it zooms */
+    host.addEventListener('keydown', unlockAudio);
+    /* wheel over an FCU knob turns it (SPD 1 kt · HDG 1° · V/S 100 ft/min · ALT one preset); over a lever it nudges it; elsewhere it zooms */
     function turn(id, dir) {
       const o = CT[id];
       if (id === 'alt') { S.c.alt = clamp(S.c.alt + dir, 0, CTL_BY.alt.pos.length - 1); }
@@ -1085,17 +1600,31 @@
       else if (id === 'hdg') S.sel.hdg = (S.sel.hdg + dir + 359) % 360 + 1;
       else if (id === 'vs') S.sel.vs = clamp(S.sel.vs + dir * 100, -6000, 6000);
       if (id !== 'alt') S.prev[id] = 4;
+      snd('enc');
       o.ang += dir * 0.18; updCtl(o); paintFCU(); st.drawT = 1; kick();
     }
     cv.addEventListener('wheel', (e) => {
       e.preventDefault();
-      const id = pick(e);
-      if (id && CTL_BY[id].k === 'fk') { turn(id, e.deltaY < 0 ? 1 : -1); tipAt(id, e); return; }
+      const id = pick(e), dir = e.deltaY < 0 ? 1 : -1;
+      if (id && CTL_BY[id] && CTL_BY[id].k === 'fk') { turn(id, dir); tipAt(id, e); return; }
+      if (id === 'thr') {
+        const lo = S.c.rev ? TLA_REV : TLA_DET[0], b = Math.max(S.tlg[0], S.tlg[1]), a = clamp(b + dir * 1.5, lo, 22);
+        const crossed = TLA_DET.find((d) => (b - d) * (a - d) < 0 || a === d);
+        S.tlg = [a, a]; S.tlw = 14; if (crossed != null) snd('thrDet', 0.8);
+        tipAt(id, e); kick(); return;
+      }
+      if (id === 'ths') { S.ths = clamp(S.ths + dir * 0.5, -4, 13.5); snd('trimWhl'); tipAt(id, e); kick(); return; }
+      if (id === 'rud') { S.rudT = Math.round(clamp(S.rudT + dir * 0.5, -20, 20) * 10) / 10; snd('rudTick'); tipAt(id, e); kick(); return; }
       st.goal = null; st.zoom = clamp(st.zoom * (e.deltaY < 0 ? 1.12 : 1 / 1.12), 0.8, 6); kick();
     }, { passive: false });
     const sel = host.querySelector('.ck-view select');
     sel.addEventListener('change', () => { if (st.nd) setND(false); view(sel.value); kick(); });
-    host.querySelector('.ck-thr').addEventListener('click', (e) => { const b = e.target.closest('button'); if (b) act('thr', +b.dataset.t); });
+    host.querySelector('.ck-thr').addEventListener('click', (e) => {
+      const b = e.target.closest('button'); if (!b) return;
+      unlockAudio();
+      if (b.dataset.split != null) { st.split = !st.split; b.classList.toggle('on', st.split); b.setAttribute('aria-pressed', String(st.split)); return; }
+      act('thr', +b.dataset.t);
+    });
     host.querySelector('.ck-seg').addEventListener('click', (e) => {
       const b = e.target.closest('button'); if (!b) return;
       st.mode = b.dataset.m; host.querySelectorAll('.ck-seg button').forEach((x) => x.classList.toggle('on', x === b));
@@ -1132,9 +1661,12 @@
       const b = e.target.closest('[data-a]'); if (!b) return;
       if (b.dataset.a === 'nd') setND(!st.nd);
       if (b.dataset.a === 'snd') {
-        if (!st.snd) st.snd = makeSound();
-        if (!st.snd) { b.textContent = 'ไม่มีเสียง'; return; }
-        st.snd.on = !st.snd.on; b.textContent = 'เสียง: ' + (st.snd.on ? 'เปิด' : 'ปิด'); b.classList.toggle('on', st.snd.on); b.setAttribute('aria-pressed', String(st.snd.on));
+        const on = !(st.snd ? st.snd.on : sndPref());
+        setSndPref(on);
+        if (on && !st.snd) st.snd = makeSound();
+        if (on && !st.snd) { b.textContent = 'ไม่มีเสียง'; return; }
+        if (st.snd) st.snd.on = on;
+        b.textContent = 'เสียง: ' + (on ? 'เปิด' : 'ปิด'); b.classList.toggle('on', on); b.setAttribute('aria-pressed', String(on));
         audioState();
       }
       if (b.dataset.a === 'reset') { S = freshState(); hook.state = S; updAll(true); goStep(0); }
@@ -1174,6 +1706,33 @@
       gearLights.forEach((m) => m.material.color.setHex(gl));
       const li = dc ? 0.75 : 0; if (litMats[0].emissiveIntensity !== li) litMats.forEach((m) => { m.emissiveIntensity = li; });
     }
+    /* levers that move continuously: thrust levers on their arc, latches, gate lifts, trim wheels, rudder trim, sidesticks */
+    let rudTxt = '';
+    function animLevers(dt) {
+      let moving = false;
+      const q = CT.thr;
+      q.lev.forEach((g, i) => {
+        const r = -S.tla[i] * D2R; if (Math.abs(g.rotation.x - r) > 1e-4) moving = true; g.rotation.x = r;
+        const lz = q.QR + 0.058 + (S.c.rev ? 0.012 : 0); g.latch.position.z += (lz - g.latch.position.z) * (1 - Math.exp(-dt * 18));
+      });
+      const fl = CT.flap; fl.lifter.position.z += ((fl.drag ? 0.009 : 0) - fl.lifter.position.z) * (1 - Math.exp(-dt * 20));
+      const sb = CT.splr; sb.lifter.position.z += ((S.c.splr === 1 || sb.drag ? 0.01 : 0) - sb.lifter.position.z) * (1 - Math.exp(-dt * 16));
+      ['flap', 'splr', 'gear'].forEach((id) => { const o = CT[id]; if (o.drag) o.mov.position.y = o.dragY; });
+      const tw = CT.ths, ths = clamp(S.ths, -4, 13.5);
+      tw.wh.forEach((g) => { const r = ths * 0.45; if (Math.abs(g.rotation.x - r) > 1e-4) moving = true; g.rotation.x = r; });
+      tw.ptr.forEach((m) => { m.position.y = tw.d.y + 0.0675 - (ths + 4) / 17.5 * 0.135; });
+      const rk = CT.rud; rk.piv.rotation.z = -S.rudT * 0.1;
+      const rt = (S.rudT < -0.05 ? 'L ' : S.rudT > 0.05 ? 'R ' : '') + Math.abs(S.rudT).toFixed(1);
+      if (rt !== rudTxt) { rudTxt = rt; const g = rk.win.g; g.fillStyle = '#07090B'; g.fillRect(0, 0, 160, 56); if (dcOn(S)) { g.font = '700 38px "Arial Narrow", Arial, sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillStyle = '#FFB21F'; g.fillText(rt, 80, 30); } rk.win.t.needsUpdate = true; }
+      /* sidesticks: follow the drag, spring back to centre when let go */
+      sticks.forEach((k, i) => {
+        if (!k.held) { const e = Math.exp(-dt * 10); k.x *= e; k.y *= e; }
+        const rx = k.y * 0.3, rz = -k.x * 0.3; if (Math.abs(k.g.rotation.x - rx) + Math.abs(k.g.rotation.z - rz) > 1e-4) moving = true;
+        k.g.rotation.x = rx; k.g.rotation.z = rz;
+        if (i === 0) { S.stk.x = k.x; S.stk.y = -k.y; }
+      });
+      return moving;
+    }
     function frame(dt) {
       sim(S, dt);
       if (st.show && st.show.length) { st.showT -= dt; if (st.showT <= 0) { const nd = st.show[0]; act(nd[0]); if (needOk(nd)) st.show.shift(); st.showT = 0.55; } }
@@ -1193,9 +1752,9 @@
         const k = 1 - Math.exp(-dt * 14);
         if (o.piv && o.goalR != null) { const r = o.d.k === 'tg' ? o.piv.rotation.x : o.piv.rotation.z, dr = o.goalR - r; if (Math.abs(dr) > 1e-3) moving = true; if (o.d.k === 'tg') o.piv.rotation.x += dr * k; else o.piv.rotation.z += dr * k; }
         if (o.mov && o.goalY != null) { const dy = o.goalY - o.mov.position.y; if (Math.abs(dy) > 1e-4) moving = true; o.mov.position.y += dy * (1 - Math.exp(-dt * 8)); }
-        if (o.lift) o.lift.position.z = 0.045 + (S.c.splr ? 0.02 : 0);
         if (o.push != null) { o.push -= dt; o.piv.position.z = o.push > 0 ? -0.004 : 0; if (o.push <= 0) o.push = null; }
       });
+      if (animLevers(dt)) moving = true;
       if (moving || st.shT > 0) rd.shadowMap.needsUpdate = true;   // the deck is static: redraw the sun's shadow only while a lever or switch moves
       st.shT = moving ? 0.2 : (st.shT || 0) - dt;
       highlight(); ringM.opacity = 0.55 + 0.45 * Math.sin(S.t * 5.5);
@@ -1214,7 +1773,14 @@
       kick();
     }
     function kick() { if (!st.raf && !st.dead && (st.seen || st.force) && !document.hidden) st.raf = requestAnimationFrame(tick); }
-    function audioState() { if (!st.snd) return; const want = st.snd.on && st.seen && !document.hidden; if (want) st.snd.ctx.resume(); else if (st.snd.ctx.state === 'running') st.snd.ctx.suspend(); }
+    function audioState() { if (!st.snd) return; const want = st.snd.on && (st.seen || st.force) && !document.hidden; if (want) { st.snd.ctx.resume(); st.snd.load(); } else if (st.snd.ctx.state === 'running') st.snd.ctx.suspend(); }
+    /* browsers start audio only after a gesture: the first press / key inside the widget turns sound on (unless it was switched off) */
+    function unlockAudio() {
+      if (!sndPref()) return;
+      if (!st.snd) st.snd = makeSound();
+      if (!st.snd) return;
+      st.snd.on = true; audioState();
+    }
     function dispose() {
       st.dead = true;
       if (st.snd) { try { st.snd.ctx.close(); } catch (e) { /* closed */ } }
@@ -1232,7 +1798,8 @@
       state: S, act: (id, v) => act(id, v), step: (n) => goStep(n, true), view: (k) => view(k), nd: (on, k) => { setND(on); if (k) hiND(k); },
       snapCam: () => { if (st.goal) { st.yaw = st.goal.yaw; st.pitch = st.goal.pitch; st.zoom = st.goal.zoom; st.goal = null; } },
       run: (sec) => { for (let t = 0; t < sec; t += 0.05) sim(S, 0.05); updAll(true); },
-      force: (on) => { st.force = on; kick(); }, frame: (dt) => frame(dt || 1 / 60), st
+      force: (on) => { st.force = on; kick(); }, frame: (dt) => frame(dt || 1 / 60), st,
+      sound: () => { if (!st.snd) st.snd = makeSound(); if (st.snd) st.snd.on = true; return st.snd; }, sndMap, sndKey: (id, v) => sndKey(CTL_BY[id], v)
     };
     host._ck = hook;
     kick();

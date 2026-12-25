@@ -16,7 +16,7 @@
     { id: 'physics', th: 'ฟิสิกส์', en: 'Physics', c: 'var(--c1)' },
     { id: 'math', th: 'คณิตศาสตร์', en: 'Mathematics', c: 'var(--c2)' },
     { id: 'english', th: 'ภาษาอังกฤษ', en: 'English', c: 'var(--c3)' },
-    { id: 'aviation', th: 'ความรู้การบิน', en: 'Aviation knowledge', c: 'var(--c4)' },
+    { id: 'aviation', th: 'ความรู้การบิน', en: 'Aviation knowledge', c: 'var(--c6)' },
     { id: 'aptitude', th: 'ความถนัด (Aptitude)', en: 'Aptitude', c: 'var(--c5)' }
   ];
   const KIND = [
@@ -273,23 +273,32 @@
     const y = ui.calY, m = ui.calM, first = new Date(y, m, 1), start = new Date(y, m, 1 - first.getDay());
     const has = {};
     S.events.filter((e) => e.type === ui.calTab).forEach((e) => { has[e.date] = 1; });
+    // days with study in the log: reading, questions, or both
+    const did = {};
+    S.logs.forEach((l) => { const o = did[l.date] || (did[l.date] = { r: [], z: [] }); (l.kind === 'read' ? o.r : o.z).push(l); });
+    const mins = (a) => dur(a.reduce((t, l) => t + (+l.minutes || 0), 0));
+    const zTxt = (a) => (nQ(a) ? nQ(a) + ' ' + L('ข้อ', nQ(a) === 1 ? 'question' : 'questions') + ' · ' : '') + mins(a);
+    const T_R = L('อ่านหนังสือ', 'Reading'), T_Z = L('ทำข้อสอบ', 'Exam practice');
     const cnt = (t) => S.events.filter((e) => e.type === t && e.date >= today()).length;
     const cells = [];
     for (let i = 0; i < 42; i++) {
-      const d = new Date(start); d.setDate(start.getDate() + i); const k = dkey(d);
+      const d = new Date(start); d.setDate(start.getDate() + i); const k = dkey(d), o = did[k];
       if (i >= 35 && d.getMonth() !== m) break;
-      const cls = ['d', d.getMonth() !== m ? 'other' : '', (d.getDay() === 0 || d.getDay() === 6) ? 'we' : '', has[k] ? 'ev' : '', k === today() ? 'today' : '', k === ui.pick ? 'pick' : ''].filter(Boolean).join(' ');
-      cells.push('<button class="' + cls + '" data-day="' + k + '">' + String(d.getDate()).padStart(2, '0') + '</button>');
+      const cls = ['d', d.getMonth() !== m ? 'other' : '', (d.getDay() === 0 || d.getDay() === 6) ? 'we' : '', has[k] ? 'ev' : '', o && o.r.length ? 'rd' : '', o && o.z.length ? 'qz' : '', k === today() ? 'today' : '', k === ui.pick ? 'pick' : ''].filter(Boolean).join(' ');
+      cells.push('<button class="' + cls + '" data-day="' + k + '"' + (o ? ' data-tip="' + fDate(k) + '|' + [o.r.length ? T_R + ' ' + mins(o.r) : '', o.z.length ? T_Z + ' ' + zTxt(o.z) : ''].filter(Boolean).join(' + ') + '"' : '') + '>' + String(d.getDate()).padStart(2, '0') + '</button>');
     }
-    const list = S.events.filter((e) => e.date === ui.pick).sort((a, b) => a.type.localeCompare(b.type));
+    const sel = did[ui.pick], list = S.events.filter((e) => e.date === ui.pick).sort((a, b) => a.type.localeCompare(b.type));
     const nb = (t) => { const c = cnt(t); return c ? '<span class="badge">' + (c > 9 ? '9+' : c) + '</span>' : ''; };
-    return '<section class="card"' + (full ? ' style="max-width:560px"' : '') + '><div class="c-head"><h2>' + L('ตารางของคุณ', 'Your schedule') + '</h2><button class="btn-g" data-act="add-ev" style="padding:6px 12px">+ ' + L('เพิ่ม', 'Add') + '</button></div>' +
+    return '<section class="card"' + (full ? ' style="max-width:560px"' : '') + '><div class="c-head"><h2>' + 'Your day' + '</h2><button class="btn-g" data-act="add-ev" style="padding:6px 12px">+ ' + L('เพิ่ม', 'Add') + '</button></div>' +
       '<div class="tabs"><button data-caltab="exam"' + (ui.calTab === 'exam' ? ' class="on"' : '') + '>' + L('วันสอบ', 'Exams') + nb('exam') + '</button><button data-caltab="task"' + (ui.calTab === 'task' ? ' class="on"' : '') + '>' + L('งาน/นัดอ่าน', 'Tasks') + nb('task') + '</button></div>' +
       '<div class="month-nav"><button data-cal="-1" aria-label="' + L('เดือนก่อน', 'Previous month') + '">' + ic('<path d="m15 6-6 6 6 6"/>') + '</button><span>' + monf(m) + ' ' + yr(y) + '</span><button data-cal="1" aria-label="' + L('เดือนถัดไป', 'Next month') + '">' + ic('<path d="m9 6 6 6-6 6"/>') + '</button></div>' +
       '<div class="cal">' + WD[lang].map((w) => '<div class="wd">' + w + '</div>').join('') + cells.join('') + '</div>' +
+      '<div class="cal-key"><span><i class="rd"></i>' + T_R + '</span><span><i class="qz"></i>' + T_Z + '</span><span><i class="rd qz"></i>' + L('ทั้งสองอย่าง', 'Both') + '</span></div>' +
       '<div class="day-list"><h3>' + fDate(ui.pick) + '<button class="link-btn" data-act="add-ev">+ ' + L('เพิ่มในวันนี้', 'Add to this day') + '</button></h3>' +
+      (sel && sel.r.length ? '<div class="ev-row rd"><i></i><span>' + T_R + '</span><small class="lbl">' + mins(sel.r) + '</small></div>' : '') +
+      (sel && sel.z.length ? '<div class="ev-row qz"><i></i><span>' + T_Z + '</span><small class="lbl">' + zTxt(sel.z) + '</small></div>' : '') +
       (list.length ? list.map((e) => '<div class="ev-row ' + e.type + '"><i></i><span>' + esc(e.title) + '</span><small class="lbl">' + evType(e.type) + '</small><button data-del-ev="' + e.id + '" aria-label="' + L('ลบ', 'Delete') + '">✕</button></div>').join('')
-        : '<p class="empty-note" style="margin:0">' + L('ไม่มีรายการ', 'Nothing planned') + '</p>') + '</div></section>';
+        : sel ? '' : '<p class="empty-note" style="margin:0">' + L('ไม่มีรายการ', 'Nothing planned') + '</p>') + '</div></section>';
   }
 
   /* ---------- Milestones: when the studying started and how it is going (worked out from the log every time) ---------- */
@@ -385,8 +394,8 @@
 
   function pageHelp() {
     return '<section class="card" style="max-width:640px"><div class="c-head"><h2>' + L('ช่วยเหลือ', 'Help') + '</h2></div><div class="c-sub" style="line-height:1.8">' + L(
-      '<b>บันทึกการอ่าน</b> — กด "เพิ่มบันทึกการอ่าน" ใส่วิชา ประเภท เวลา และคะแนน (ถ้ามี)<br><b>จับเวลาอัตโนมัติ</b> — เปิดบทเรียนเกิน 10 วินาทีจะนับเป็นการอ่าน 1 ครั้ง หยุดนับเมื่อสลับไปแท็บอื่นหรือไม่ขยับเกิน 5 นาที<br><b>Shape my weakness</b> — รวมข้อที่ตอบผิดทุกวิชา ตอบถูก 2 ครั้งติดกันข้อนั้นจะออกจากรายการ<br><b>ความพร้อมโดยรวม</b> — คะแนนเฉลี่ยของบันทึกที่มีคะแนนใน 30 วันล่าสุด<br><b>ตารางของคุณ</b> — กดวันที่ในปฏิทิน แล้วเพิ่มวันสอบหรือนัดอ่าน รายการถัดไปจะขึ้นที่การ์ด "ประกาศวันนี้"<br>ข้อมูลทั้งหมดเก็บไว้ในเครื่องนี้ (localStorage)',
-      '<b>Study log</b> — press "Add study entry" and fill in the subject, type, time and score (optional)<br><b>Automatic timer</b> — a lesson open for over 10 seconds counts as one reading visit; it pauses when you switch tabs or stay still for 5 minutes<br><b>Shape my weakness</b> — every question you missed; answer it right twice in a row and it leaves the list<br><b>Overall readiness</b> — the average of scored entries in the last 30 days<br><b>Your schedule</b> — pick a day in the calendar and add an exam or study task; the next one shows on the "Today" card<br>All data is stored on this device (localStorage)') + '</div></section>';
+      '<b>บันทึกการอ่าน</b> — กด "เพิ่มบันทึกการอ่าน" ใส่วิชา ประเภท เวลา และคะแนน (ถ้ามี)<br><b>จับเวลาอัตโนมัติ</b> — เปิดบทเรียนเกิน 10 วินาทีจะนับเป็นการอ่าน 1 ครั้ง หยุดนับเมื่อสลับไปแท็บอื่นหรือไม่ขยับเกิน 5 นาที<br><b>Shape my weakness</b> — รวมข้อที่ตอบผิดทุกวิชา ตอบถูก 2 ครั้งติดกันข้อนั้นจะออกจากรายการ<br><b>ความพร้อมโดยรวม</b> — คะแนนเฉลี่ยของบันทึกที่มีคะแนนใน 30 วันล่าสุด<br><b>Your day</b> — วันที่อ่านหนังสือและวันที่ทำข้อสอบจะมีสีในปฏิทิน กดวันที่ แล้วเพิ่มวันสอบหรือนัดอ่าน รายการถัดไปจะขึ้นที่การ์ด "ประกาศวันนี้"<br>ข้อมูลทั้งหมดเก็บไว้ในเครื่องนี้ (localStorage)',
+      '<b>Study log</b> — press "Add study entry" and fill in the subject, type, time and score (optional)<br><b>Automatic timer</b> — a lesson open for over 10 seconds counts as one reading visit; it pauses when you switch tabs or stay still for 5 minutes<br><b>Shape my weakness</b> — every question you missed; answer it right twice in a row and it leaves the list<br><b>Overall readiness</b> — the average of scored entries in the last 30 days<br><b>Your day</b> — days you read or practised are coloured; pick a day in the calendar and add an exam or study task; the next one shows on the "Today" card<br>All data is stored on this device (localStorage)') + '</div></section>';
   }
 
   const PAGES = { overview: pageOverview, log: pageLog, milestones: pageMilestones, schedule: () => cardCal(true), subjects: pageSubjects,

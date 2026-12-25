@@ -505,6 +505,15 @@
       if (t.closest('[data-next]')) { Q.picked = null; Q.i++; if (Q.i >= Q.items.length) finish(s); return draw(); }
     };
   }
+  // Space = the "next" button, once the question is answered (before that it does nothing, so no question is skipped by accident)
+  document.addEventListener('keydown', (e) => {
+    if (e.code !== 'Space' || e.ctrlKey || e.metaKey || e.altKey || !Q || Q.done || Q.picked == null) return;
+    if (e.target.closest && e.target.closest('input, select, textarea, a, [contenteditable]')) return;
+    const m = document.getElementById('modal'), b = document.querySelector('#view [data-next]');
+    if (!b || (m && !m.classList.contains('hidden'))) return;
+    e.preventDefault();
+    if (!e.repeat) b.click();                    // holding the key moves one question only
+  });
   const mark = (ok) => '<span class="qz-mk ' + (ok ? 'ok' : 'no') + '" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="' + (ok ? 'M6 12.5l4 4 8-9' : 'M7.5 7.5l9 9M16.5 7.5l-9 9') + '"/></svg></span>';
   function grade(right) { const it = Q.items[Q.i]; it.right = right; if (right) Q.ok++; else Q.wrong.push(it.q); if (noteAnswer(itemSid(it), it.q, right)) Q.fixed++; if (H.nav) H.nav(); }
   const itemSid = (it) => (Q.from && Q.from.get(it.q)) || Q.sid;
@@ -529,7 +538,7 @@
     const good = answered && it.right;
     const fb = answered ? '<div class="qz-fb ' + (good ? 'ok' : 'no') + '"><b>' + mark(good) + (good ? L('ถูกต้อง', 'Correct') : q.type === 'match' ? L('จับคู่ครบแล้ว แต่มีครั้งที่จับผิด', 'All matched, with some wrong tries') : L('ยังไม่ถูก', 'Not quite')) + '</b>' +
       (!good && q.type !== 'match' ? '<p>' + L('คำตอบ', 'Answer') + ': <strong>' + esc(answerText(q)) + '</strong></p>' : '') + (q.ex ? '<p>' + esc(q.ex) + '</p>' : '') +
-      '<button class="btn-p" data-next>' + (Q.i + 1 < n ? L('ข้อต่อไป', 'Next') : L('ดูผลสอบ', 'See results')) + '</button></div>' : '';
+      '<button class="btn-p" data-next>' + (Q.i + 1 < n ? L('ข้อต่อไป', 'Next') : L('ดูผลสอบ', 'See results')) + ' <kbd class="qz-key">Space</kbd></button></div>' : '';
     const d = DIFF[q.d];
     return '<div class="qz-top"><a class="st-x" href="' + Q.back + '" data-quit aria-label="' + L('ออก', 'Exit') + '">' + ic('<path d="M6 6l12 12M18 6 6 18"/>') + '</a>' +
       '<div class="qz-prog"><b style="width:' + Math.round(Q.i / n * 100) + '%"></b></div><span class="qz-n">' + (Q.i + 1) + '/' + n + '</span>' +

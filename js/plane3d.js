@@ -195,14 +195,14 @@
      w = half width as a fraction of the radius. The tip sits low, the keel curves up in a short chin,
      the crown climbs slowly over the radome and windscreen; seen from above the nose is a rounded ogive. */
   const NOSE = {
-    narrow: { len: 1.6,
-      t: [[0, -0.28], [0.04, -0.02], [0.12, 0.15], [0.25, 0.27], [0.38, 0.36], [0.5, 0.5], [0.62, 0.64], [0.8, 0.81], [1, 0.92], [1.25, 0.98], [1.6, 1]],
-      b: [[0, -0.28], [0.03, -0.52], [0.1, -0.71], [0.2, -0.84], [0.35, -0.93], [0.6, -0.985], [0.95, -1], [1.6, -1]],
-      w: [[0, 0], [0.03, 0.32], [0.1, 0.57], [0.2, 0.74], [0.35, 0.87], [0.55, 0.95], [0.8, 0.99], [1.1, 1], [1.6, 1]] },
-    wide: { len: 1.6,
-      t: [[0, -0.25], [0.04, -0.02], [0.12, 0.14], [0.25, 0.26], [0.38, 0.36], [0.5, 0.5], [0.64, 0.66], [0.82, 0.82], [1.02, 0.92], [1.3, 0.98], [1.6, 1]],
-      b: [[0, -0.25], [0.03, -0.5], [0.1, -0.7], [0.2, -0.84], [0.35, -0.93], [0.6, -0.985], [0.95, -1], [1.6, -1]],
-      w: [[0, 0], [0.03, 0.31], [0.1, 0.56], [0.2, 0.73], [0.35, 0.86], [0.55, 0.95], [0.8, 0.99], [1.1, 1], [1.6, 1]] },
+    narrow: { len: 1.9,
+      t: [[0, -0.3], [0.05, -0.13], [0.15, 0.02], [0.3, 0.17], [0.45, 0.3], [0.6, 0.44], [0.75, 0.58], [0.95, 0.75], [1.2, 0.89], [1.5, 0.97], [1.9, 1]],
+      b: [[0, -0.3], [0.04, -0.46], [0.12, -0.62], [0.25, -0.77], [0.45, -0.89], [0.75, -0.97], [1.1, -0.995], [1.9, -1]],
+      w: [[0, 0], [0.04, 0.2], [0.12, 0.4], [0.25, 0.58], [0.45, 0.76], [0.7, 0.89], [1, 0.96], [1.35, 0.995], [1.9, 1]] },
+    wide: { len: 1.9,
+      t: [[0, -0.28], [0.05, -0.12], [0.15, 0.02], [0.3, 0.17], [0.45, 0.3], [0.6, 0.44], [0.76, 0.59], [0.97, 0.76], [1.22, 0.89], [1.52, 0.97], [1.9, 1]],
+      b: [[0, -0.28], [0.04, -0.44], [0.12, -0.61], [0.25, -0.76], [0.45, -0.88], [0.75, -0.965], [1.1, -0.995], [1.9, -1]],
+      w: [[0, 0], [0.04, 0.2], [0.12, 0.4], [0.25, 0.58], [0.45, 0.76], [0.7, 0.89], [1, 0.96], [1.35, 0.995], [1.9, 1]] },
     deck: { len: 1.9,
       t: [[0, -0.42], [0.04, -0.2], [0.12, -0.06], [0.25, 0.04], [0.36, 0.1], [0.48, 0.24], [0.62, 0.42], [0.8, 0.62], [1.05, 0.8], [1.35, 0.92], [1.65, 0.98], [1.9, 1]],
       b: [[0, -0.42], [0.03, -0.62], [0.1, -0.78], [0.2, -0.88], [0.35, -0.95], [0.6, -0.99], [0.9, -1], [1.9, -1]],
@@ -524,33 +524,42 @@
        x in fuselage diameters d from the nose tip, y as a fraction of the half height. 3 windows a side, each
        [front, back, lean of front edge, lean of back edge] - the windscreen rakes back, the rear window's aft edge leans forward;
        bottom edges line up; the two windscreen panes meet at a centre post. A350 adds its black "raccoon mask". */
+    /* nose shapes are longer and pointed, so the windows sit further back than on a blunt nose */
     const CK = m.deck ? { yb: -0.02, yt: 0.24, w: [[0.2, 0.5, 0, 0.07], [0.53, 0.68, 0.05, 0.02], [0.705, 0.8, 0.02, -0.03]] }
-      : m.d > 5 ? { yb: 0.32, yt: 0.6, w: [[0.26, 0.55, 0, 0.07], [0.575, 0.72, 0.05, 0.02], [0.745, 0.85, 0.02, -0.04]] }
-      : { yb: 0.3, yt: 0.6, w: [[0.26, 0.56, 0, 0.08], [0.585, 0.76, 0.06, 0.03], [0.785, 0.9, 0.03, -0.04]] };
-    const MK = m.mask ? [0.6, 0.46, 0.38, 0.19] : null;    // A350 mask: centre x, centre y, half length, half height (rounded box)
-    g.strokeStyle = '#D9DDE3'; g.lineWidth = 2; g.beginPath(); g.moveTo(U(m.d * (m.d > 5 ? 0.33 : 0.25)), 0); g.lineTo(U(m.d * (m.d > 5 ? 0.33 : 0.25)), HH); g.stroke();   // radome seam
-    const W1 = Math.ceil(U(Math.min(L, m.d * 1.1))) + 1, img = g.getImageData(0, 0, W1, HH), px = img.data;
-    /* colour of the skin at (s, angle) or null = leave the paint; sampled 3x3 per texel so pane edges come out smooth */
+      : m.d > 5 ? { yb: 0.32, yt: 0.6, w: [[0.48, 0.77, 0, 0.07], [0.795, 0.94, 0.05, 0.02], [0.965, 1.07, 0.02, -0.04]] }
+      : { yb: 0.3, yt: 0.6, w: [[0.48, 0.78, 0, 0.08], [0.805, 0.98, 0.06, 0.03], [1.005, 1.12, 0.03, -0.04]] };
+    const MK = m.mask ? [0.82, 0.46, 0.38, 0.19] : null;    // A350 mask: centre x, centre y, half length, half height (rounded box)
+    const seam = m.deck ? 0.33 : m.d > 5 ? 0.45 : 0.4;
+    g.strokeStyle = '#D9DDE3'; g.lineWidth = 2; g.beginPath(); g.moveTo(U(m.d * seam), 0); g.lineTo(U(m.d * seam), HH); g.stroke();   // radome seam
+    const W1 = Math.ceil(U(Math.min(L, m.d * 1.4))) + 1, img = g.getImageData(0, 0, W1, HH), px = img.data;
+    /* like the real cockpit: every pane sits in a thick dark frame with rounded corners (the frames join into one band
+       with dark posts between the panes), a thin light bezel inside it, then glass - light blue-grey at the top,
+       darker low down, faint cloud mottling, one soft diagonal glare band per pane and the parked wiper.
+       FR = frame width, RC = corner radius (fuselage diameters). Colour of the skin at (s, angle) or null = leave the paint;
+       sampled 3x3 per texel so the edges come out smooth. */
+    const FR = 0.028, RC = 0.032;
+    const sdf = (du, dv) => (du > RC && dv > RC) ? Math.min(du, dv) : RC - Math.hypot(Math.max(RC - du, 0), Math.max(RC - dv, 0));
     const ckAt = (s, a) => {
       const p = prof(s), yn = (p[0] + Math.cos(a) * p[1]) / H, sd = s / m.d, zd = Math.sin(a) * p[2] / m.d;
       let col = null;
       if (MK && Math.pow((sd - MK[0]) / MK[2], 4) + Math.pow((yn - MK[1]) / MK[3], 4) < 1) col = [20, 22, 27];
-      if (yn > CK.yb && yn < CK.yt) {
-        const t = (yn - CK.yb) / (CK.yt - CK.yb);
-        for (let k = 0; k < 3; k++) {
-          const w = CK.w[k], x0 = w[0] + w[2] * t, x1 = w[1] + w[3] * t;
-          if (sd > x0 && sd < x1 && (k || Math.abs(zd) > 0.028)) {
-            /* black gasket round every pane, glass that reflects the sky at the top, one soft diagonal glare band per pane,
-               and the parked wiper along the bottom of the windscreen */
-            const ey = Math.min(t, 1 - t) * (CK.yt - CK.yb) * H / m.d, ex = Math.min(sd - x0, x1 - sd, k ? 9 : Math.abs(zd) - 0.028);
-            if (Math.min(ex, ey) < 0.011) return [12, 14, 18];
-            const u = (sd - x0) / (x1 - x0) + (t - 0.5) * 0.45, gl = Math.max(0, 1 - Math.abs(u - 0.58) / 0.09) * 30;
-            col = [20 + 70 * t * t + gl, 28 + 82 * t * t + gl, 42 + 98 * t * t + gl];
-            if (!k && t < 0.09 && t > 0.035 && sd > x0 + 0.05 && sd < x0 + 0.05 + (x1 - x0) * 0.5) col = [70, 74, 82];
-            return col;
-          }
-        }
+      const dv = Math.min(yn - CK.yb, CK.yt - yn) * H / m.d;
+      if (dv <= -FR || Math.cos(a) < 0) return col;
+      const t = Math.max(0, Math.min(1, (yn - CK.yb) / (CK.yt - CK.yb)));
+      let e = -9, k = -1, x0 = 0, x1 = 0;
+      for (let i = 0; i < 3; i++) {
+        const w = CK.w[i], a0 = w[0] + w[2] * t, a1 = w[1] + w[3] * t;
+        let du = Math.min(sd - a0, a1 - sd); if (!i) du = Math.min(du, Math.abs(zd) - 0.024);
+        const ei = sdf(du, dv); if (ei > e) { e = ei; k = i; x0 = a0; x1 = a1; }
       }
+      const wl = CK.w[2], hull = sdf(Math.min(sd - CK.w[0][0] - CK.w[0][2] * t, wl[1] + wl[3] * t - sd), dv);   // whole group = one smooth outline
+      if (e <= 0 && hull <= -FR) return col;
+      if (e < 0) return [30, 37, 54];              // frame (also the posts between panes)
+      if (e < 0.006) return [168, 176, 188];       // light bezel
+      const u = (sd - x0) / (x1 - x0) + (t - 0.5) * 0.45, gl = Math.max(0, 1 - Math.abs(u - 0.6) / 0.1) * 34;
+      const mo = 7 * Math.sin(sd * 46 + t * 6) * Math.sin(zd * 38 - t * 4), q = Math.pow(t, 0.9);
+      col = [58 + 84 * q + gl + mo, 74 + 88 * q + gl + mo, 92 + 90 * q + gl + mo];
+      if (!k && t < 0.085 && t > 0.04 && sd > x0 + 0.05 && sd < x0 + 0.05 + (x1 - x0) * 0.5) col = [52, 56, 64];   // wiper
       return col;
     };
     for (let iy = 0; iy < HH; iy++) {
@@ -666,8 +675,9 @@
     function draw() {
       const fit = (st.real && !st.parts ? maxSize : st.cur.size) * (st.parts ? 1.42 : 1.36), a = Math.min(cam.aspect, 1.7);   // parts mode: fill the frame so the labels have room
       const d = fit / (2 * Math.tan(cam.fov * Math.PI / 360) * a) / st.zoom, ty = st.cur.ground * 0.35;
-      cam.position.set(d * Math.cos(st.pitch) * Math.cos(st.yaw), ty + d * Math.sin(st.pitch), d * Math.cos(st.pitch) * Math.sin(st.yaw));
-      cam.lookAt(0, ty, 0); rd.render(sc, cam); labels();
+      const o = st.look || [0, ty, 0];   // st.look = point to orbit (tests: nose close-up)
+      cam.position.set(o[0] + d * Math.cos(st.pitch) * Math.cos(st.yaw), o[1] + d * Math.sin(st.pitch), o[2] + d * Math.cos(st.pitch) * Math.sin(st.yaw));
+      cam.lookAt(o[0], o[1], o[2]); rd.render(sc, cam); labels();
     }
     let last = 0, drag = null, raf = 0;
     function tick(t) {

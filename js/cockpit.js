@@ -210,8 +210,16 @@
     ...['LO', 'MED', 'MAX'].map((s, i) => ({ id: 'ab' + s, p: 'mip', k: 'pb', x: 0.245 + i * 0.045, y: 0.155, n: 'AUTO BRK ' + s, lab: s, sm: 0.7, nolab: 1, v: 0, lg: [['DECEL', 'g', 'decel'], ['ON', 'b', 1]], th: 'เบรกอัตโนมัติ ' + s + ': LO/MED ใช้ลงจอด · MAX ใช้ตอนวิ่งขึ้น (ถ้ายกเลิกวิ่งขึ้นจะเบรกเต็มที่)' })),
     { id: 'askid', p: 'mip', k: 'tg', x: 0.4, y: 0.11, n: 'A/SKID & N/W STRG', pos: ['OFF', 'ON'], v: 1, sm: 0.7, nolab: 1, th: 'ระบบกันล้อล็อก (anti-skid) และการเลี้ยวล้อหน้า ปกติ ON' }
   ];
+  /* switching panel (left of the ISIS) and the second radio set on the aft end of the pedestal (first officer's) */
+  const EXTRA = [
+    ...[['swAtt', 'ATT HDG', 'ทิศทางและท่าทางของเครื่อง (IRS)'], ['swAir', 'AIR DATA', 'ความเร็วและความสูง (ADR)'], ['swDmc', 'EIS DMC', 'คอมพิวเตอร์ที่สร้างภาพบนจอ (DMC)'], ['swXfr', 'ECAM/ND XFR', 'ย้ายภาพ ECAM ไปจอ ND ของฝั่งที่เลือก']]
+      .map(([id, n, what], i) => ({ id, p: 'mip', k: 'kn', x: -0.392, y: 0.11 - i * 0.078, n, pos: ['CAPT', 'NORM', 'F/O'], v: 1, ang: [0.75, 0, -0.75], sm: 0.55, nolab: 1, snd: ['selector'], th: 'SWITCHING: ' + what + ' · ปกติ NORM · เมื่ออุปกรณ์ฝั่งใดเสีย หมุนให้ฝั่งนั้นใช้ชุดสำรอง (ในบทฝึกนี้หมุนได้ แต่ยังไม่มีอุปกรณ์เสียจำลอง)' })),
+    { id: 'rmpXfr2', p: 'ped3', k: 'pb', x: -0.12, y: -0.004, n: 'RMP 2 TRANSFER', lab: '⇄', sm: 0.5, lg: [['', 'w', null], ['', 'w', null]], mom: 1, pos: MOM, snd: ['rmpKey', 'rmpKey'], th: 'สลับความถี่ ACTIVE กับ STBY ของวิทยุชุดที่ 2 (นักบินผู้ช่วย)' },
+    { id: 'rmpK2', p: 'ped3', k: 'kn', x: -0.055, y: -0.006, n: 'RMP 2 STBY FREQ', pos: RMP_F, v: 1, ang: RMP_F.map((x, i) => 1.2 - i * 0.3), sm: 0.55, nolab: 1, snd: ['enc'], th: 'หมุนตั้งความถี่ STBY ของวิทยุชุดที่ 2' },
+    ...[['VHF1', 'VHF 1'], ['VHF2', 'VHF 2'], ['VHF3', 'VHF 3'], ['HF1', 'HF 1'], ['INT', 'INT'], ['CAB', 'CAB']].map(([lab, n], i) => ({ id: 'acp2' + lab, p: 'ped3', k: 'pb', x: -0.205 + i * 0.034, y: -0.06, n: 'ACP 2 ' + n, lab, sm: 0.5, nolab: 1, v: lab === 'VHF2' ? 1 : 0, lg: [[lab.slice(0, 3), 'w', 'cap'], ['━━', 'g', 1]], snd: ['rmpKey', 'rmpKey'], th: 'แผงเสียงชุดที่ 2: เปิดฟัง ' + n + ' ทางหูฟังฝั่งนักบินผู้ช่วย' }))
+  ];
   const CTL = [
-    ...OVH, ...GLARE, ...ECP, ...EFIS, ...PED2,
+    ...OVH, ...GLARE, ...ECP, ...EFIS, ...PED2, ...EXTRA,
     { id: 'spd', p: 'fcu', k: 'fk', x: -0.33, y: -0.028, n: 'FCU SPD', pos: ['managed', 'selected'] },
     { id: 'hdg', p: 'fcu', k: 'fk', x: -0.12, y: -0.028, n: 'FCU HDG', pos: ['managed', 'selected'] },
     { id: 'alt', p: 'fcu', k: 'fk', x: 0.12, y: -0.028, n: 'FCU ALT', pos: ['100', '5000', '10000', '15000'] },
@@ -232,7 +240,10 @@
   /* things you can grab that are not on a panel: the sidesticks */
   const DU_N = ['PFD 1', 'ND 1', 'E/WD (ECAM บน)', 'SD (ECAM ล่าง)', 'ND 2', 'PFD 2'];
   const PED_TH = 'กดค้างเพื่อเหยียบ: เท้าซ้าย/ขวาคุมหางเสือ (rudder) ให้หัวเครื่องหันซ้าย/ขวา (yaw) และเลี้ยวล้อหน้าบนพื้น · เหยียบปลายแป้นด้านบน = เบรกล้อข้างนั้น · สองฝั่งนักบินต่อถึงกัน';
-  const TIPS = { pedL: ['RUDDER PEDAL ซ้าย', PED_TH], pedR: ['RUDDER PEDAL ขวา', PED_TH], du0:[DU_N[0], 'แตะเพื่อดูจอใหญ่'], du1: [DU_N[1], 'แตะเพื่อดูจอใหญ่'], du2: [DU_N[2], 'แตะเพื่อดูจอใหญ่'], du3: [DU_N[3], 'แตะเพื่อดูจอใหญ่'], du4: [DU_N[4], 'แตะเพื่อดูจอใหญ่'], du5: [DU_N[5], 'แตะเพื่อดูจอใหญ่'], stkL: ['SIDESTICK (CAPT)', 'คันบังคับข้างตัว ลากขึ้นลงซ้ายขวาเพื่อดูการทำงาน ปล่อยแล้วสปริงคืนกลาง · ตอนวิ่งขึ้นดึงกลับที่ VR เพื่อเงยหัว'], stkR: ['SIDESTICK (F/O)', 'คันบังคับข้างตัวของนักบินผู้ช่วย'] };
+  const BRK_TH = 'กดค้างเพื่อเบรกล้อข้างนี้ (toe brake) เบรกข้างเดียวหัวเครื่องจะหันไปข้างนั้น · ใช้ปุ่ม "เบรก" ใต้ภาพเพื่อเบรกพร้อมกันสองข้าง';
+  const TIL_TH = 'พวงมาลัยเลี้ยวล้อหน้า (tiller): ลากซ้ายขวา ปล่อยแล้วคืนกลาง · เลี้ยวได้ถึง 75° ที่ความเร็วต่ำ · ต้องติดเครื่องยนต์และ N/W STRG = ON';
+  const OXY_TH = 'กล่องหน้ากากออกซิเจนนักบิน: แตะเพื่อดึงหน้ากากออกมา แตะอีกครั้งเพื่อเก็บ · ใช้เมื่อความดันห้องนักบินลดหรือมีควัน';
+  const TIPS = { pedL: ['RUDDER PEDAL ซ้าย', PED_TH], pedR: ['RUDDER PEDAL ขวา', PED_TH], brkL: ['TOE BRAKE ซ้าย', BRK_TH], brkR: ['TOE BRAKE ขวา', BRK_TH], tillerL: ['TILLER (CAPT)', TIL_TH], tillerR: ['TILLER (F/O)', TIL_TH], oxyL: ['OXYGEN MASK (CAPT)', OXY_TH], oxyR: ['OXYGEN MASK (F/O)', OXY_TH], compass: ['STANDBY COMPASS', 'เข็มทิศแม่เหล็กสำรอง ใช้เมื่อจอบอกทิศเสียทั้งหมด · ตัวเลขคือทิศของหัวเครื่อง'], du0:[DU_N[0], 'แตะเพื่อดูจอใหญ่'], du1: [DU_N[1], 'แตะเพื่อดูจอใหญ่'], du2: [DU_N[2], 'แตะเพื่อดูจอใหญ่'], du3: [DU_N[3], 'แตะเพื่อดูจอใหญ่'], du4: [DU_N[4], 'แตะเพื่อดูจอใหญ่'], du5: [DU_N[5], 'แตะเพื่อดูจอใหญ่'], stkL: ['SIDESTICK (CAPT)', 'คันบังคับข้างตัว ลากขึ้นลงซ้ายขวาเพื่อดูการทำงาน ปล่อยแล้วสปริงคืนกลาง · ตอนวิ่งขึ้นดึงกลับที่ VR เพื่อเงยหัว'], stkR: ['SIDESTICK (F/O)', 'คันบังคับข้างตัวของนักบินผู้ช่วย'] };
   const CTL_BY = {}; CTL.forEach((d) => { CTL_BY[d.id] = d; });
   /* section boxes painted on the panels: panel, x0, y0, x1, y1, title */
   const SECT = [
@@ -507,6 +518,7 @@
     ecam: { a: [0, 0.8, -0.88], z: 2.6, n: 'จอ ECAM (E/WD + SD)' },
     ovh: { a: [0.08, 1.7, -0.34], z: 0.8, n: 'แผงเพดาน (Overhead)' },
     fcu: { a: [0, 1.065, -0.8], z: 2.5, n: 'FCU (Glareshield)' },
+    side: { a: [-1.02, 0.72, -0.36], z: 1.35, n: 'ด้านข้างกัปตัน (Tiller · Oxygen)' },
     feet: { a: [-0.5, 0.2, -0.64], z: 1.25, n: 'แป้นเหยียบ (Rudder pedals)' },
     ped: { a: [0, 0.47, -0.27], z: 1.55, n: 'คันเร่ง (Pedestal)' },
     mcdu: { a: [0, 0.59, -0.67], z: 2.8, n: 'MCDU (คอมพิวเตอร์การบิน)' },
@@ -545,7 +557,7 @@
   function freshState() {
     const c = {}; CTL.forEach((d) => { c[d.id] = d.v || 0; });
     return { c, apuN: 0, apuEgt: 15, apuFlap: 0, apuAv: false, align: [0, 0, 0], alT: [-99, -99, -99], eng: [newEng(), newEng()], v: 0, dist: 0, pitch: 0, alt: 0, vs: 0, air: false, rot: false, posClimb: false, gearT: 0, gearUp: false, t: 0, cfgWarn: false, du: [0, 0, 0, 0, 0, 0], duOn: [0, 0, 0, 0, 0, 0],
-      sel: { spd: 160, hdg: 90, vs: 1200 }, prev: { spd: 0, hdg: 0, vs: 0 }, ths: 0, rudT: 0, stk: { x: 0, y: 0 }, ped: 0, pedDir: 0, pedHold: 0, pedT: 0,
+      sel: { spd: 160, hdg: 90, vs: 1200 }, prev: { spd: 0, hdg: 0, vs: 0 }, ths: 0, rudT: 0, stk: { x: 0, y: 0 }, ped: 0, pedDir: 0, pedHold: 0, pedT: 0, psi: 0, lat: 0, nw: 0, tiller: 0, brkL: 0, brkR: 0, brkHoldL: 0, brkHoldR: 0, brkTL: 0, brkTR: 0, oxyL: 0, oxyR: 0,
       tla: [-24, -24], tlv: [0, 0], tlg: [-24, -24], tlw: 9, revOn: false,
       fms: { from: '', to: '', altn: '', flt: '', ci: null, crz: null, crzT: null, gndT: null, zfw: null, zfwcg: null, block: null, v1: null, vr: null, v2: null, flaps: null, ths: null, flex: null, vor1: '', vor2: '', ils: '', adf1: '', dir: '' },
       mcdu: [0, 1].map(() => ({ page: 'menu', sub: 0, sp: '', msg: '', scroll: 0, brt: 1 })) };
@@ -587,6 +599,18 @@
       E.n1 += -E.n1 * k(5); E.n2 += -E.n2 * k(6); E.egt += (15 - E.egt) * k(9); E.ff = 0;
       if (E.phase === 'stop' && E.n2 < 0.4) E.phase = 'off';
     }
+  }
+  const hdgNow = (S) => (Math.round(90 + (S.psi || 0) / D2R) % 360 + 360) % 360;
+  /* steering: tiller (75° up to 20 kt, none by 80) and pedals (6° up to 40 kt, none by 130) turn the nose wheel when
+     N/W STRG is on and an engine runs; the rudder takes over with airspeed; one toe brake pulls the nose to that side */
+  function steer(S, dt) {
+    const kt = ktOf(S), nws = S.c.askid === 1 && S.eng.some((E) => E.phase === 'run');
+    S.nw = nws && !S.air ? clamp(S.tiller * 75 * clamp((80 - kt) / 60, 0, 1) + S.ped * 6 * clamp((130 - kt) / 90, 0, 1), -75, 75) : 0;
+    let r = clamp(S.v * Math.tan(S.nw * D2R) / 12.6, -0.3, 0.3) + S.ped * 0.06 * clamp((kt - 20) / 60, 0, 1);
+    if (!S.air) r += (S.brkR - S.brkL) * clamp(S.v / 8, 0, 1) * 0.12;
+    if (S.v > 0.05) S.psi += r * dt;
+    S.dist += S.v * Math.cos(S.psi) * dt;
+    S.lat += S.v * Math.sin(S.psi) * dt;
   }
   function sim(S, dt) {
     const c = S.c, dc = dcOn(S);
@@ -631,7 +655,10 @@
       if (c.park) S.v = 0;
       else if (S.revOn) S.v = Math.max(0, S.v - (0.6 + 2.4 * f + (c.splr >= 1 ? 0.8 : 0)) * dt);   // reverse thrust (+ ground spoilers) slow the aircraft
       else S.v = Math.max(0, S.v + (3.0 * f - (f < 0.06 ? 0.35 : 0.02) - (c.splr >= 2 ? 0.25 : 0)) * dt);
-      S.dist += S.v * dt;
+      const brk = (S.brkL + S.brkR) / 2;
+      if (brk > 0.02) S.v = Math.max(0, S.v - 3 * brk * dt);                 // toe brakes
+      if (Math.abs(S.lat) > 23) S.v = Math.max(0, S.v - 0.9 * dt);            // rolling on grass drags
+      steer(S, dt);
       if (kt >= VR || (kt >= VR - 10 && S.stk.y > 0.35)) S.rot = true;   // auto rotation at VR, or pull the sidestick back a little earlier
       if (S.rot) S.pitch = Math.min(15, S.pitch + 2.8 * dt);
       if (S.pitch >= 9 && kt >= VR + 4) S.air = true;
@@ -642,7 +669,7 @@
       if (!lvl) S.ths += (1.5 + S.pitch * 0.12 - S.ths) * (1 - Math.exp(-dt / 6));   // auto pitch trim follows in the climb: the wheels turn
       const vs = lvl ? (tgtFt / 3.281 - S.alt) * 0.5 : S.v * Math.sin((S.pitch - 3) * D2R);
       S.alt = Math.max(0, S.alt + vs * dt); S.vs = vs;
-      S.dist += S.v * dt;
+      steer(S, dt);
       if (S.alt > 9) S.posClimb = true;
     }
     /* gear: lever up in the air -> 3 s in transit (red UNLK lights) -> up and locked */
@@ -738,7 +765,7 @@
     } else T2(g, 'ALT', 229, 122, 13, COL.r);
     g.fillStyle = '#3A4049'; g.fillRect(54, 222, 148, 28);
     if (ir) {
-      const H = 90;
+      const H = hdgNow(S);
       g.save(); g.beginPath(); g.rect(54, 222, 148, 28); g.clip();
       for (let h = H - 20; h <= H + 20; h += 5) {
         const x = 128 + (h - H) * 3.6;
@@ -768,7 +795,7 @@
   }
   function drawND(g, S, side, hi) {
     g.fillStyle = '#000'; g.fillRect(0, 0, 512, 512);
-    const ir = irOk(S, side), adr = adrOk(S, side), kt = ktOf(S), H = 90;
+    const ir = irOk(S, side), adr = adrOk(S, side), kt = ktOf(S), H = hdgNow(S);
     const sd = side ? 'R' : 'L', c = S.c, rng = ND_RNG[c['rng' + sd] == null ? 1 : c['rng' + sd]], md = c['ndm' + sd] == null ? 3 : c['ndm' + sd], rose = md !== 3, plan = md === 4;
     const box = () => { if (!hi) return; const b = ND_PARTS[hi - 1].box; g.setLineDash([10, 7]); g.strokeStyle = NDC.y; g.lineWidth = 3; g.strokeRect(b[0], b[1], b[2] - b[0], b[3] - b[1]); g.setLineDash([]); };
     /* 1 · ground speed, true air speed, wind */
@@ -1315,6 +1342,7 @@
           STEPS.slice(1).map((s, i) => '<li data-i="' + (i + 1) + '"><button type="button"><i>' + (i + 1) + '</i><span><b>' + esc(s.t) + '</b><small>' + esc(STEP_X[i + 1].s) + '</small>' + (STEP_X[i + 1].prog ? '<em class="ck-pg"><u></u></em>' : '') + '</span></button></li>').join('') + '</ol></div>' +
         '<div class="ck-ndm" hidden>' + ND_PARTS.map((p) => '<button type="button" data-k="' + p.k + '" aria-label="' + esc(p.t) + '">' + p.k + '</button>').join('') + '</div>' +
         '<div class="ck-thr" role="group" aria-label="คันเร่ง"><span>THR</span>' + CTL_BY.thr.pos.map((p, i) => '<button type="button" data-t="' + i + '">' + (i === 2 ? 'FLX' : p) + '</button>').join('') + '<button type="button" data-split aria-pressed="false" title="ลากคันเร่งทีละคัน (หรือกด Shift ค้างขณะลาก)">แยกคันเร่ง</button></div>' +
+        '<div class="ck-feet" role="group" aria-label="แป้นเหยียบ"><output></output><div><button type="button" data-f="L">◀ เท้าซ้าย</button><button type="button" data-f="B">เบรก</button><button type="button" data-f="R">เท้าขวา ▶</button></div></div>' +
         '<div class="ck-done" hidden></div></div>' +
       '<div class="ck-ndl" hidden><p class="ck-ndh">อ่านจอ ND (Navigation Display) · แตะหมายเลขเพื่อดูส่วนนั้นบนจอ<span class="ck-ndw" hidden> · ต้องเปิดไฟและ align ADIRS ก่อน (ขั้น 1–3) จอ ND จึงแสดงครบ</span></p><ol>' +
         ND_PARTS.map((p) => '<li><button type="button" data-k="' + p.k + '"><i>' + p.k + '</i><b>' + esc(p.t) + '</b><span>' + esc(p.d) + '</span></button></li>').join('') + '</ol></div>' +
@@ -1515,7 +1543,7 @@
     rboxM(2.56, 1.12, 0.05, 0.02, M.dark, 0, 0.55, -1.2, pit);
     rboxM(2.44, 0.03, 0.2, 0.01, M.dark, 0, 1.1, -1.12, pit);
     /* pedestal body: side profile (high at the main panel, low at the back) extruded across */
-    { const s = new T.Shape(); s.moveTo(0.82, 0); s.lineTo(0.82, 0.598); s.lineTo(-0.272, 0.326); s.lineTo(-0.272, 0); s.lineTo(0.82, 0);
+    { const s = new T.Shape(); s.moveTo(0.82, 0); s.lineTo(0.82, 0.598); s.lineTo(-0.445, 0.283); s.lineTo(-0.445, 0); s.lineTo(0.82, 0);
       pit.add(new T.Mesh(extrudeX(s, 0.5, PROF, 0.012), M.dark)); }
     /* ---------- windows. Each pane is a quad c0 bottom-front/inner, c1 bottom-aft/outer, c2 top-outer, c3 top-inner (it may be
        slightly twisted, so everything is built from a bilinear map of it). Round the opening: a lining trim band the colour of
@@ -1576,12 +1604,49 @@
           add(0.11, 0.165, 0.022, 0.014, tread, 0, 0, 0);
           for (let i = 0; i < 6; i++) add(0.092, 0.009, 0.008, 0.003, rib, 0, -0.06 + i * 0.024, 0.014);
           add(0.12, 0.022, 0.035, 0.009, rib, 0, -0.092, 0.006);          // heel lip
+          rboxM(0.112, 0.032, 0.04, 0.012, std(0xD5DAE0, 0.35, 0.6), 0, 0.1, 0.012, plate).userData.ped = side < 0 ? 'brkL' : 'brkR';   // toe brake bar
           rboxM(0.03, 0.03, 0.24, 0.008, M.metal, 0, -0.04, -0.13, g);     // push arm
           rboxM(0.022, 0.15, 0.022, 0.006, M.metal, 0, -0.09, -0.03, g);   // hanger down to the floor
           rboxM(0.075, 0.012, 0.2, 0.004, M.knob, 0, -0.158, -0.08, g);    // floor track
-          pedals.push({ g, side, z: g.position.z });
+          pedals.push({ g, plate, side, z: g.position.z });
         });
       });
+    }
+    /* nose wheel tillers and oxygen mask boxes on both side consoles; the standby compass high on the centre post */
+    const tillers = [], oxys = [];
+    const cmpT = canvasTex(160, 80);
+    { const tag = (o, id) => o.traverse((m) => { if (m.isMesh) m.userData.ped = id; });
+      const disc = (r, h, mat, x, y, z, par) => { const m = new T.Mesh(K(new T.CylinderGeometry(r, r, h, 24)), mat); m.position.set(x, y, z); par.add(m); return m; };
+      const boxM = std(0x8F969F, 0.55, 0.25), mask = std(0xE4E7EB, 0.4, 0.1), tab = std(0x2A2E34, 0.6);
+      [-1, 1].forEach((s) => {
+        const id = s < 0 ? 'L' : 'R';
+        const tg = new T.Group(); tg.position.set(s * 0.98, 0.71, -0.5); pit.add(tg);
+        disc(0.038, 0.016, M.bez, 0, 0.008, 0, tg);
+        disc(0.013, 0.03, M.metal, 0, 0.028, 0, tg);
+        const wh = new T.Group(); wh.position.y = 0.046; tg.add(wh);
+        const rim = new T.Mesh(K(new T.TorusGeometry(0.046, 0.009, 12, 32)), M.knob); rim.rotation.x = Math.PI / 2; wh.add(rim);
+        rboxM(0.092, 0.01, 0.016, 0.004, M.metal, 0, 0, 0, wh);
+        disc(0.011, 0.034, M.white, 0, 0.018, 0.042, wh);                    // spinner handle
+        tag(tg, 'tiller' + id); tillers.push({ wh, id: 'tiller' + id, x: 0 });
+        const ox = new T.Group(); ox.position.set(s * 1.02, 0.71, -0.27); pit.add(ox);
+        rboxM(0.13, 0.055, 0.15, 0.012, boxM, 0, 0.028, 0, ox);
+        const lid = new T.Group(); lid.position.set(s * 0.065, 0.058, 0); ox.add(lid);      // hinge on the outboard edge
+        rboxM(0.128, 0.01, 0.148, 0.006, boxM, -s * 0.065, 0, 0, lid);
+        const lt = canvasTex(256, 128); { const g = lt.g; g.fillStyle = '#C9CED5'; g.fillRect(0, 0, 256, 128); T2(g, 'OXYGEN', 128, 46, 40, '#14171C'); T2(g, 'MASK', 128, 90, 40, '#14171C'); lt.t.needsUpdate = true; }
+        const face = new T.Mesh(K(new T.PlaneGeometry(0.1, 0.05)), K(new T.MeshStandardMaterial({ map: lt.t, roughness: 0.6 }))); face.rotation.x = -Math.PI / 2; face.position.set(-s * 0.065, 0.0057, 0); lid.add(face);
+        [-0.035, 0.035].forEach((z) => rboxM(0.022, 0.016, 0.028, 0.006, tab, -s * 0.122, 0.002, z, lid));   // squeeze tabs
+        const mk = new T.Group(); mk.position.y = 0.04; mk.visible = false; ox.add(mk);
+        const cup = new T.Mesh(K(new T.SphereGeometry(0.048, 24, 12, 0, Math.PI * 2, 0, Math.PI / 2)), mask); cup.scale.set(1, 0.9, 1.15); mk.add(cup);
+        const seal = new T.Mesh(K(new T.TorusGeometry(0.047, 0.007, 10, 28)), M.knob); seal.rotation.x = Math.PI / 2; seal.scale.set(1, 1.15, 1); mk.add(seal);
+        disc(0.018, 0.022, M.knob, 0, 0.047, 0, mk);                           // regulator
+        const hose = new T.Mesh(K(new T.TubeGeometry(new T.CatmullRomCurve3([new T.Vector3(0, 0.055, 0), new T.Vector3(s * 0.035, 0.08, 0.03), new T.Vector3(s * 0.055, 0.02, 0.055), new T.Vector3(s * 0.04, -0.035, 0.04)]), 24, 0.008, 10)), tab); mk.add(hose);
+        tag(ox, 'oxy' + id); oxys.push({ lid, mk, s, key: 'oxy' + id, t: 0 });
+      });
+      const cg = new T.Group(); cg.position.set(0, 1.548, -0.915); pit.add(cg);
+      rboxM(0.092, 0.058, 0.05, 0.014, M.bez, 0, 0, 0, cg);
+      rboxM(0.02, 0.05, 0.02, 0.006, M.dark, 0, 0.048, -0.02, cg);                // bracket up to the post
+      const cf = new T.Mesh(K(new T.PlaneGeometry(0.072, 0.036)), K(new T.MeshBasicMaterial({ map: cmpT.t, toneMapped: false }))); cf.position.z = 0.0262; cg.add(cf);
+      tag(cg, 'compass');
     }
     [-1, 1].forEach((s) => {
       /* windscreen: big raked pane, narrow centre post (the two trims meet at x = 0) */
@@ -1641,7 +1706,7 @@
       rboxM(0.5, 0.11, 0.5, 0.05, M.seat, 0, 0.47, 0, seat, 0.03);
       const bk = rboxM(0.52, 0.66, 0.13, 0.08, M.seat, 0, 0.86, 0.25, seat, 0.04); bk.rotation.x = -0.14;
       const hr = rboxM(0.32, 0.17, 0.11, 0.06, M.seat, 0, 1.3, 0.31, seat, 0.03); hr.rotation.x = -0.14;
-      [-1, 1].forEach((k) => rboxM(0.06, 0.05, 0.36, 0.02, M.leather, k * 0.29, 0.69, 0.02, seat, 0.01));
+      [-1, 1].forEach((k) => rboxM(0.06, 0.05, k === -s ? 0.26 : 0.36, 0.02, M.leather, k * 0.29, 0.69, k === -s ? 0.17 : 0.02, seat, 0.01));   // inner arm rest folded back, clear of the radios
       rboxM(0.12, 0.42, 0.12, 0.03, M.dark, 0, 0.21, 0.02, seat, 0.01);
     });
     rboxM(2.56, 2.0, 0.05, 0.02, M.liner, 0, 0.99, 1.02, pit);                     // rear bulkhead
@@ -1668,6 +1733,7 @@
     panel('ovh', 1.6, 0.95, [0, 1.784, -0.129], 1.25, small ? 1600 : 2400, 0.08);   // forward edge where it always was, the extra length runs aft over the seats
     rboxM(1.74, 1.07, 0.1, 0.04, M.liner, 0, 0, -0.07, P.ovh.g, 0.02);            // overhead housing in the roof
     panel('ped', 0.5, 1.1, [0, 0.484, -0.262], -1.32, small ? 1500 : 2200, 0.03);   // sits just proud of the sloped body (its bevel adds ~12 mm)
+    panel('ped3', 0.5, 0.17, [0, 0.3265, 0.353], -1.32, small ? 1500 : 2200, 0.03);   // aft end of the pedestal: radio set 2
     panel('mip', 2.1, 0.48, [0, 0.77, -0.87], -0.12, small ? 1300 : 1900, 0.05);
     panel('fcu', 0.9, 0.11, [0, 1.06, -0.786], 0, 1700, 0.02, '#3A424C');
     panel('efl', 0.28, 0.11, [-0.72, 1.06, -0.786], 0, 1200, 0.02, '#3A424C');
@@ -1919,13 +1985,16 @@
       const ring = new T.Mesh(ringG, ringM); ring.scale.set(o.fp[0] * 1.5, o.fp[1] * 1.5, 1); ring.position.z = o.top + 0.004; ring.renderOrder = 10; ring.visible = false; ring.userData.noSh = 1;
       (o.mov || root).add(ring); o.ring = ring;
       /* contact shadow on the panel face under each control (cheap ambient occlusion) */
-      if (d.k !== 'lv' && d.k !== 'vx' && p.ct) { const g = p.ct.g, r = p.S(Math.min(0.03, Math.max(o.fp[0], o.fp[1]) * 0.55)), cx = p.X(d.x), cy = p.Y(d.y - 0.003);
-        const sh = g.createRadialGradient(cx, cy, r * 0.25, cx, cy, r); sh.addColorStop(0, 'rgba(4,6,10,.55)'); sh.addColorStop(1, 'rgba(4,6,10,0)'); g.fillStyle = sh; g.beginPath(); g.arc(cx, cy, r, 0, 7); g.fill(); p.ct.t.needsUpdate = true; }
+      if (d.k !== 'lv' && d.k !== 'vx' && p.ct) { const g = p.ct.g, r = p.S(Math.min(0.03, Math.max(o.fp[0], o.fp[1]) * 0.48)), cx = p.X(d.x), cy = p.Y(d.y - 0.003);
+        const sh = g.createRadialGradient(cx, cy, r * 0.25, cx, cy, r); sh.addColorStop(0, 'rgba(14,20,30,.24)'); sh.addColorStop(1, 'rgba(4,6,10,0)'); g.fillStyle = sh; g.beginPath(); g.arc(cx, cy, r, 0, 7); g.fill(); p.ct.t.needsUpdate = true; }
       CT[d.id] = o;
     }
-    ['ovh', 'ped', 'fcu', 'mip', 'efl', 'efr', 'gwl', 'gwr'].forEach((k) => paintBase(P[k]));
+    ['ovh', 'ped', 'ped3', 'fcu', 'mip', 'efl', 'efr', 'gwl', 'gwr'].forEach((k) => paintBase(P[k]));
     CTL.forEach(addCtl);
     ['ovh', 'ped'].forEach((k) => paintSections(P[k]));
+    [['RMP 2', -0.12, 0.062, 0.011], ['STBY', -0.055, -0.03, 0.0075], ['ACP 2', -0.12, -0.038, 0.0085]].forEach(([s, x, y, z]) => PT(P.ped3, s, x, y, z));
+    PT(P.mip, 'SWITCHING', -0.392, 0.175, 0.01);
+    [['ATT HDG'], ['AIR DATA'], ['EIS DMC'], ['ECAM/ND XFR']].forEach(([s], i) => PT(P.mip, s, -0.392, 0.142 - i * 0.078, 0.0078));
     OVH_TXT.forEach(([s, x, y, z]) => PT(P.ovh, s, x, y, z));
     const PP = P.ped;
     /* aft pedestal: radio panel (ACTIVE / STBY windows) and transponder code window; painted for now, driven later */
@@ -1934,13 +2003,16 @@
      ['RMP 1', -0.12, -0.275, 0.011], ['ATC', 0.12, -0.275, 0.011], ['STBY', -0.055, -0.373, 0.0075], ['XPDR', 0.06, -0.373, 0.0075], ['CODE', 0.12, -0.373, 0.0075], ['TCAS', 0.185, -0.373, 0.0075],
       ['ACP', -0.12, -0.386, 0.0085], ['WX SYS', 0.04, -0.428, 0.0072], ['WX MODE', 0.095, -0.428, 0.0072], ['TILT', 0.15, -0.428, 0.0072], ['GAIN', 0.205, -0.428, 0.0072], ['DOOR', -0.185, -0.472, 0.009]].forEach(([s, x, y, z]) => PT(PP, s, x, y, z));
     let radW = null; const mkRadW = () => [-0.12, 0.12].map((x) => { const t = canvasTex(320, 48), m = new T.Mesh(K(new T.PlaneGeometry(0.18, 0.027)), scrM(t.t)); m.position.set(x, -0.305, 0.0016); m.userData.noSh = 1; PP.g.add(m); return t; });
+    let radW2 = null;
     let radKey = '';
     function rmpDraw() {
       if (!radW) radW = mkRadW();
-      const c = S.c, dc = dcOn(S), key = [dc, c.rmpK, S.rmpAct, c.atcCode, c.atcMode, c.tcas].join('|'); if (key === radKey) return; radKey = key;
+      if (!radW2) { radW2 = canvasTex(320, 48); const m = new T.Mesh(K(new T.PlaneGeometry(0.18, 0.027)), scrM(radW2.t)); m.position.set(-0.12, 0.032, 0.0016); m.userData.noSh = 1; P.ped3.g.add(m); }
+      const c = S.c, dc = dcOn(S), key = [dc, c.rmpK, S.rmpAct, c.rmpK2, S.rmpAct2, c.atcCode, c.atcMode, c.tcas].join('|'); if (key === radKey) return; radKey = key;
       const win = (t, a, b, ca, cb) => { const g = t.g; g.fillStyle = '#121519'; g.fillRect(0, 0, 320, 48); [[6, a, ca], [166, b, cb]].forEach(([x, s, col]) => { g.fillStyle = '#06080A'; g.fillRect(x, 4, 148, 40); if (dc) { g.shadowColor = col; g.shadowBlur = 6; T2(g, s, x + 74, 25, 30, col); g.shadowBlur = 0; } }); t.t.needsUpdate = true; };
       win(radW[0], S.rmpAct || '121.800', RMP_F[c.rmpK], COL.o, COL.o);
       win(radW[1], XPDR_C[c.atcCode], ['STBY', 'AUTO', 'ON'][c.atcMode] + ' ' + ['', 'TA', 'TA/RA'][c.tcas], COL.o, COL.w);
+      win(radW2, S.rmpAct2 || '119.100', RMP_F[c.rmpK2], COL.o, COL.o);
     }
     /* display units on the main panel: PFD 1 · ND 1 · E/WD · SD · ND 2 · PFD 2 (ND at 512 px so its text stays sharp).
        Each sits in a deep rounded bezel behind a glass face: the picture is the emissive map, a clear coat adds a faint reflection. */
@@ -1981,7 +2053,7 @@
       dirty(p);
     }
     paintFCU();
-    ['ovh', 'ped', 'mip', 'gwl', 'gwr'].forEach((k) => dirty(P[k]));
+    ['ovh', 'ped', 'ped3', 'mip', 'gwl', 'gwr'].forEach((k) => dirty(P[k]));
     /* everything in the deck casts and receives the sun's shadow (rings, screens and glass excluded) */
     pit.traverse((o) => { if (o.isMesh && !o.userData.noSh) { o.castShadow = !o.userData.floor; o.receiveShadow = true; } });
 
@@ -2263,6 +2335,7 @@
         /* momentary push buttons spring back; FIRE TEST lights FIRE / SQUIB / SMOKE while held */
         if (id === 'fTest') { S.fireT = 1; pbAll(); }
         if (id === 'rmpXfr') { const a = S.rmpAct || '121.800'; S.rmpAct = RMP_F[c.rmpK]; const k = RMP_F.indexOf(a); if (k >= 0) c.rmpK = k; updCtl(CT.rmpK); }
+        if (id === 'rmpXfr2') { const a = S.rmpAct2 || '119.100'; S.rmpAct2 = RMP_F[c.rmpK2]; const k = RMP_F.indexOf(a); if (k >= 0) c.rmpK2 = k; updCtl(CT.rmpK2); }
         if (/^chr[LR]$/.test(id)) { S.chrSt = ((S.chrSt || 0) + 1) % 3; if (S.chrSt === 1) S.chrT = 0; }
         if (d.sd) { const i0 = SD_PAGES.indexOf(S.sdSel); S.sdSel = d.sd === '-' ? null : d.sd === '*' ? SD_PAGES[(i0 + 1) % SD_PAGES.length] : S.sdSel === d.sd ? null : d.sd; pbAll(); }
         if (id === 'mwL' || id === 'mwR') S.mwAck = true;
@@ -2322,7 +2395,8 @@
       tip.hidden = false; tip.style.left = Math.max(4, Math.min(e.clientX - r.left + 14, r.width - 250)) + 'px'; tip.style.top = Math.min(e.clientY - r.top + 12, r.height - 90) + 'px';
     };
     /* ---- dragging levers, wheels, knobs and sidesticks (each pointer its own drag: two fingers can move two levers) ---- */
-    const DRAG_IDS = { thr: 1, flap: 1, splr: 1, gear: 1, ths: 1, rud: 1, stkL: 1, stkR: 1, pedL: 1, pedR: 1 };
+    const DRAG_IDS = { thr: 1, flap: 1, splr: 1, gear: 1, ths: 1, rud: 1, stkL: 1, stkR: 1, pedL: 1, pedR: 1, brkL: 1, brkR: 1, tillerL: 1, tillerR: 1 };
+    const setBrake = (side, on) => { S['brkHold' + side] = on ? 1 : 0; if (on) S['brkT' + side] = 0.45; };
     const cdrag = new Map();
     const toScr = (v) => { const r = cv.getBoundingClientRect(), p = v.clone().project(cam); return { x: r.left + (p.x + 1) / 2 * r.width, y: r.top + (1 - p.y) / 2 * r.height }; };
     const snd = (k, v, dest) => { if (st.snd && st.snd.on) st.snd.play(k, v, dest); };
@@ -2346,12 +2420,14 @@
         if (id === 'flap') snd('flapLift');
       } else if (id === 'stkL' || id === 'stkR') { const k = sticks.find((s) => s.id === id); k.held = true; dg.k = k; snd('stick', 0.8); }
       else if (id === 'pedL' || id === 'pedR') { dg.ped = true; S.pedHold = id === 'pedL' ? -1 : 1; S.pedT = 0.45; snd('stick', 0.6); tipAt(id, e); }
+      else if (id === 'brkL' || id === 'brkR') { dg.brk = id.slice(-1); setBrake(dg.brk, true); snd('stick', 0.6); tipAt(id, e); }
+      else if (id === 'tillerL' || id === 'tillerR') { dg.tl = tillers.find((t) => t.id === id); dg.tl.held = true; }
       cdrag.set(e.pointerId, dg);
     }
     function moveCtlDrag(dg, e) {
       const dx = e.clientX - dg.x0, dy = e.clientY - dg.y0, ddx = e.clientX - dg.lx, ddy = e.clientY - dg.ly; dg.lx = e.clientX; dg.ly = e.clientY;
       dg.moved = Math.max(dg.moved, Math.abs(dx) + Math.abs(dy));
-      if (dg.moved <= 4 || dg.ped) return;
+      if (dg.moved <= 4 || dg.ped || dg.brk) return;
       tip.hidden = true;
       if (dg.dir) {
         const L = dg.dir.x * dg.dir.x + dg.dir.y * dg.dir.y || 1, k = (dx * dg.dir.x + dy * dg.dir.y) / L;
@@ -2372,12 +2448,15 @@
       } else if (dg.id === 'rud') {
         const was = S.rudT; S.rudT = Math.round(clamp(S.rudT + ddx * 0.05, -20, 20) * 10) / 10; dg.acc += Math.abs(S.rudT - was);
         if (dg.acc >= 0.5) { dg.acc = 0; snd('rudTick'); }
+      } else if (dg.tl) { S.tiller = dg.tl.x = clamp(dx / 90, -1, 1);
       } else if (dg.k) { dg.k.x = clamp(dx / 70, -1, 1); dg.k.y = clamp(dy / 70, -1, 1); }
       kick();
     }
     function endCtlDrag(dg, e) {
       const tap = dg.moved <= 4 && performance.now() - dg.t < 700;
       if (dg.ped) { S.pedHold = 0; kick(); return; }
+      if (dg.brk) { setBrake(dg.brk, false); kick(); return; }
+      if (dg.tl) { dg.tl.held = false; if (dg.moved <= 4) tipAt(dg.id, e); kick(); return; }
       const o = CT[dg.id];
       if (o && o.drag) {
         o.drag = false;
@@ -2418,7 +2497,7 @@
       if (e.pointerType !== 'mouse' || performance.now() - hoverT < 50) return;
       hoverT = performance.now();
       const id = pick(e);
-      cv.style.cursor = id ? (DRAG_IDS[id] && !id.startsWith('ped') ? 'ns-resize' : 'pointer') : 'grab';
+      cv.style.cursor = id ? (/^(ped|brk|oxy|compass)/.test(id) ? 'pointer' : /^tiller/.test(id) ? 'ew-resize' : DRAG_IDS[id] ? 'ns-resize' : 'pointer') : 'grab';
       if (id) tipAt(id, e); else tip.hidden = true;
     });
     const up = (e) => {
@@ -2429,7 +2508,8 @@
         const id = pick(e); if (!id) return;
         if (/^du\d$/.test(id) && !st.nd) { openZoom(+id[2]); return; }
         if (id.startsWith('mcdu')) { const k = mcduHitKey(); mcduPress(st.hit.object.userData.mcdu, k); if (e.pointerType === 'mouse') tipAt(id, e); return; }
-        userAct(id); if (e.pointerType === 'mouse') tipAt(id, e);
+        if (id.startsWith('oxy')) { S[id] = S[id] ? 0 : 1; snd('latch'); kick(); } else if (id !== 'compass') userAct(id);
+        if (e.pointerType === 'mouse') tipAt(id, e);
       }
     };
     cv.addEventListener('pointerup', up); cv.addEventListener('pointercancel', up);
@@ -2460,6 +2540,19 @@
       if (id === 'rud') { S.rudT = Math.round(clamp(S.rudT + dir * 0.5, -20, 20) * 10) / 10; snd('rudTick'); tipAt(id, e); kick(); return; }
       st.goal = null; st.zoom = clamp(st.zoom * (e.deltaY < 0 ? 1.12 : 1 / 1.12), 0.8, 6); kick();
     }, { passive: false });
+    /* on-screen feet: hold to steer or brake while looking outside (mouse, touch, Space / Enter) */
+    const feetOut = host.querySelector('.ck-feet output');
+    host.querySelectorAll('.ck-feet button').forEach((b) => {
+      const f = b.dataset.f, set = (on) => {
+        unlockAudio(); b.classList.toggle('on', on);
+        if (f === 'B') { setBrake('L', on); setBrake('R', on); } else { S.pedHold = on ? (f === 'L' ? -1 : 1) : 0; if (on) S.pedT = 0.45; }
+        kick();
+      };
+      b.addEventListener('pointerdown', (e) => { b.setPointerCapture(e.pointerId); set(true); });
+      ['pointerup', 'pointercancel', 'blur'].forEach((n) => b.addEventListener(n, () => { if (b.classList.contains('on')) set(false); }));
+      b.addEventListener('keydown', (e) => { if ((e.key === ' ' || e.key === 'Enter') && !e.repeat) { e.preventDefault(); set(true); } });
+      b.addEventListener('keyup', (e) => { if (e.key === ' ' || e.key === 'Enter') set(false); });
+    });
     const sel = host.querySelector('.ck-view select');
     sel.addEventListener('change', () => { if (st.nd) setND(false); view(sel.value); kick(); });
     host.querySelector('.ck-thr').addEventListener('click', (e) => {
@@ -2545,6 +2638,11 @@
         else draws[i](g);
         ct.t.needsUpdate = true;
       });
+      { const g = cmpT.g, h = hdgNow(S); g.fillStyle = '#0A0C0F'; g.fillRect(0, 0, 160, 80); g.save(); g.beginPath(); g.rect(6, 6, 148, 68); g.clip();
+        for (let d = -40; d <= 40; d += 5) { const v = (Math.round(h / 5) * 5 + d + 360) % 360, x = 80 + (((v - h + 540) % 360) - 180) * 2; L2(g, x, 12, x, v % 10 ? 24 : 32, '#F2F5F8', 2); if (v % 30 === 0) T2(g, ({ 0: 'N', 90: 'E', 180: 'S', 270: 'W' })[v] || String(v / 10), x, 52, 24, '#F2F5F8'); }
+        g.restore(); L2(g, 80, 4, 80, 76, '#FFD54A', 3); cmpT.t.needsUpdate = true; }
+      { const off = Math.round(Math.abs(S.lat)), s = 'HDG ' + pad(hdgNow(S), 3) + ' · ' + Math.round(ktOf(S)) + ' kt · ' + (off < 1 ? 'กลางทางวิ่ง' : (off > 23 ? 'ออกนอกทางวิ่ง ' : 'ห่างเส้นกลาง ') + off + ' m ' + (S.lat > 0 ? 'ขวา' : 'ซ้าย'));
+        if (feetOut.textContent !== s) feetOut.textContent = s; }
       const g = isis.g; g.fillStyle = '#000'; g.fillRect(0, 0, 128, 128);
       if (dcOn(S)) { const cy = 64 + S.pitch * 2; g.fillStyle = '#2E8BD6'; g.fillRect(0, 0, 128, cy); g.fillStyle = '#8A5A2B'; g.fillRect(0, cy, 128, 128); L2(g, 0, cy, 128, cy, COL.w, 1.2); L2(g, 44, 64, 84, 64, COL.y, 3); T2(g, String(Math.round(ktOf(S))), 16, 64, 13, COL.w); T2(g, String(Math.round(S.alt * 3.281 / 10) * 10), 110, 64, 12, COL.w); }
       isis.t.needsUpdate = true;
@@ -2592,7 +2690,20 @@
       if (S.pedHold) S.pedDir = S.pedHold; else if (!S.pedT) S.pedDir = 0;
       S.ped += (S.pedDir - S.ped) * (1 - Math.exp(-dt * 9));
       if (Math.abs(S.pedDir - S.ped) > 1e-3 || S.pedT) moving = true;
-      pedals.forEach((q) => { q.g.position.z = q.z - q.side * S.ped * 0.06; });
+      ['L', 'R'].forEach((s) => {
+        S['brkT' + s] = Math.max(0, S['brkT' + s] - dt);
+        const to = S['brkHold' + s] || S['brkT' + s] ? 1 : 0;
+        S['brk' + s] += (to - S['brk' + s]) * (1 - Math.exp(-dt * 10));
+        if (Math.abs(to - S['brk' + s]) > 1e-3) moving = true;
+      });
+      pedals.forEach((q) => { q.g.position.z = q.z - q.side * S.ped * 0.06; q.plate.rotation.x = -0.5 - S[q.side < 0 ? 'brkL' : 'brkR'] * 0.3; });
+      /* tillers spring back to centre; mask boxes open and the mask rises out */
+      if (!tillers.some((t) => t.held)) S.tiller *= Math.exp(-dt * 6);
+      tillers.forEach((t) => { if (!t.held) t.x *= Math.exp(-dt * 6); const r = -t.x * 1.6; if (Math.abs(t.wh.rotation.y - r) > 1e-3) moving = true; t.wh.rotation.y = r; });
+      oxys.forEach((o) => {
+        const to = S[o.key] ? 1 : 0; if (Math.abs(to - o.t) > 1e-3) moving = true; o.t += (to - o.t) * (1 - Math.exp(-dt * 8));
+        o.lid.rotation.z = -o.s * o.t * 2; o.mk.visible = o.t > 0.05; o.mk.position.y = 0.02 + o.t * 0.085;
+      });
       return moving;
     }
     function frame(dt) {
@@ -2623,9 +2734,9 @@
       if (moving || st.shT > 0) rd.shadowMap.needsUpdate = true;   // the deck is static: redraw the sun's shadow only while a lever or switch moves
       st.shT = moving ? 0.2 : (st.shT || 0) - dt;
       highlight(); ringM.opacity = 0.55 + 0.45 * Math.sin(S.t * 5.5);
-      rwy.position.z = S.dist;
-      grassT.t.offset.y = (S.dist / 40) % 1;
-      world.position.y = -S.alt; world.rotation.x = -S.pitch * D2R; dome.rotation.x = world.rotation.x;
+      rwy.position.z = S.dist; rwy.position.x = -S.lat;
+      grassT.t.offset.y = (S.dist / 40) % 1; grassT.t.offset.x = (S.lat / 40) % 1;
+      world.position.y = -S.alt; world.rotation.x = -S.pitch * D2R; dome.rotation.x = world.rotation.x; world.rotation.y = dome.rotation.y = S.psi;
       if ((st.drawT += dt) > 0.1) { st.drawT = 0; screens(); }
       if (st.snd) st.snd.update(S);
       size(); applyCam(dt); rd.render(sc, cam); placeMarks(); placeTag(dt);
@@ -2670,7 +2781,7 @@
       state: S, act: (id, v) => act(id, v), step: (n) => goStep(n, true), view: (k) => view(k), nd: (on, k) => { setND(on); if (k) hiND(k); },
       look: (y, p, z) => { st.goal = null; st.yaw = y; st.pitch = p; st.zoom = z || 1; frame(1 / 60); frame(1 / 60); },
       snapCam: () => { if (st.goal) { st.yaw = st.goal.yaw; st.pitch = st.goal.pitch; st.zoom = st.goal.zoom; st.goal = null; } },
-      run: (sec) => { for (let t = 0; t < sec; t += 0.05) sim(S, 0.05); updAll(true); },
+      run: (sec) => { for (let t = 0; t < sec; t += 0.05) { sim(S, 0.05); animLevers(0.05); } updAll(true); },
       force: (on) => { st.force = on; kick(); }, frame: (dt) => frame(dt || 1 / 60), st,
       sound: () => { if (!st.snd) st.snd = makeSound(); if (st.snd) st.snd.on = true; return st.snd; }, sndMap, sndKey: (id, v) => sndKey(CTL_BY[id], v),
       mcdu: (i, keys) => { keys.forEach((k) => mcduPress(i, MCDU_BY[k], true)); drawMCDU(i); return S.mcdu[i]; }

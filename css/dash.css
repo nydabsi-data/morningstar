@@ -540,7 +540,6 @@ nav { flex: 1 1 auto; min-height: 120px; display: flex; flex-direction: column; 
 .nt-look-dots .nt-sec { padding: 12px 14px 4px; border-radius: 16px; background: color-mix(in srgb, var(--paper) 88%, transparent); border: 1.5px dashed color-mix(in srgb, var(--ac) 60%, transparent); }
 .nt-look-plain { background-image: none; }
 .nt-look-plain .nt-sec h3 span { background: none; padding: 0; border-radius: 0; text-decoration: underline wavy var(--ac); text-decoration-thickness: 2px; text-underline-offset: 6px; }
-.nt-look-plain .nt-sec h3::before { content: '§' attr(data-n) ' '; color: var(--ac); }
 .nt-look-tape { background-image: linear-gradient(color-mix(in srgb, var(--pen) 4%, transparent), color-mix(in srgb, var(--pen) 4%, transparent)); }
 .nt-look-tape .nt-sec { position: relative; padding: 22px 16px 6px; margin-top: 10px; border-radius: 6px; background: var(--paper); box-shadow: 0 2px 0 color-mix(in srgb, var(--pen) 10%, transparent), 0 6px 18px rgba(0, 0, 0, .07); }
 .nt-look-tape .nt-sec::before { content: ''; position: absolute; top: -9px; left: 24px; width: 86px; height: 20px; background: var(--hl); transform: rotate(-3deg); }

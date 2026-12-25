@@ -1635,8 +1635,7 @@
     const P = {}, litMats = [];
     function panel(key, w, h, pos, rx, ppm, depth, col) {
       const g = new T.Group(); g.position.set(pos[0], pos[1], pos[2]); g.rotation.x = rx; pit.add(g);
-      const ct = canvasTex(Math.round(w * ppm), Math.round(h * ppm)), lt = canvasTex(Math.round(w * ppm / 2), Math.round(h * ppm / 2));
-      lt.g.setTransform(0.5, 0, 0, 0.5, 0, 0);
+      const ct = canvasTex(Math.round(w * ppm), Math.round(h * ppm)), lt = canvasTex(Math.round(w * ppm), Math.round(h * ppm));   // glow layer of the lettering, same size as the face so the text stays crisp
       const mat = K(new T.MeshStandardMaterial({ map: ct.t, roughness: 1, roughnessMap: grain.t, metalness: 0.04, emissive: 0xFFF2DE, emissiveMap: lt.t, emissiveIntensity: 0.5 }));   // lettering stays readable with the power off
       litMats.push(mat);
       const face = new T.Mesh(K(new T.PlaneGeometry(w, h)), mat); face.position.z = 0.0006; g.add(face);
@@ -1648,7 +1647,7 @@
     panel('ovh', 1.6, 0.95, [0, 1.784, -0.129], 1.25, small ? 1600 : 2400, 0.08);   // forward edge where it always was, the extra length runs aft over the seats
     rboxM(1.74, 1.07, 0.1, 0.04, M.liner, 0, 0, -0.07, P.ovh.g, 0.02);            // overhead housing in the roof
     panel('ped', 0.5, 1.1, [0, 0.484, -0.262], -1.32, small ? 1500 : 2200, 0.03);   // sits just proud of the sloped body (its bevel adds ~12 mm)
-    panel('mip', 2.1, 0.48, [0, 0.77, -0.87], -0.12, 800, 0.05);
+    panel('mip', 2.1, 0.48, [0, 0.77, -0.87], -0.12, small ? 1300 : 1900, 0.05);
     panel('fcu', 0.9, 0.11, [0, 1.06, -0.786], 0, 1700, 0.02, '#3A424C');
     panel('efl', 0.28, 0.11, [-0.72, 1.06, -0.786], 0, 1200, 0.02, '#3A424C');
     panel('efr', 0.28, 0.11, [0.72, 1.06, -0.786], 0, 1200, 0.02, '#3A424C');
@@ -1657,6 +1656,7 @@
     /* text on a panel; white / lit colours also go on the glow layer (grey = unlit legend) */
     const PT = (p, s, x, y, size, col, al) => {
       col = col || '#F2F5F8';
+      if (p.key === 'mip') size *= 1.18;   // the main panel is read from furthest away
       [p.ct.g].concat(col === '#5D6774' ? [] : [p.lt.g]).forEach((g) => { g.font = '700 ' + Math.round(p.S(size)) + 'px Arial, sans-serif'; g.textAlign = al || 'center'; g.textBaseline = 'middle'; g.fillStyle = col; g.fillText(s, p.X(x), p.Y(y)); });
     };
     const shade = (hex, d) => { const n = parseInt(hex.slice(1), 16), f = (v) => clamp(v + d, 0, 255); return 'rgb(' + f(n >> 16) + ',' + f((n >> 8) & 255) + ',' + f(n & 255) + ')'; };
@@ -1892,7 +1892,7 @@
         const wh = new T.Mesh(K(new T.CylinderGeometry(0.019, 0.019, 0.014, 24)), M.white); wh.rotation.z = Math.PI / 2; wh.position.z = 0.064; root.add(mark(wh));
         const tyre = new T.Mesh(K(new T.TorusGeometry(0.0185, 0.003, 8, 24)), M.knob); tyre.rotation.y = Math.PI / 2; tyre.position.z = 0.064; root.add(tyre);
         o.fp = [0.06, 0.06]; o.top = 0.08;
-        PT(p, 'UP', d.x + 0.03, d.ys[1], 0.012, '#F2F5F8', 'left'); PT(p, 'DOWN', d.x + 0.03, d.ys[0], 0.012, '#F2F5F8', 'left');
+        PT(p, 'UP', d.x - 0.026, d.ys[1], 0.012, '#F2F5F8', 'right'); PT(p, 'DOWN', d.x - 0.026, d.ys[0], 0.012, '#F2F5F8', 'right');
       }
       const ring = new T.Mesh(ringG, ringM); ring.scale.set(o.fp[0] * 1.5, o.fp[1] * 1.5, 1); ring.position.z = o.top + 0.004; ring.renderOrder = 10; ring.visible = false; ring.userData.noSh = 1;
       (o.mov || root).add(ring); o.ring = ring;

@@ -920,7 +920,7 @@ svg tspan.arw-t { font-weight: 700; opacity: .75; }
 .ck-thr button:hover { border-color: #7FD3FF; }
 .ck-thr button.on { border-color: #7FD3FF; background: #22344C; }
 /* step navigator: list on the left of the stage (bottom sheet on phones) + floating label over the next control */
-.ck-steps { position: absolute; left: 8px; top: 8px; z-index: 2; width: 236px; max-height: calc(100% - 64px); display: flex; flex-direction: column; border-radius: 10px; background: rgba(13,20,34,.84); border: 1px solid rgba(150,180,225,.28); color: #E9EEF6; overflow: hidden; }
+.ck-steps { position: absolute; left: 8px; top: 8px; z-index: 2; width: 220px; max-height: calc(100% - 64px); display: flex; flex-direction: column; border-radius: 10px; background: rgba(13,20,34,.62); backdrop-filter: blur(3px); border: 1px solid rgba(150,180,225,.28); color: #E9EEF6; overflow: hidden; }
 .ck-sh { display: flex; align-items: center; gap: 6px; width: 100%; padding: 6px 10px; border: 0; background: transparent; color: inherit; font: inherit; font-size: 12px; cursor: pointer; text-align: left; }
 .ck-sh b { font-weight: 700; }
 .ck-sh span { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: #9FB0C6; font-size: 11px; }

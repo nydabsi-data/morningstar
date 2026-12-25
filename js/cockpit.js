@@ -1400,7 +1400,7 @@
     const M = {
       dark: std(0x2C3036, 0.75), shell: std(0xA3AAB2, 0.85), post: std(0x9EA6AF, 0.7, 0.05), liner: std(0xB4BBC4, 0.9), floor: std(0xFFFFFF, 1, 0, { map: carpet.t }),
       knob: std(0x1B1E23, 0.55, 0.15), metal: std(0xB4BCC6, 0.32, 0.75), seat: std(0x3A4049, 0.95), leather: std(0x3A3F48, 0.6),
-      bez: std(0x15181C, 0.45, 0.2), panel: std(0x6A747F, 0.8), frame: std(0x8E98A4, 0.6, 0.1), white: std(0xE6EAEE, 0.5), red: std(0x9E2A2A, 0.5)
+      tog: std(0xF7F8FA, 0.35, 0.05, { emissive: 0x3A3C40 }), bez: std(0x15181C, 0.45, 0.2), panel: std(0x6A747F, 0.8), frame: std(0x8E98A4, 0.6, 0.1), white: std(0xE6EAEE, 0.5), red: std(0x9E2A2A, 0.5)
     };
     const hit = K(new T.MeshBasicMaterial({ visible: false }));
     const glassM = K(new T.MeshPhysicalMaterial({ color: 0xBFD6EA, roughness: 0.04, metalness: 0, transparent: true, opacity: 0.08, depthWrite: false }));
@@ -1724,8 +1724,8 @@
         const big = d.big ? 1.5 : 1;
         const base = new T.Mesh(K(new T.CylinderGeometry(0.009 * big, 0.0105 * big, 0.006, 20)), M.metal); base.rotation.x = Math.PI / 2; base.position.z = 0.003; root.add(base);
         const piv = new T.Group(); root.add(piv); o.piv = piv;
-        const lev = new T.Mesh(K(new T.CylinderGeometry(0.0026 * big, 0.0036 * big, 0.03 * big, 12)), d.big ? M.knob : M.metal); lev.rotation.x = Math.PI / 2; lev.position.z = 0.016 * big; piv.add(lev);
-        const tip = d.big ? new T.Mesh(rbox(0.024, 0.014, 0.02, 0.005, 0.003), M.knob) : new T.Mesh(K(new T.SphereGeometry(0.0058, 14, 10)), M.metal); tip.position.z = 0.032 * big; piv.add(tip);
+        const lev = new T.Mesh(K(new T.CylinderGeometry(0.0026 * big, 0.0036 * big, 0.03 * big, 12)), M.tog); lev.rotation.x = Math.PI / 2; lev.position.z = 0.016 * big; piv.add(lev);
+        const tip = d.big ? new T.Mesh(rbox(0.024, 0.014, 0.02, 0.005, 0.003), M.tog) : new T.Mesh(K(new T.SphereGeometry(0.0068, 16, 12)), M.tog); tip.position.z = 0.032 * big; piv.add(tip);
         if (d.big) [-1, 1].forEach((k) => rboxM(0.004, 0.05, 0.03, 0.002, M.dark, k * 0.022, 0, 0.015, root, 0.001));   // guard ribs either side
         const hb = new T.Mesh(K(new T.BoxGeometry(0.045, 0.06, 0.05)), hit); hb.position.z = 0.02; root.add(mark(hb));
         o.fp = [0.05, 0.065]; o.top = 0.03 * big;

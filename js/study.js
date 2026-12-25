@@ -5,12 +5,16 @@
      #subject/<s>/read/<id>  -> one learn lesson   #subject/<s>/quiz/<id>  -> one exam set
      #subject/<s>/mock       -> mock exam: 20 random questions from every exam set of the subject
    A finished exam is added to the study log through host.addLog, so the dashboard charts follow.
-   Best scores: localStorage ms_study_v1 = { best: { <exam set id | 'mock-<s>'>: pct } }. */
+     #weakness               -> "Shape my weakness": every question answered wrong, all subjects
+     #weakness/<s | all>     -> practice round made of those questions (20 at most)
+   Progress: localStorage ms_study_v1 = { best: { <exam set id | 'mock-<s>'>: pct },
+     wrong: { '<s>|<question>': { s, n: times wrong, ok: right answers in a row, t: last wrong (ms) } } }.
+   A question leaves the wrong list after CLEAR right answers in a row. */
 (function () {
   'use strict';
 
   /* ---------- Content (loaded once, the first time a subject is opened) ---------- */
-  const CONTENT_V = '31';                       // bump after every edit of a file in data/
+  const CONTENT_V = '32';                       // bump after every edit of a file in data/
   const DATA_SUBJECTS = ['physics', 'math', 'aviation'];   // subjects with a data/<id>/ folder
   let content = null;
   const loaded = {}, loading = {};
@@ -41,10 +45,38 @@
 
   /* ---------- Progress ---------- */
   const PKEY = 'ms_study_v1';
-  let P = { best: {} };
+  let P = { best: {}, wrong: {} };
   try { const r = localStorage.getItem(PKEY); if (r) P = Object.assign(P, JSON.parse(r)); } catch (e) { /* ignore */ }
+  window.addEventListener('storage', (e) => { if (e.key === PKEY && e.newValue) { try { P = Object.assign({ best: {}, wrong: {} }, JSON.parse(e.newValue)); } catch (x) { /* ignore */ } } });   // another tab saved
   const saveP = () => { try { localStorage.setItem(PKEY, JSON.stringify(P)); } catch (e) { /* ignore */ } };
   const setBest = (k, pct) => { const was = P.best[k]; if (was == null || pct > was) { P.best[k] = pct; saveP(); return true; } return false; };
+
+  /* ---------- Wrong answers (Shape my weakness) ---------- */
+  const CLEAR = 2, WEAK_MAX = 20;
+  const wKey = (sid, q) => sid + '|' + q.q + (q.type === 'match' ? '|' + q.pairs[0][0] : '');   // some matching questions share one title
+  function noteAnswer(sid, q, right) {           // -> true when this answer clears the question from the list
+    const k = wKey(sid, q), w = P.wrong[k];
+    if (right && !w) return false;
+    if (!right) P.wrong[k] = { s: sid, n: (w ? w.n : 0) + 1, ok: 0, t: Date.now() };
+    else if (w.ok + 1 >= CLEAR) delete P.wrong[k];
+    else w.ok++;
+    saveP();
+    return right && !P.wrong[k];
+  }
+  const weakCount = () => Object.keys(P.wrong).length;
+  // wrong questions of the loaded subjects, hardest first; an entry whose question was edited or removed is dropped
+  function weakItems(only) {
+    const out = [], live = {};
+    DATA_SUBJECTS.filter((sid) => loaded[sid]).forEach((sid) => {
+      const c = C(sid), seen = {};
+      const add = (q, l, lid) => { const k = wKey(sid, q); if (seen[k]) return; seen[k] = live[k] = 1; const w = P.wrong[k]; if (w && (!only || only === sid)) out.push({ k, q, w, sid, l, lid }); };
+      c.learn.forEach((l) => [l].concat(l.cards || []).forEach((x) => lessonQs(x).forEach((q) => add(q, x, x.id))));
+      c.exam.forEach((x) => x.questions.filter(okQ).forEach((q) => add(q, x, '')));
+    });
+    const gone = Object.keys(P.wrong).filter((k) => loaded[P.wrong[k].s] && !live[k]);
+    if (gone.length) { gone.forEach((k) => delete P.wrong[k]); saveP(); }
+    return out.sort((a, b) => b.w.n - a.w.n || a.w.ok - b.w.ok || b.w.t - a.w.t);
+  }
 
   /* ---------- Helpers ---------- */
   let H = null, lang = 'th';
@@ -63,6 +95,7 @@
   let Q = null, timer = 0;                      // running exam
   function render(el, path, host) {
     H = host; lang = host.lang;
+    if (path.split('/')[0] === 'weakness') return renderWeak(el, path, host);
     const parts = path.split('/').slice(1);    // ['physics', 'quiz', 'phy-e1']
     const sid = parts[0], view = parts[1] || 'learn', arg = decodeURIComponent(parts.slice(2).join('/'));
     const s = H.subj(sid);
@@ -392,11 +425,53 @@
       '<span><b>' + L('ควิซบทนี้', 'Chapter quiz') + '</b><small>' + (b != null ? L('ดีที่สุด ', 'best ') + b + '% · ' : '') + (tot > n ? L('สุ่ม ' + n + ' จาก ' + tot + ' ข้อ', n + ' of ' + tot + ' questions') : n + ' ' + L('ข้อ · ง่าย', 'questions · easy')) + '</small></span></a>';
   }
 
+  /* ---------- Shape my weakness ---------- */
+  function renderWeak(el, path, host) {
+    if (Q && Q.path !== path) { Q = null; clearInterval(timer); }
+    el.onclick = null; dropFab();
+    const need = DATA_SUBJECTS.filter((sid) => !loaded[sid] && Object.keys(P.wrong).some((k) => P.wrong[k].s === sid));
+    if (need.length) {
+      el.innerHTML = '<section class="card st-load"><span class="spin"></span>' + L('กำลังโหลดเนื้อหา…', 'Loading content…') + '</section>';
+      Promise.all(need.map(loadContent)).then(() => { if ('#' + path === location.hash) render(el, path, host); })
+        .catch(() => { el.innerHTML = '<section class="card"><p>' + L('โหลดเนื้อหาไม่สำเร็จ ตรวจสอบอินเทอร์เน็ตแล้วลองใหม่', 'Could not load the content. Check your connection and try again.') + '</p></section>'; });
+      return;
+    }
+    const sid = path.split('/')[1];
+    if (sid) {                                   // practice round
+      const only = sid === 'all' ? '' : sid, s = only ? H.subj(only) : { id: 'weakness', th: 'ทุกวิชา', en: 'All subjects', c: 'var(--c4)' };
+      const items = s ? weakItems(only).slice(0, WEAK_MAX) : [];
+      if (!s || (!items.length && !(Q && Q.path === path))) { location.replace('#weakness'); return; }
+      const fresh = !Q;
+      renderQuiz(el, s, path, null, { id: 'weak', title: 'Shape my weakness', en: 'Shape my weakness', questions: items.map((x) => x.q), back: '#weakness' });
+      if (fresh && Q) { Q.weak = true; Q.from = new Map(items.map((x) => [x.q, x.sid])); }
+      return;
+    }
+    const all = weakItems(''), n = all.length;
+    let html = '<div class="st-head"><div><h2>Shape my weakness</h2><p class="wk-sub">' + L('ข้อที่ตอบผิดจากควิซและข้อสอบทุกวิชาจะมารวมที่นี่ ตอบถูก ' + CLEAR + ' ครั้งติดกัน ข้อนั้นจะออกจากรายการเอง', 'Every question you get wrong, from all quizzes and exams. Answer it right ' + CLEAR + ' times in a row and it leaves the list') + '</p></div></div>';
+    if (!n) html += '<section class="card st-empty">' + ic('<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/>') + '<b>' + L('ยังไม่มีข้อที่ต้องแก้', 'Nothing to fix yet') + '</b><p>' + L('ทำควิซหรือข้อสอบ แล้วข้อที่ตอบผิดจะมาอยู่ที่นี่ให้ฝึกซ้ำ', 'Take a quiz or an exam and the questions you miss will wait here') + '</p><a class="btn-p" href="#subjects">' + L('ไปเลือกวิชา', 'Choose a subject') + '</a></section>';
+    else {
+      const m = Math.min(WEAK_MAX, n);
+      html += '<section class="card st-mock"><div><h3>' + L('ต้องฝึกอีก ' + n + ' ข้อ', n + (n === 1 ? ' question' : ' questions') + ' to practise') + '</h3><p>' + (n > m ? L('รอบละ ' + m + ' ข้อ เริ่มจากข้อที่ผิดบ่อยที่สุด', m + ' per round, most-missed first') : L('รวมทุกวิชา สลับข้อและตัวเลือกให้ทุกครั้ง', 'All subjects, shuffled every time')) + '</p></div><a class="btn-p" href="#weakness/all">' + L('เริ่มฝึก', 'Start') + '</a></section>';
+      const row = (x) => '<details class="wk-q"><summary><i class="st-num">×' + x.w.n + '</i><span>' + esc(x.q.q) + '<small>' + esc(tName(x.l)) + ' · ' + L('ผิด ' + x.w.n + ' ครั้ง', 'missed ' + x.w.n + '×') + (x.w.ok ? ' · ' + L('ถูกแล้ว ' + x.w.ok + '/' + CLEAR, 'right ' + x.w.ok + '/' + CLEAR) : '') + '</small></span>' + ic('<path d="m6 9 6 6 6-6"/>') + '</summary><div class="wk-a">' +
+        (x.q.type === 'match' ? '<table class="st-pairs">' + x.q.pairs.map((p) => '<tr><td>' + esc(p[0]) + '</td><td>' + esc(p[1]) + '</td></tr>').join('') + '</table>' : '<p class="st-a">' + ic('<path d="m5 12 5 5 9-10"/>') + '<b>' + esc(answerText(x.q)) + '</b></p>') +
+        (x.q.ex ? '<p class="st-ex">' + esc(x.q.ex) + '</p>' : '') +
+        '<div class="wk-act">' + (x.lid ? '<a class="btn-g" href="#subject/' + x.sid + '/read/' + encodeURIComponent(x.lid) + '">' + L('อ่านบทนี้', 'Read the lesson') + '</a>' : '') + '<button class="btn-g" data-wk="' + esc(x.k) + '">' + L('จำได้แล้ว เอาออก', 'Got it, remove') + '</button></div></div></details>';
+      html += '<div class="wk-list">' + DATA_SUBJECTS.map((id) => {
+        const it = all.filter((x) => x.sid === id), s = H.subj(id); if (!it.length) return '';
+        return '<section class="card"><div class="c-head"><h2><i class="sw" style="background:' + s.c + '"></i>' + esc(H.nm(s)) + ' <small class="lbl">' + it.length + ' ' + L('ข้อ', it.length === 1 ? 'question' : 'questions') + '</small></h2><a class="btn-g" href="#weakness/' + id + '">' + L('ฝึกวิชานี้', 'Practise') + '</a></div>' +
+          it.slice(0, 10).map(row).join('') + (it.length > 10 ? '<details class="wk-more"><summary>' + L('แสดงอีก ' + (it.length - 10) + ' ข้อ', 'Show ' + (it.length - 10) + ' more') + '</summary>' + it.slice(10).map(row).join('') + '</details>' : '') + '</section>';
+      }).join('') + '</div>';
+    }
+    el.innerHTML = html;
+    el.onclick = (e) => { const b = e.target.closest('[data-wk]'); if (!b) return; delete P.wrong[b.dataset.wk]; saveP(); renderWeak(el, path, host); if (H.nav) H.nav(); };
+    if (H.nav) H.nav();
+  }
+
   /* ---------- Exam runner ---------- */
   function startQuiz(s, path, set) {
     const qs = set ? shuffle(set.questions.filter(okQ)) : shuffle([].concat(...C(s.id).exam.map((x) => x.questions.filter(okQ)))).slice(0, 20);
     Q = { path, sid: s.id, set, items: qs.map((q) => ({ q, opts: q.type === 'mc' ? shuffle(q.o.map((t, j) => ({ t, c: j === q.a }))) : null })),
-      i: 0, ok: 0, done: false, picked: null, start: Date.now(), wrong: [], match: null };
+      i: 0, ok: 0, fixed: 0, done: false, picked: null, start: Date.now(), wrong: [], match: null };
     clearInterval(timer);
     timer = setInterval(() => { const t = document.getElementById('st-time'); if (!t || !Q || Q.done) return clearInterval(timer); t.textContent = fmtT(Math.floor((Date.now() - Q.start) / 1000)); }, 1000);
   }
@@ -431,7 +506,8 @@
     };
   }
   const mark = (ok) => '<span class="qz-mk ' + (ok ? 'ok' : 'no') + '" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="' + (ok ? 'M6 12.5l4 4 8-9' : 'M7.5 7.5l9 9M16.5 7.5l-9 9') + '"/></svg></span>';
-  function grade(right) { const it = Q.items[Q.i]; it.right = right; if (right) Q.ok++; else Q.wrong.push(it.q); }
+  function grade(right) { const it = Q.items[Q.i]; it.right = right; if (right) Q.ok++; else Q.wrong.push(it.q); if (noteAnswer(itemSid(it), it.q, right)) Q.fixed++; if (H.nav) H.nav(); }
+  const itemSid = (it) => (Q.from && Q.from.get(it.q)) || Q.sid;
   function questionHtml(s) {
     const it = Q.items[Q.i], q = it.q, n = Q.items.length, answered = Q.picked != null;
     let body = '';
@@ -458,22 +534,29 @@
     return '<div class="qz-top"><a class="st-x" href="' + Q.back + '" data-quit aria-label="' + L('ออก', 'Exit') + '">' + ic('<path d="M6 6l12 12M18 6 6 18"/>') + '</a>' +
       '<div class="qz-prog"><b style="width:' + Math.round(Q.i / n * 100) + '%"></b></div><span class="qz-n">' + (Q.i + 1) + '/' + n + '</span>' +
       '<span class="qz-time" id="st-time">' + fmtT(Math.floor((Date.now() - Q.start) / 1000)) + '</span></div>' +
-      '<section class="card qz"><small class="st-kick">' + esc(H.nm(s)) + ' · ' + esc(Q.set ? tName(Q.set) : L('สอบจำลอง', 'Mock exam')) + (d ? ' · ' + L(d[0], d[1]) : '') + '</small>' +
+      '<section class="card qz"><small class="st-kick">' + esc(H.nm(Q.weak ? H.subj(itemSid(it)) : s)) + ' · ' + esc(Q.set ? tName(Q.set) : L('สอบจำลอง', 'Mock exam')) + (d ? ' · ' + L(d[0], d[1]) : '') + '</small>' +
       '<p class="qz-q">' + esc(q.q) + '</p>' + body + fb + '</section>';
   }
   function finish(s) {
     Q.done = true; clearInterval(timer);
     const n = Q.items.length; Q.pct = Math.round(Q.ok / n * 100); Q.secs = Math.round((Date.now() - Q.start) / 1000);
+    if (Q.weak) {                                // one log entry per subject in the round
+      const by = {}; Q.items.forEach((it) => { const b = by[itemSid(it)] = by[itemSid(it)] || { n: 0, ok: 0 }; b.n++; if (it.right) b.ok++; });
+      Object.keys(by).forEach((k) => H.addLog(k, 'practice', Math.max(1, Math.round(Q.secs / 60 * by[k].n / n)), Math.round(by[k].ok / by[k].n * 100), { q: by[k].n, ok: by[k].ok, sec: Math.round(Q.secs * by[k].n / n) }));
+      return;
+    }
     Q.record = setBest(Q.set ? (Q.set.id || String(C(s.id).exam.indexOf(Q.set))) : 'mock-' + s.id, Q.pct);
-    H.addLog(s.id, Q.set ? 'practice' : 'mock', Math.max(1, Math.round(Q.secs / 60)), Q.pct);
+    H.addLog(s.id, Q.set ? 'practice' : 'mock', Math.max(1, Math.round(Q.secs / 60)), Q.pct, { q: n, ok: Q.ok, sec: Q.secs });
   }
   function resultHtml(s) {
     const n = Q.items.length;
-    return back(Q.back, Q.lesson ? L('กลับไปบทเรียน', 'Back to the lesson') : L('กลับไปหน้าข้อสอบ', 'Back to exams')) +
+    return back(Q.back, Q.weak ? 'Shape my weakness' : Q.lesson ? L('กลับไปบทเรียน', 'Back to the lesson') : L('กลับไปหน้าข้อสอบ', 'Back to exams')) +
       '<section class="card qz-res"><small class="st-kick">' + esc(H.nm(s)) + ' · ' + esc(Q.set ? tName(Q.set) : L('สอบจำลอง', 'Mock exam')) + '</small>' +
-      '<div class="qz-big">' + Q.pct + '%</div><p>' + L('ถูก ' + Q.ok + ' จาก ' + n + ' ข้อ · ใช้เวลา ' + fmtT(Q.secs), Q.ok + ' of ' + n + ' correct · time ' + fmtT(Q.secs)) + '</p>' +
+      '<div class="qz-big">' + Q.pct + '%</div><p>' + L('ถูก ' + Q.ok + ' จาก ' + n + ' ข้อ · ใช้เวลา ' + fmtT(Q.secs) + ' · เฉลี่ยข้อละ ' + H.perQ(Q.secs / n), Q.ok + ' of ' + n + ' correct · time ' + fmtT(Q.secs) + ' · ' + H.perQ(Q.secs / n) + ' per question') + '</p>' +
       '<p class="qz-pass ' + (Q.pct >= 60 ? 'ok' : 'no') + '">' + (Q.pct >= 60 ? L('ผ่านเกณฑ์ 60%', 'Passed the 60% mark') : L('ยังไม่ถึงเกณฑ์ 60% ทบทวนแล้วลองใหม่', 'Below the 60% mark. Review and try again')) + (Q.record ? ' · ' + L('สถิติใหม่!', 'New best!') : '') + '</p>' +
       '<p class="c-sub">' + L('บันทึกลง "บันทึกการอ่าน" แล้ว', 'Saved to your study log') + '</p>' +
+      (Q.fixed ? '<p class="qz-pass ok">' + L('แก้จุดอ่อนได้แล้ว ' + Q.fixed + ' ข้อ', Q.fixed + ' fixed and off the list') + '</p>' : '') +
+      (Q.wrong.length && !Q.weak ? '<p class="c-sub">' + L('ข้อที่ผิดถูกเก็บไว้ใน ', 'Missed questions are saved in ') + '<a class="wk-link" href="#weakness">Shape my weakness</a></p>' : '') +
       '<div class="m-act"><a class="btn-g" href="' + Q.back + '">' + L('กลับ', 'Back') + '</a><a class="btn-p" href="#' + Q.path + '" data-again>' + L('ทำอีกครั้ง', 'Try again') + '</a></div></section>' +
       (Q.wrong.length ? '<section class="card"><h3 class="st-h3">' + L('ทบทวนข้อที่ผิด (' + Q.wrong.length + ')', 'Review your mistakes (' + Q.wrong.length + ')') + '</h3><ol class="st-sum">' +
         Q.wrong.map((q) => '<li><p class="st-q">' + esc(q.q) + '</p>' + (q.type === 'match'
@@ -481,7 +564,9 @@
           : '<p class="st-a">' + ic('<path d="m5 12 5 5 9-10"/>') + '<b>' + esc(answerText(q)) + '</b></p>') + (q.ex ? '<p class="st-ex">' + esc(q.ex) + '</p>' : '') + '</li>').join('') + '</ol></section>' : '');
   }
 
-  window.STUDY = { render };
+  // lesson title for the reading timer in dash.js; null until the subject is loaded
+  const lessonName = (sid, id) => { const f = loaded[sid] && findLesson(C(sid), id); return f ? { th: f.l.title || f.l.en, en: f.l.en || f.l.title } : null; };
+  window.STUDY = { render, weakCount, lessonName };
 
   /* Every "→" on the site is shown as a rounded chevron icon (user request 2026-12-24).
      HTML text: <span class="arw">; inside SVG figures (no HTML allowed): a "›" tspan. */

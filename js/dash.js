@@ -39,13 +39,28 @@
   try { const raw = localStorage.getItem(KEY); if (raw) S = Object.assign(S, JSON.parse(raw)); } catch (e) { /* private mode */ }
   const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { /* ignore */ } };
   const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
-  const ui = { calY: 0, calM: 0, pick: '', calTab: 'exam', catRange: 'month', barMetric: 'score', areaDays: 30 };
+  const ui = { calY: 0, calM: 0, pick: '', calTab: 'exam', catRange: 'month', barMetric: 'score', areaDays: 30, timeRange: 'month', timeSub: null };
+  window.addEventListener('storage', (e) => { if (e.key === KEY && e.newValue) { try { S = Object.assign({ logs: [], events: [] }, JSON.parse(e.newValue)); } catch (x) { /* ignore */ } } });   // another tab saved: never overwrite it with an old copy
 
   const dkey = (d) => d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
   const today = () => dkey(new Date());
   const daysAgo = (n) => { const d = new Date(); d.setDate(d.getDate() - n); return dkey(d); };
   const fDate = (k) => { const [y, m, d] = k.split('-').map(Number); return d + ' ' + mon(m - 1) + ' ' + yr(y); };
   const hrs = (min) => Math.round(min / 6) / 10;
+  const dur = (m) => {                           // minutes -> "1 ชม. 5 นาที"
+    if (!m) return '0 ' + L('นาที', 'min');
+    if (m < 1) return L('ไม่ถึง 1 นาที', 'under 1 min');
+    const t = Math.round(m), h = Math.floor(t / 60), r = t % 60;
+    return (h ? h + ' ' + L('ชม.', 'h') : '') + (h && r ? ' ' : '') + (r || !h ? r + ' ' + L('นาที', 'min') : '');
+  };
+  const perQ = (s) => {                          // seconds for one question -> "1 นาที 12 วิ"
+    const t = Math.max(1, Math.round(s)), m = Math.floor(t / 60), r = t % 60;
+    return (m ? m + ' ' + L('นาที', 'min') : '') + (m && r ? ' ' : '') + (r ? r + ' ' + L('วิ', 's') : '');
+  };
+  const secs = (l) => l.sec || (+l.minutes || 0) * 60;                // exact seconds when the entry has them
+  const qLogs = (logs) => logs.filter((l) => +l.q > 0 && l.kind !== 'read');
+  const nQ = (logs) => qLogs(logs).reduce((t, l) => t + +l.q, 0);
+  const pace = (logs) => { const a = qLogs(logs), n = nQ(a); return n ? a.reduce((t, l) => t + secs(l), 0) / n : null; };
   const avg = (a) => a.length ? a.reduce((s, x) => s + x, 0) / a.length : null;
   const scored = (logs) => logs.filter((l) => l.score !== '' && l.score != null && !isNaN(l.score));
   { const n = new Date(); ui.calY = n.getFullYear(); ui.calM = n.getMonth(); ui.pick = today(); }
@@ -55,7 +70,9 @@
     { th: 'เมนู', en: 'Menu', items: [
       { id: 'overview', th: 'ภาพรวม', en: 'Overview', i: '<rect x="3" y="3" width="7" height="7" rx="2"/><rect x="14" y="3" width="7" height="7" rx="2"/><rect x="3" y="14" width="7" height="7" rx="2"/><rect x="14" y="14" width="7" height="7" rx="2"/>' },
       { id: 'log', th: 'บันทึกการอ่าน', en: 'Study log', i: '<path d="M4 19.5V5a2 2 0 0 1 2-2h13v16H6.5A2.5 2.5 0 0 0 4 21.5"/><path d="M8 7h7M8 11h5"/>' },
-      { id: 'schedule', th: 'ตารางสอบ', en: 'Schedule', i: '<rect x="3" y="4" width="18" height="17" rx="3"/><path d="M8 2v4M16 2v4M3 10h18"/>' }
+      { id: 'schedule', th: 'ตารางสอบ', en: 'Schedule', i: '<rect x="3" y="4" width="18" height="17" rx="3"/><path d="M8 2v4M16 2v4M3 10h18"/>' },
+      { id: 'milestones', th: 'Milestone', en: 'Milestones', i: '<path d="M5 21V4"/><path d="M5 4h13l-3 4 3 4H5"/>' },
+      { id: 'weakness', th: 'Shape my weakness', en: 'Shape my weakness', i: '<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/>', badge: () => window.STUDY ? window.STUDY.weakCount() : 0 }
     ] },
     { th: 'การเรียน', en: 'Learning', items: [
       { id: 'subjects', th: 'วิชาเรียน', en: 'Subjects', i: '<path d="M2 7l10-4 10 4-10 4z"/><path d="M6 9v5c3 2 9 2 12 0V9"/>' },
@@ -72,6 +89,7 @@
   function renderNav() {
     let cur = (location.hash || '#overview').slice(1);
     if (cur.indexOf('subject/') === 0) cur = cur.indexOf('subject/aptitude') === 0 ? 'aptitude' : 'subjects';
+    if (cur.indexOf('weakness') === 0) cur = 'weakness';
     const q = ($('#q').value || '').trim().toLowerCase();
     $('#nav').innerHTML = NAV.map((g, gi) => {
       const items = g.items.filter((it) => !q || (it.th + ' ' + it.en).toLowerCase().includes(q));
@@ -102,7 +120,59 @@
   const inRange = (from, to) => S.logs.filter((l) => l.date >= from && l.date <= (to || '9999'));
   const evType = (t) => t === 'exam' ? L('สอบ', 'Exam') : L('งาน', 'Task');
 
+  /* ---------- Reading timer ----------
+     Every visit to a lesson (#subject/<s>/read/<id>) becomes a "read" entry in the study log, with no button to press.
+     Counts only while the page is visible and there was some input in the last IDLE ms; visits under MIN_S seconds are ignored.
+     Coming back to the same lesson within RESUME ms continues the same entry. */
+  const READ_RE = /^subject\/([^/]+)\/read\/(.+)$/, IDLE = 5 * 60e3, RESUME = 10 * 60e3, MIN_S = 10;
+  let T = null, act = Date.now();
+  function tick(leaving) {
+    if (!T) return;
+    const now = Date.now(), dt = Math.min((now - T.at) / 1000, 15); T.at = now;
+    if ((document.visibilityState !== 'visible' && leaving !== true) || now - act > IDLE) return;
+    let r = T.rec && S.logs.find((l) => l.id === T.rec);
+    if (T.rec && (!r || r.date !== today())) { r = null; T.rec = ''; T.sec = 0; }   // entry deleted, or past midnight: start a new one
+    T.sec += dt;
+    if (T.sec < MIN_S) return;
+    if (!r) { r = { id: uid(), date: today(), subject: T.s, kind: 'read', minutes: 0, score: '', auto: 1, lesson: T.l }; T.rec = r.id; S.logs.push(r); }
+    r.sec = Math.round(T.sec); r.minutes = Math.round(T.sec / 6) / 10; r.end = now;
+    if (!r.name) { const n = window.STUDY && window.STUDY.lessonName(T.s, T.l); if (n) r.name = n; }
+    save();
+  }
+  function track(id) {
+    const m = READ_RE.exec(id), key = m ? id : '';
+    if (T && T.key === key) return;
+    tick(); T = null;
+    if (!m || !SUBJ.some((s) => s.id === m[1])) return;
+    const l = decodeURIComponent(m[2]), now = Date.now();
+    const r = S.logs.find((x) => x.auto && x.subject === m[1] && x.lesson === l && x.date === today() && now - x.end < RESUME);
+    T = { key, s: m[1], l, sec: r ? r.sec : 0, rec: r ? r.id : '', at: now }; act = now;
+  }
+  setInterval(tick, 5000);
+  ['pointermove', 'pointerdown', 'keydown', 'wheel', 'touchmove'].forEach((k) => document.addEventListener(k, () => { act = Date.now(); }, { passive: true, capture: true }));
+  document.addEventListener('scroll', () => { act = Date.now(); }, { passive: true, capture: true });
+  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') tick(true); else if (T) { T.at = act = Date.now(); } });
+  window.addEventListener('pagehide', () => { if (document.visibilityState === 'visible') tick(true); });
+
   /* ---------- Cards ---------- */
+  function cardTime() {
+    const from = { day: today(), week: daysAgo(6), month: daysAgo(29), all: '0000' }[ui.timeRange];
+    const logs = inRange(from).filter((l) => l.kind === 'read'), sum = (a) => a.reduce((t, l) => t + (+l.minutes || 0), 0);
+    const by = SUBJ.map((s) => { const a = logs.filter((l) => l.subject === s.id); return { s, n: a.length, m: sum(a), a }; });
+    const tot = sum(logs), top = by.slice().sort((a, b) => b.m - a.m)[0];
+    const open = ui.timeSub === null ? (top.m ? top.s.id : '') : ui.timeSub, sel = by.find((x) => x.s.id === open && x.n);
+    let list = '';
+    if (sel) {
+      const g = {};
+      sel.a.forEach((l) => { const k = l.lesson || ''; const o = g[k] = g[k] || { name: l.lesson ? (l.name ? nm(l.name) : l.lesson) : L('บันทึกเอง', 'Added by hand'), m: 0, n: 0 }; o.m += +l.minutes || 0; o.n++; });
+      list = '<div class="tm-list"><h3>' + nm(sel.s) + '</h3>' + Object.keys(g).map((k) => g[k]).sort((a, b) => b.m - a.m).map((o) => '<div class="tm-row"><span>' + esc(o.name) + '</span><small>' + o.n + ' ' + L('ครั้ง', o.n === 1 ? 'visit' : 'visits') + '</small><b>' + dur(o.m) + '</b></div>').join('') + '</div>';
+    }
+    return '<section class="card tm"><div class="c-head"><h2>' + L('เวลาเรียนรู้แต่ละหมวด', 'Learning time by subject') + ' <small class="lbl">' + L('รวม ', 'Total ') + dur(tot) + '</small></h2><select class="sel" data-ui="timeRange">' +
+      [['day', L('วันนี้', 'Today')], ['week', L('7 วัน', '7 days')], ['month', L('30 วัน', '30 days')], ['all', L('ทั้งหมด', 'All time')]].map((o) => '<option value="' + o[0] + '"' + (ui.timeRange === o[0] ? ' selected' : '') + '>' + o[1] + '</option>').join('') + '</select></div>' +
+      '<div class="tm-grid">' + by.map((x) => '<button class="tm-sub' + (sel && sel.s.id === x.s.id ? ' on' : '') + '" data-time-sub="' + x.s.id + '" aria-expanded="' + !!(sel && sel.s.id === x.s.id) + '"' + (x.n ? '' : ' disabled') + '><span><i class="sw" style="background:' + x.s.c + '"></i>' + nm(x.s) + '</span><b>' + dur(x.m) + '</b><em><u style="width:' + (tot ? x.m / tot * 100 : 0) + '%;background:' + x.s.c + '"></u></em><small>' + x.n + ' ' + L('ครั้ง', x.n === 1 ? 'visit' : 'visits') + '</small></button>').join('') + '</div>' +
+      (list || (tot ? '' : '<p class="empty-note">' + L('เปิดบทเรียนเมื่อไร ระบบจะจับเวลาและนับเป็นการอ่านให้เอง', 'Open any lesson and your reading time is counted automatically') + '</p>')) + '</section>';
+  }
+
   function cardReadiness() {
     const cur = avg(scored(inRange(daysAgo(29))).map((l) => +l.score));
     const prev = avg(scored(inRange(daysAgo(59), daysAgo(30))).map((l) => +l.score));
@@ -222,18 +292,67 @@
         : '<p class="empty-note" style="margin:0">' + L('ไม่มีรายการ', 'Nothing planned') + '</p>') + '</div></section>';
   }
 
+  /* ---------- Milestones: when the studying started and how it is going (worked out from the log every time) ---------- */
+  const stat = (a, b, c) => '<div class="tm-sub"><span>' + a + '</span>' + (b ? '<b>' + b + '</b>' : '') + '<small>' + c + '</small></div>';
+  const dayN = (k) => { const [y, m, d] = k.split('-').map(Number); return Math.round(Date.UTC(y, m - 1, d) / 864e5); };
+  function pageMilestones() {
+    const logs = S.logs.map((l, i) => ({ l, i })).sort((a, b) => a.l.date.localeCompare(b.l.date) || a.i - b.i).map((x) => x.l);
+    if (!logs.length) return '<section class="card">' + empty(L('เส้นทางของคุณเริ่มที่นี่', 'Your journey starts here'), L('เปิดบทเรียนหรือทำข้อสอบครั้งแรก แล้ววันเริ่มต้นจะถูกบันทึกให้เอง ถ้าเริ่มอ่านมาก่อนแล้ว ให้เพิ่มบันทึกย้อนหลังได้', 'Open a lesson or take a quiz and your first day is recorded. If you started earlier, add a back-dated entry'), 'add-log', L('เพิ่มบันทึกย้อนหลัง', 'Add a past entry')) + '</section>';
+    const first = logs[0].date, days = [...new Set(logs.map((l) => l.date))], mins = logs.reduce((t, l) => t + (+l.minutes || 0), 0);
+    // walk through the log once, noting each "first" and each round number passed
+    const ev = [], add = (date, t, sub) => ev.push({ date, t, sub: sub || '' });
+    const HOURS = [1, 5, 10, 25, 50, 100, 200, 300, 500], QS = [10, 50, 100, 250, 500, 1000, 2000, 5000], STREAK = [3, 7, 14, 30, 60, 100];
+    let m = 0, q = 0, hi = 0, qi = 0, si = 0, run = 0, best = 0, last = null, exam = false; const seen = {}, got = {};
+    add(first, L('เริ่มอ่านหนังสือวันแรก', 'First day of studying'), nm(subj(logs[0].subject)) + (logs[0].name ? ' · ' + nm(logs[0].name) : ''));
+    logs.forEach((l) => {
+      if (l.date !== last) { run = last && dayN(l.date) - dayN(last) === 1 ? run + 1 : 1; last = l.date; best = Math.max(best, run); while (si < STREAK.length && run >= STREAK[si]) add(l.date, L('อ่านต่อเนื่อง ' + STREAK[si] + ' วัน', STREAK[si] + '-day streak'), ''), si++; }
+      if (!seen[l.subject]) { seen[l.subject] = 1; if (l !== logs[0]) add(l.date, L('เริ่มวิชา' + nm(subj(l.subject)), 'Started ' + nm(subj(l.subject))), l.name ? nm(l.name) : ''); }
+      if (l.kind !== 'read' && !exam) { exam = true; add(l.date, L('ทำข้อสอบครั้งแรก', 'First quiz or exam'), nm(subj(l.subject)) + (l.score !== '' && l.score != null ? ' · ' + l.score + '%' : '')); }
+      if (l.score !== '' && l.score != null) [[PASS, L('ผ่านเกณฑ์ ' + PASS + '% ครั้งแรก', 'First pass (' + PASS + '%)')], [80, L('ได้ 80% ขึ้นไปครั้งแรก', 'First score of 80% or more')], [100, L('ได้เต็ม 100% ครั้งแรก', 'First perfect score')]].forEach((g) => { if (+l.score >= g[0] && !got[g[0]]) { got[g[0]] = 1; add(l.date, g[1], nm(subj(l.subject)) + ' · ' + l.score + '%'); } });
+      m += +l.minutes || 0; while (hi < HOURS.length && m >= HOURS[hi] * 60) add(l.date, L('เรียนครบ ' + HOURS[hi] + ' ชั่วโมง', HOURS[hi] + (HOURS[hi] === 1 ? ' hour' : ' hours') + ' of study'), ''), hi++;
+      if (l.kind !== 'read') q += +l.q || 0; while (qi < QS.length && q >= QS[qi]) add(l.date, L('ทำข้อสอบครบ ' + QS[qi] + ' ข้อ', QS[qi] + ' questions done'), ''), qi++;
+    });
+    const now = dayN(today()) - dayN(last) <= 1 ? run : 0, since = dayN(today()) - dayN(first) + 1;
+    const next = [hi < HOURS.length ? L('อีก ' + dur(HOURS[hi] * 60 - m) + ' ครบ ' + HOURS[hi] + ' ชั่วโมง', dur(HOURS[hi] * 60 - m) + ' to reach ' + HOURS[hi] + ' h') : '', qi < QS.length ? L('อีก ' + (QS[qi] - q) + ' ข้อ ครบ ' + QS[qi] + ' ข้อ', (QS[qi] - q) + ' questions to reach ' + QS[qi]) : ''].filter(Boolean).join(' · ');
+    // weekly progress, Monday to Sunday, 12 latest weeks
+    const wk = (k) => Math.floor((dayN(k) + 3) / 7), w1 = wk(today()), w0 = Math.max(wk(first), w1 - 11), W = [];
+    for (let w = w0; w <= w1; w++) { const a = logs.filter((l) => wk(l.date) === w), s = avg(scored(a).map((l) => +l.score)), d = new Date((w * 7 - 3) * 864e5); W.push({ lb: d.getUTCDate() + ' ' + mon(d.getUTCMonth()), h: a.reduce((t, l) => t + (+l.minutes || 0), 0), s, p: pace(a) }); }
+    const chart = (title, sub, val, fmt, max) => {
+      const v = W.map(val), top = max || Math.max(1, ...v.map((x) => x || 0));
+      return '<section class="card"><div class="c-head"><h2>' + title + '</h2></div><p class="c-sub">' + sub + '</p><div class="ms-bars">' + v.map((x, i) => '<div class="ms-b" data-tip="' + L('สัปดาห์ ', 'Week of ') + W[i].lb + '|' + (x ? fmt(x) : L('ไม่มีข้อมูล', 'No data')) + '"><b style="height:' + (x ? Math.max(4, x / top * 100) : 0) + '%"></b></div>').join('') + '</div><div class="ms-x">' + W.map((x, i) => '<span>' + (W.length < 7 || (W.length - 1 - i) % 3 === 0 ? x.lb : '') + '</span>').join('') + '</div></section>';
+    };
+    // first tries against latest tries (up to 3 each, never the same entry on both sides)
+    const cmp = (list, f) => { const k = Math.min(3, Math.floor(list.length / 2)); return k ? [f(list.slice(0, k)), f(list.slice(-k))] : null; };
+    const score = (a) => Math.round(avg(a.map((l) => +l.score)));
+    const arrow = (c, fmt, up) => !c ? '–' : fmt(c[0]) + ' → ' + fmt(c[1]) + (Math.round(c[0]) === Math.round(c[1]) ? '' : '<span class="' + ((c[1] > c[0]) === up ? 'up' : 'down') + '">' + ((c[1] > c[0]) === up ? L('ดีขึ้น', 'better') : L('ลดลง', 'worse')) + '</span>');
+    const prog = SUBJ.map((s) => { const a = logs.filter((l) => l.subject === s.id); if (!a.length) return '';
+      return '<tr><td><i class="sw" style="background:' + s.c + '"></i>' + nm(s) + '</td><td>' + fDate(a[0].date) + '</td><td>' + dur(a.reduce((t, l) => t + (+l.minutes || 0), 0)) + '</td><td>' + (nQ(a) || '–') + '</td><td>' + arrow(cmp(scored(a), score), (x) => x + '%', true) + '</td><td>' + arrow(cmp(qLogs(a), pace), perQ, false) + '</td></tr>'; }).join('');
+    return '<div class="ms-page"><section class="card"><div class="c-head"><h2>' + L('เริ่มอ่านวันแรก ', 'Started on ') + fDate(first) + '</h2><button class="btn-g" data-act="add-log">+ ' + L('เพิ่มย้อนหลัง', 'Add past entry') + '</button></div>' +
+      '<div class="tm-grid">' + stat(L('ผ่านมาแล้ว', 'Days since'), since + ' ' + L('วัน', since === 1 ? 'day' : 'days'), L('อ่านจริง ' + days.length + ' วัน', days.length + ' study days')) + stat(L('เวลาเรียนรวม', 'Total time'), dur(mins), logs.length + ' ' + L('ครั้ง', 'entries')) +
+      stat(L('ทำข้อสอบ', 'Questions'), q + ' ' + L('ข้อ', ''), pace(logs) == null ? L('ยังไม่มีเวลาเฉลี่ย', 'No average yet') : L('เฉลี่ยข้อละ ', 'Average ') + perQ(pace(logs))) +
+      stat(L('อ่านต่อเนื่อง', 'Current streak'), now + ' ' + L('วัน', now === 1 ? 'day' : 'days'), L('นานที่สุด ' + best + ' วัน', 'longest ' + best)) + stat(L('คะแนนล่าสุด', 'Latest score'), scored(logs).length ? scored(logs).slice(-1)[0].score + '%' : '–', L('ดีที่สุด ', 'best ') + (scored(logs).length ? Math.max(...scored(logs).map((l) => +l.score)) + '%' : '–')) + '</div></section>' +
+      '<div class="ms-3">' + chart(L('เวลาเรียนรายสัปดาห์', 'Study time by week'), L('แท่งสูงขึ้น = เรียนมากขึ้น', 'Taller = more study'), (x) => x.h, dur) + chart(L('คะแนนเฉลี่ยรายสัปดาห์', 'Average score by week'), L('เต็ม 100% แท่งสูงขึ้น = เก่งขึ้น', 'Out of 100%, taller = better'), (x) => x.s, (x) => Math.round(x) + '%', 100) + chart(L('เวลาต่อข้อรายสัปดาห์', 'Time per question by week'), L('แท่งเตี้ยลง = ทำเร็วขึ้น', 'Shorter = faster'), (x) => x.p, perQ) + '</div>' +
+      '<section class="card"><div class="c-head"><h2>' + L('พัฒนาการแต่ละวิชา', 'Progress by subject') + '</h2></div><p class="c-sub">' + L('เทียบช่วงแรกกับช่วงล่าสุด (เฉลี่ยไม่เกิน 3 รอบ) ต้องทำข้อสอบอย่างน้อย 2 รอบ', 'First rounds against latest rounds (average of up to 3); needs at least 2 rounds') + '</p><div style="overflow-x:auto"><table class="tbl ms-t"><thead><tr><th>' + [L('วิชา', 'Subject'), L('เริ่มเมื่อ', 'Started'), L('เวลา', 'Time'), L('ทำกี่ข้อ', 'Questions'), L('คะแนน', 'Score'), L('ข้อละ', 'Per question')].join('</th><th>') + '</th></tr></thead><tbody>' + prog + '</tbody></table></div></section>' +
+      '<section class="card"><div class="c-head"><h2>' + L('เหตุการณ์สำคัญ', 'Milestones') + '</h2></div>' + (next ? '<p class="c-sub">' + L('ต่อไป: ', 'Next: ') + next + '</p>' : '') + '<ol class="ms-tl">' + ev.reverse().map((e) => '<li><time>' + fDate(e.date) + '</time><b>' + e.t + '</b>' + (e.sub ? '<small>' + esc(e.sub) + '</small>' : '') + '</li>').join('') + '</ol></section></div>';
+  }
+
   /* ---------- Pages ---------- */
   function pageOverview() {
-    return '<div class="grid">' + cardReadiness() + cardStatus() +
+    return '<div class="grid">' + cardTime() + cardReadiness() + cardStatus() +
       '<div class="col-r">' + cardCats() + cardCal() + '</div>' +
       cardBars() + cardArea() + '</div>';
   }
 
   function pageLog() {
     const rows = S.logs.slice().sort((a, b) => b.date.localeCompare(a.date) || b.id.localeCompare(a.id));
+    const p = pace(rows), bySub = SUBJ.map((s) => ({ s, p: pace(rows.filter((l) => l.subject === s.id)) })).filter((x) => x.p != null);
+    const sum = rows.length ? '<div class="tm-grid st4">' + stat(L('เวลาทั้งหมด', 'Total time'), dur(rows.reduce((t, l) => t + (+l.minutes || 0), 0)), rows.length + ' ' + L('ครั้ง', 'entries')) +
+      stat(L('ทำไปแล้ว', 'Questions done'), nQ(rows) + ' ' + L('ข้อ', ''), qLogs(rows).length + ' ' + L('รอบ', 'rounds')) +
+      stat(L('เฉลี่ยข้อละ', 'Per question'), p == null ? '–' : perQ(p), L('ทุกวิชารวมกัน', 'all subjects')) +
+      stat(L('ข้อละกี่นาที แยกวิชา', 'Per question, by subject'), '', bySub.length ? bySub.map((x) => nm(x.s) + ' ' + perQ(x.p)).join('<br>') : L('ทำข้อสอบแล้วจะแสดงที่นี่', 'Shows after your first quiz')) + '</div>' : '';
     return '<section class="card"><div class="c-head"><h2>' + L('บันทึกการอ่าน', 'Study log') + '</h2><button class="btn-p" data-act="add-log">+ ' + L('เพิ่มบันทึก', 'Add entry') + '</button></div>' +
-      (rows.length ? '<div style="overflow-x:auto"><table class="tbl"><thead><tr><th>' + L('วันที่', 'Date') + '</th><th>' + L('วิชา', 'Subject') + '</th><th>' + L('ประเภท', 'Type') + '</th><th>' + L('เวลา', 'Time') + '</th><th>' + L('คะแนน', 'Score') + '</th><th></th></tr></thead><tbody>' +
-        rows.map((l) => '<tr><td>' + fDate(l.date) + '</td><td><i class="sw" style="background:' + subj(l.subject).c + '"></i>' + nm(subj(l.subject)) + '</td><td>' + nm(kind(l.kind)) + '</td><td>' + (+l.minutes || 0) + ' ' + L('นาที', 'min') + '</td><td>' + (l.score === '' || l.score == null ? '–' : l.score + '%') + '</td>' +
+      sum + (rows.length ? '<div style="overflow-x:auto"><table class="tbl"><thead><tr><th>' + L('วันที่', 'Date') + '</th><th>' + L('วิชา', 'Subject') + '</th><th>' + L('ประเภท', 'Type') + '</th><th>' + L('เวลา', 'Time') + '</th><th>' + L('ทำกี่ข้อ', 'Questions') + '</th><th>' + L('ข้อละ', 'Per question') + '</th><th>' + L('คะแนน', 'Score') + '</th><th></th></tr></thead><tbody>' +
+        rows.map((l) => '<tr><td>' + fDate(l.date) + '</td><td><i class="sw" style="background:' + subj(l.subject).c + '"></i>' + nm(subj(l.subject)) + (l.lesson ? '<small class="tbl-sub">' + esc(l.name ? nm(l.name) : l.lesson) + '</small>' : '') + '</td><td>' + nm(kind(l.kind)) + '</td><td>' + dur(+l.minutes || 0) + '</td><td>' + (+l.q > 0 ? l.q + ' ' + L('ข้อ', '') + (l.ok != null ? '<small class="tbl-sub">' + L('ถูก ', 'right ') + l.ok + '</small>' : '') : '–') + '</td><td>' + (+l.q > 0 && l.kind !== 'read' ? perQ(secs(l) / l.q) : '–') + '</td><td>' + (l.score === '' || l.score == null ? '–' : l.score + '%') + '</td>' +
           '<td><button class="link-btn" data-del-log="' + l.id + '">' + L('ลบ', 'Delete') + '</button></td></tr>').join('') + '</tbody></table></div>'
         : empty(L('ยังไม่มีบันทึก', 'No entries yet'), L('บันทึกทุกครั้งที่อ่านหนังสือหรือทำโจทย์ แดชบอร์ดจะคำนวณความพร้อมให้', 'Log every study or practice session and the dashboard works out your readiness'), 'add-log', L('เพิ่มบันทึกแรก', 'Add your first entry'))) + '</section>';
   }
@@ -266,11 +385,11 @@
 
   function pageHelp() {
     return '<section class="card" style="max-width:640px"><div class="c-head"><h2>' + L('ช่วยเหลือ', 'Help') + '</h2></div><div class="c-sub" style="line-height:1.8">' + L(
-      '<b>บันทึกการอ่าน</b> — กด "เพิ่มบันทึกการอ่าน" ใส่วิชา ประเภท เวลา และคะแนน (ถ้ามี)<br><b>ความพร้อมโดยรวม</b> — คะแนนเฉลี่ยของบันทึกที่มีคะแนนใน 30 วันล่าสุด<br><b>ตารางของคุณ</b> — กดวันที่ในปฏิทิน แล้วเพิ่มวันสอบหรือนัดอ่าน รายการถัดไปจะขึ้นที่การ์ด "ประกาศวันนี้"<br>ข้อมูลทั้งหมดเก็บไว้ในเครื่องนี้ (localStorage)',
-      '<b>Study log</b> — press "Add study entry" and fill in the subject, type, time and score (optional)<br><b>Overall readiness</b> — the average of scored entries in the last 30 days<br><b>Your schedule</b> — pick a day in the calendar and add an exam or study task; the next one shows on the "Today" card<br>All data is stored on this device (localStorage)') + '</div></section>';
+      '<b>บันทึกการอ่าน</b> — กด "เพิ่มบันทึกการอ่าน" ใส่วิชา ประเภท เวลา และคะแนน (ถ้ามี)<br><b>จับเวลาอัตโนมัติ</b> — เปิดบทเรียนเกิน 10 วินาทีจะนับเป็นการอ่าน 1 ครั้ง หยุดนับเมื่อสลับไปแท็บอื่นหรือไม่ขยับเกิน 5 นาที<br><b>Shape my weakness</b> — รวมข้อที่ตอบผิดทุกวิชา ตอบถูก 2 ครั้งติดกันข้อนั้นจะออกจากรายการ<br><b>ความพร้อมโดยรวม</b> — คะแนนเฉลี่ยของบันทึกที่มีคะแนนใน 30 วันล่าสุด<br><b>ตารางของคุณ</b> — กดวันที่ในปฏิทิน แล้วเพิ่มวันสอบหรือนัดอ่าน รายการถัดไปจะขึ้นที่การ์ด "ประกาศวันนี้"<br>ข้อมูลทั้งหมดเก็บไว้ในเครื่องนี้ (localStorage)',
+      '<b>Study log</b> — press "Add study entry" and fill in the subject, type, time and score (optional)<br><b>Automatic timer</b> — a lesson open for over 10 seconds counts as one reading visit; it pauses when you switch tabs or stay still for 5 minutes<br><b>Shape my weakness</b> — every question you missed; answer it right twice in a row and it leaves the list<br><b>Overall readiness</b> — the average of scored entries in the last 30 days<br><b>Your schedule</b> — pick a day in the calendar and add an exam or study task; the next one shows on the "Today" card<br>All data is stored on this device (localStorage)') + '</div></section>';
   }
 
-  const PAGES = { overview: pageOverview, log: pageLog, schedule: () => cardCal(true), subjects: pageSubjects,
+  const PAGES = { overview: pageOverview, log: pageLog, milestones: pageMilestones, schedule: () => cardCal(true), subjects: pageSubjects,
     flash: () => pageSoon('Flash Cards'), bank: () => pageSoon(L('คลังข้อสอบ', 'Question bank')),
     settings: pageSettings, help: pageHelp };
 
@@ -287,10 +406,11 @@
 
   function render() {
     let id = (location.hash || '#overview').slice(1);
+    track(id);
     if (id === 'logout') { signOut(); return; }
     if (id === 'aptitude') { location.replace('#subject/aptitude'); return; }
     // Subject pages (learn / exam) live in js/study.js
-    if (id.indexOf('subject/') === 0 && window.STUDY) window.STUDY.render($('#view'), id, STUDY_HOST());
+    if ((id.indexOf('subject/') === 0 || id.split('/')[0] === 'weakness') && window.STUDY) window.STUDY.render($('#view'), id, STUDY_HOST());
     else {
       if (!PAGES[id]) id = 'overview';
       $('#view').innerHTML = PAGES[id]();
@@ -303,9 +423,9 @@
   }
   // What js/study.js needs from the dashboard: language, subject list, and a way to add a finished quiz to the study log
   const STUDY_HOST = () => ({
-    lang, nm,
+    lang, nm, nav: renderNav, perQ,
     subj: (id) => SUBJ.find((s) => s.id === id),
-    addLog: (subject, kind, minutes, score) => { S.logs.push({ id: uid(), date: today(), subject, kind, minutes, score }); save(); }
+    addLog: (subject, kind, minutes, score, more) => { S.logs.push(Object.assign({ id: uid(), date: today(), subject, kind, minutes, score }, more)); save(); }   // more = { q: questions, ok: right answers, sec: exact time }
   });
   window.addEventListener('hashchange', () => { render(); window.scrollTo(0, 0); });
 
@@ -330,6 +450,7 @@
       if (a === 'wipe') return confirmBox(L('ล้างข้อมูลทั้งหมด?', 'Clear all data?'), L('บันทึกและตารางในเครื่องนี้จะถูกลบ และกู้คืนไม่ได้', 'The log and schedule on this device will be deleted and cannot be recovered'), L('ล้างข้อมูล', 'Clear data'), () => { S = { logs: [], events: [] }; save(); render(); toast(L('ล้างข้อมูลแล้ว', 'Data cleared')); });
     }
     const th = t.closest('[data-theme]'); if (th) return setTheme(th.dataset.theme);
+    const ts = t.closest('[data-time-sub]'); if (ts) { ui.timeSub = ts.classList.contains('on') ? '' : ts.dataset.timeSub; return render(); }
     const day = t.closest('[data-day]'); if (day) { ui.pick = day.dataset.day; const [y, m] = ui.pick.split('-').map(Number); ui.calY = y; ui.calM = m - 1; return render(); }
     const cal = t.closest('[data-cal]'); if (cal) { const d = new Date(ui.calY, ui.calM + +cal.dataset.cal, 1); ui.calY = d.getFullYear(); ui.calM = d.getMonth(); return render(); }
     const tab = t.closest('[data-caltab]'); if (tab) { ui.calTab = tab.dataset.caltab; return render(); }
@@ -352,7 +473,7 @@
       const vx = (e.clientX - r.left) / r.width * 640, i = Math.max(0, Math.min(N - 1, Math.round((vx - 40) / (600 / (N - 1)))));
       const k = daysAgo(N - 1 - i), v = S.logs.filter((l) => l.date === k).reduce((s, l) => s + (+l.minutes || 0), 0);
       const cx = 40 + i * 600 / (N - 1), cr = $('#cross'); cr.setAttribute('x1', cx); cr.setAttribute('x2', cx); cr.classList.remove('hidden');
-      return showTip(e.clientX, e.clientY, '<b>' + fDate(k) + '</b><div><span><i class="sw" style="background:var(--pri)"></i>' + L('อ่าน', 'Studied') + '</span><strong>' + v + ' ' + L('นาที', 'min') + '</strong></div>');
+      return showTip(e.clientX, e.clientY, '<b>' + fDate(k) + '</b><div><span><i class="sw" style="background:var(--pri)"></i>' + L('อ่าน', 'Studied') + '</span><strong>' + dur(v) + '</strong></div>');
     }
     const cr = $('#cross'); if (cr) cr.classList.add('hidden');
     if (el) { const [a, b] = el.dataset.tip.split('|'); return showTip(e.clientX, e.clientY, '<b>' + esc(a) + '</b><div><strong>' + esc(b) + '</strong></div>'); }
@@ -381,10 +502,11 @@
       '<div class="two"><label class="fld"><span>' + L('วิชา', 'Subject') + '</span><select name="subject">' + opts(SUBJ) + '</select></label>' +
       '<label class="fld"><span>' + L('ประเภท', 'Type') + '</span><select name="kind">' + opts(KIND) + '</select></label></div>' +
       '<div class="two"><label class="fld"><span>' + L('เวลา (นาที)', 'Time (minutes)') + '</span><input type="number" name="minutes" min="1" max="1440" value="30" required></label>' +
-      '<label class="fld"><span>' + L('คะแนน % (ถ้ามี)', 'Score % (optional)') + '</span><input type="number" name="score" min="0" max="100" placeholder="' + L('เช่น 75', 'e.g. 75') + '"></label></div>' + acts(L('บันทึก', 'Save')),
+      '<label class="fld"><span>' + L('คะแนน % (ถ้ามี)', 'Score % (optional)') + '</span><input type="number" name="score" min="0" max="100" placeholder="' + L('เช่น 75', 'e.g. 75') + '"></label></div>' +
+      '<label class="fld"><span>' + L('ทำกี่ข้อ (ถ้ามี)', 'Questions done (optional)') + '</span><input type="number" name="q" min="1" max="1000" placeholder="' + L('ใส่แล้วระบบจะคิดให้ว่าข้อละกี่นาที', 'Gives your time per question') + '"></label>' + acts(L('บันทึก', 'Save')),
     (fd) => {
-      const sc = fd.get('score');
-      S.logs.push({ id: uid(), date: fd.get('date'), subject: fd.get('subject'), kind: fd.get('kind'), minutes: +fd.get('minutes'), score: sc === '' ? '' : Math.max(0, Math.min(100, +sc)) });
+      const sc = fd.get('score'), q = +fd.get('q') || 0;
+      S.logs.push({ id: uid(), date: fd.get('date'), subject: fd.get('subject'), kind: fd.get('kind'), minutes: +fd.get('minutes'), score: sc === '' ? '' : Math.max(0, Math.min(100, +sc)), ...(q ? { q } : {}) });
       save(); render(); toast(L('บันทึกแล้ว', 'Saved'));
     });
   }

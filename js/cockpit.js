@@ -2003,16 +2003,41 @@
         else g.fillText(t, k.x + k.w / 2, k.y + k.h / 2 + 1);
       });
       mcduKp.t.needsUpdate = true; }
-    const mcduKpM = K(new T.MeshStandardMaterial({ map: mcduKp.t, roughness: 0.7, metalness: 0.05 }));
+    /* raised keys: a pillow-shaped cap per key that samples its own patch of the keypad texture, so the UV hit test
+       works on the caps unchanged; the plate under them gets a second texture with a soft shadow round every key */
+    const mcduPl = canvasTex(600, 720);
+    { const g = mcduPl.g; g.drawImage(mcduKp.t.image, 0, 0);
+      g.shadowColor = 'rgba(0,0,0,.85)'; g.shadowBlur = 9; g.shadowOffsetY = 5; g.fillStyle = '#0B0E13';
+      MCDU_KEYS.forEach((k) => { g.beginPath(); g.roundRect ? g.roundRect(k.x, k.y, k.w, k.h, 8) : g.rect(k.x, k.y, k.w, k.h); g.fill(); });
+      mcduPl.t.needsUpdate = true; }
+    const mcduPlM = K(new T.MeshStandardMaterial({ map: mcduPl.t, roughness: 0.7, metalness: 0.05 }));
+    const mcduCapM = K(new T.MeshStandardMaterial({ map: mcduKp.t, roughness: 0.42, metalness: 0.08 }));
+    const CAP_Z = 0.0062, CAP_H = 0.0058;
+    const capG = MCDU_KEYS.map((k) => {
+      const w = k.w / 3000, h = k.h / 3000, cx = (k.x + k.w / 2) / 3000 - 0.1, cy = 0.12 - (k.y + k.h / 2) / 3000;
+      const geo = K(new T.PlaneGeometry(w, h, 16, 12)), p = geo.attributes.position, uv = geo.attributes.uv;
+      for (let n = 0; n < p.count; n++) {
+        const x = p.getX(n), y = p.getY(n), fx = 1 - Math.pow(Math.abs(2 * x / w), 5), fy = 1 - Math.pow(Math.abs(2 * y / h), 5);
+        p.setZ(n, CAP_H * Math.pow(Math.max(0, fx * fy), 0.3));
+        uv.setXY(n, (cx + x + 0.1) / 0.2, (cy + y + 0.12) / 0.24);
+      }
+      geo.computeVertexNormals();
+      return { geo, cx, cy };
+    });
     const MCDU = [-0.118, 0.118].map((x, i) => {
       const y = 0.42, g = new T.Group(); g.position.set(x, y, 0); PP.g.add(g);
       rboxM(0.214, 0.254, 0.02, 0.008, M.bez, 0, 0, -0.004, g, 0.003);
-      const kp = new T.Mesh(K(new T.PlaneGeometry(0.2, 0.24)), mcduKpM); kp.position.z = 0.0065; g.add(kp);
+      const kp = new T.Mesh(K(new T.PlaneGeometry(0.2, 0.24)), mcduPlM); kp.position.z = 0.006; g.add(kp);
       kp.userData.id = 'mcdu' + (i + 1); kp.userData.mcdu = i; clickables.push(kp);
+      const caps = {};
+      MCDU_KEYS.forEach((k, n) => {
+        const c = new T.Mesh(capG[n].geo, mcduCapM); c.position.set(capG[n].cx, capG[n].cy, CAP_Z); c.castShadow = c.receiveShadow = true;
+        c.userData.id = kp.userData.id; c.userData.mcdu = i; g.add(c); clickables.push(c); caps[k.k] = c;
+      });
       const scr = canvasTex(480, 280), sm = new T.Mesh(K(new T.PlaneGeometry(0.14, 0.09)), scrM(scr.t));
       sm.position.set(0, 0.12 - 165 / 3000, 0.0072); sm.userData.noSh = 1; g.add(sm);
       const ring = new T.Mesh(ringG, ringM); ring.visible = false; ring.renderOrder = 10; ring.userData.noSh = 1; ring.position.z = 0.012; g.add(ring);
-      return { g, kp, scr, ring, key: '', i };
+      return { g, kp, caps, scr, ring, key: '', i };
     });
     /* key centre in MCDU-local metres (keypad 600×720 px over 0.2×0.24 m) */
     const keyLocal = (k) => new T.Vector3((k.x + k.w / 2) / 3000 - 0.1, 0.12 - (k.y + k.h / 2) / 3000, 0.0065);
@@ -2048,7 +2073,8 @@
       if (!k || !acOn(S)) return;
       if (mcduKey(S, S.mcdu[i], k.k)) { drawMCDU(i); mcduKey0 = ''; }
       if (!quiet && st.snd && st.snd.on) st.snd.play(k.k === 'CLR' ? 'keyClr' : 'key');
-      const m = MCDU[i]; m.kp.position.z = 0.0062; setTimeout(() => { m.kp.position.z = 0.0065; kick(); }, 90);
+      const cap = MCDU[i].caps[k.k];
+      if (cap) { cap.position.z = CAP_Z - 0.0035; setTimeout(() => { cap.position.z = CAP_Z; kick(); }, 90); }
       kick();
     }
     function updCtl(o, snap) {

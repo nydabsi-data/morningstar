@@ -1,5 +1,5 @@
 /* MORNING STAR - subject pages: "เรียนรู้" (learn) + "ทำข้อสอบ" (exam) for each subject.
-   Content comes from data/content.js (window.MS_CONTENT, filled in by the site owner; format is described there).
+   Content comes from data/core.js + data/<subject>/*.js (window.MS_CONTENT, split by subject; format is described in data/README.md).
    Routes (all under #subject/<id>):
      #subject/<s>            -> learn tab          #subject/<s>/exam       -> exam tab
      #subject/<s>/read/<id>  -> one learn lesson   #subject/<s>/quiz/<id>  -> one exam set
@@ -10,23 +10,33 @@
   'use strict';
 
   /* ---------- Content (loaded once, the first time a subject is opened) ---------- */
-  const CONTENT_V = '26';                       // bump after every edit of data/content.js
-  let content = null, loadingP = null;
-  function loadContent() {
-    if (content) return Promise.resolve();
-    if (loadingP) return loadingP;
-    loadingP = new Promise((ok, bad) => {
+  const CONTENT_V = '27';                       // bump after every edit of a file in data/
+  const DATA_SUBJECTS = ['physics', 'math', 'aviation'];   // subjects with a data/<id>/ folder
+  let content = null;
+  const loaded = {}, loading = {};
+  function loadScript(src) {
+    if (!loading[src]) loading[src] = new Promise((ok, bad) => {
       const s = document.createElement('script');
-      s.src = 'data/content.js?v=' + CONTENT_V;
-      s.onload = () => { content = window.MS_CONTENT || {}; ok(); };
-      s.onerror = () => { loadingP = null; bad(new Error('content')); };
+      s.src = src + '?v=' + CONTENT_V;
+      s.onload = () => ok();
+      s.onerror = () => { delete loading[src]; s.remove(); bad(new Error('content')); };
       document.head.appendChild(s);
     });
-    return loadingP;
+    return loading[src];
   }
+  // core.js first, then only the files of the opened subject
+  function loadContent(sid) {
+    return loadScript('data/core.js').then(() => Promise.all((DATA_SUBJECTS.includes(sid) ? ['lessons', 'figures', 'quiz'] : [])
+      .map((f) => loadScript('data/' + sid + '/' + f + '.js'))))
+      .then(() => { content = window.MS_CONTENT; loaded[sid] = true; });
+  }
+  // exam sets of a subject; a subject without its own sets gets one set per chapter quiz
   const C = (sid) => {
     const c = (content && content[sid]) || {};
-    return { learn: Array.isArray(c.learn) ? c.learn : [], exam: (Array.isArray(c.exam) ? c.exam : []).filter((x) => x && Array.isArray(x.questions)) };
+    const learn = Array.isArray(c.learn) ? c.learn : [];
+    let exam = (Array.isArray(c.exam) ? c.exam : []).filter((x) => x && Array.isArray(x.questions));
+    if (!exam.length) exam = learn.map((l) => ({ id: 'lq-' + l.id, title: l.title, en: l.en, questions: lessonQs(l) })).filter((x) => x.questions.length);
+    return { learn, exam };
   };
 
   /* ---------- Progress ---------- */
@@ -59,9 +69,9 @@
     if (!s) { el.innerHTML = '<section class="card"><p>' + L('ไม่พบวิชานี้', 'Subject not found') + '</p></section>'; return; }
     // An exam keeps going while its route is shown (a language switch redraws it); leaving the route drops it
     if (Q && Q.path !== path) { Q = null; clearInterval(timer); }
-    if (!content) {
+    if (!loaded[sid]) {
       el.innerHTML = '<section class="card st-load"><span class="spin"></span>' + L('กำลังโหลดเนื้อหา…', 'Loading content…') + '</section>';
-      loadContent().then(() => { if ('#' + path === location.hash) render(el, path, host); })
+      loadContent(sid).then(() => { if ('#' + path === location.hash) render(el, path, host); })
         .catch(() => { el.innerHTML = '<section class="card"><p>' + L('โหลดเนื้อหาไม่สำเร็จ ตรวจสอบอินเทอร์เน็ตแล้วลองใหม่', 'Could not load the content. Check your connection and try again.') + '</p></section>'; });
       return;
     }
@@ -215,7 +225,7 @@
     if (!parent && Array.isArray(l.cards)) return renderTopic(el, s, l, i, c);
     const prev = list[i - 1], next = list[i + 1], href = (x, k) => '#subject/' + s.id + '/read/' + encodeURIComponent(x.id || k);
     const up = parent ? href(parent, 0) : '#subject/' + s.id, upName = parent ? tName(parent) : H.nm(s);
-    const body = Array.isArray(l.body) && l.body.length ? l.body : ['tip: ' + L('ยังไม่มีเนื้อหาในหัวข้อนี้ — เพิ่มได้ใน data/content.js', 'Nothing here yet.')];
+    const body = Array.isArray(l.body) && l.body.length ? l.body : ['tip: ' + L('ยังไม่มีเนื้อหาในหัวข้อนี้ — เพิ่มได้ใน data/<วิชา>/lessons.js', 'Nothing here yet.')];
     el.innerHTML = back(up, upName) +
       '<section class="card st-read nt-paper' + (l.look ? ' nt-look-' + esc(l.look) : '') + '">' + zoomBar() + '<div class="nt-zoom"><small class="st-kick">' + esc(H.nm(s)) + ' · ' + (parent ? esc(tName(parent)) + ' · ' + (i + 1) + ' / ' + list.length : L('บทเรียน ', 'Lesson ') + (i + 1) + ' / ' + list.length) + '</small><h2><span>' + esc(tName(l)) + '</span></h2><div class="nt-cols">' + bodyHtml(body) + '</div></div></section>' +
       '<div class="st-pn">' + (prev ? '<a class="btn-g" href="' + href(prev, i - 1) + '">← ' + esc(tName(prev)) + '</a>' : '<span></span>') +
@@ -362,7 +372,7 @@
     else if (e.key === '0' && !e.ctrlKey && !e.metaKey) { Z.i = 2; saveZ(); applyZoom(paper); }
   });
   /* ---------- Quick quiz of one lesson (floating button on the lesson page) ----------
-     questions: window.MS_QUIZ['<lesson id>'] (end of data/content.js) or lesson.quiz; best score key 'lq-<lesson id>' */
+     questions: window.MS_QUIZ['<lesson id>'] (data/<subject>/quiz.js) or lesson.quiz; best score key 'lq-<lesson id>' */
   const lessonQs = (l) => ((window.MS_QUIZ || {})[l.id] || l.quiz || []).filter(okQ);
   function renderLessonQuiz(el, s, path, id) {
     const c = C(s.id), f = findLesson(c, id), l = f && f.l, k = f ? f.i : -1, qs = l ? lessonQs(l) : [];

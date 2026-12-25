@@ -732,8 +732,6 @@ body:has(#home-view:not(.hidden) #hub:not(.hidden) .exam-grid:not(.modes)),
 .page-banner.pb-two > :not(.pb-art) { max-width: calc(100% - 230px); }
 @media (max-width: 480px) { .page-banner.pb-two .pb-art { right: 70px; width: 64px; height: 64px; } .page-banner.pb-two .pb-art2 { right: 8px; width: 68px; height: 68px; } .page-banner.pb-two > :not(.pb-art) { max-width: calc(100% - 140px); } }
 
-.aircraft-figure model-viewer { display: block; width: 100%; height: clamp(180px, 42vw, 290px); border-radius: 12px; background: #eef4f8; }
-.aircraft-figure model-viewer[hidden] { display: none; }
 .aircraft-status { margin: 6px 0; font-size: 13px; }
 
 /* Memory trick under the explanation after answering */

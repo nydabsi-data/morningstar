@@ -448,7 +448,7 @@ nav { flex: 1 1 auto; min-height: 120px; display: flex; flex-direction: column; 
   .mt-grid { gap: 6px; }
   .st-mock { flex-direction: column; align-items: stretch; }
 }
-/* subject content (data/content.js) */
+/* subject content (data/) */
 .st-num { font-style: normal; flex: none; width: 34px; height: 34px; border-radius: 10px; display: grid; place-items: center; background: var(--panel); font-weight: 700; font-size: 14px; color: var(--ink2); }
 .st-tile.pass .st-score { background: color-mix(in srgb, var(--good) 16%, transparent); color: var(--good); }
 .st-tile.low .st-score { background: color-mix(in srgb, var(--c4) 14%, transparent); color: var(--c4); }

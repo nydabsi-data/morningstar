@@ -279,8 +279,18 @@
     add('terr', 'pb', 0.55, 'TERR ON ND', 'TERR ON ND', 'แสดงภูมิประเทศรอบเครื่องบน ND (ขึ้นคำว่า TERR) · แถวสุวรรณภูมิเป็นที่ราบ จึงไม่มีสีภูเขาขึ้น', { lg: [['', 'w', null], ['ON', 'g', 1]] });
     add('ls', 'kn', 0.992, 'LOUDSPEAKER', 'LOUD SPKR', 'ความดังลำโพงของฝั่งนี้ (ในบทฝึกนี้หมุนได้ แต่ไม่เปลี่ยนเสียงจริง)', { y: -0.045, pos: ['OFF', 'MID', 'MAX'], v: 1, ang: DA });
   });
+  /* standby instrument (ISIS): six small controls on its own bezel, under the screen (z = height of the bezel face) */
+  const isb = (id, x, y, n, t, th, e) => Object.assign({ id, p: 'mip', k: 'pb', x, y, z: 0.022, n: 'ISIS ' + n, sm: 0.5, nolab: 1, lg: [[t, 'w', 'cap'], null], th }, e || {});
+  const ISIS_C = [
+    isb('isBugs', -0.324, 0.031, 'BUGS', 'BUGS', 'แสดงหรือซ่อนขีดสีฟ้า (bug) ที่ความเร็ว V2 และความสูงที่ตั้งไว้บน FCU'),
+    isb('isLs', -0.29, 0.031, 'LS', 'LS', 'แสดงหรือซ่อนสเกล ILS (localizer / glide slope) บนจอสำรอง'),
+    isb('isRst', -0.256, 0.031, 'RST', 'RST', 'ตั้งท่าทางเครื่อง (attitude) ใหม่ ใช้ตอนบินตรงระดับ · จอขึ้น ATT 10 s ระหว่างรอ', { mom: 1, pos: MOM }),
+    isb('isUp', -0.324, 0.004, 'BRIGHTNESS +', '+', 'เพิ่มความสว่างจอสำรอง', { mom: 1, pos: MOM }),
+    isb('isDn', -0.29, 0.004, 'BRIGHTNESS −', '−', 'ลดความสว่างจอสำรอง', { mom: 1, pos: MOM }),
+    { id: 'isBaro', p: 'mip', k: 'kn', x: -0.256, y: 0.0065, z: 0.022, n: 'ISIS BARO', pos: ['1008', '1010', '1013', '1016', '1018'], v: 2, ang: [1, 0.5, 0, -0.5, -1], sm: 0.5, nolab: 1, snd: ['enc'], th: 'หมุนตั้งความกดอากาศ (hPa) ของจอสำรอง · ความสูงบนจอเปลี่ยนตามราว 28 ft ต่อ 1 hPa' }
+  ];
   const EXTRA = [
-    ...SIDE,
+    ...SIDE, ...ISIS_C,
     { id: 'brkFan', p: 'mip', k: 'pb', x: 0.4, y: 0.028, n: 'BRK FAN', lab: 'BRK FAN', sm: 0.7, nolab: 1, side: 1, lg: [['HOT', 'a', null], ['ON', 'b', 1]], th: 'พัดลมเป่าเบรกให้เย็นลง · HOT = เบรกร้อนเกิน ต้องรอให้เย็นก่อนวิ่งขึ้น' },
     ...[['swAtt', 'ATT HDG', 'ทิศทางและท่าทางของเครื่อง (IRS)'], ['swAir', 'AIR DATA', 'ความเร็วและความสูง (ADR)'], ['swDmc', 'EIS DMC', 'คอมพิวเตอร์ที่สร้างภาพบนจอ (DMC)'], ['swXfr', 'ECAM/ND XFR', 'ย้ายภาพ ECAM ไปจอ ND ของฝั่งที่เลือก']]
       .map(([id, n, what], i) => ({ id, p: 'mip', k: 'kn', x: -0.392, y: 0.088 - i * 0.078, n, pos: ['CAPT', 'NORM', 'F/O'], v: 1, ang: [0.75, 0, -0.75], sm: 0.55, nolab: 1, snd: ['selector'], th: 'SWITCHING: ' + what + ' · ปกติ NORM · เมื่ออุปกรณ์ฝั่งใดเสีย หมุนให้ฝั่งนั้นใช้ชุดสำรอง (ในบทฝึกนี้หมุนได้ แต่ยังไม่มีอุปกรณ์เสียจำลอง)' })),
@@ -333,7 +343,8 @@
   const BRK_TH = 'กดค้างเพื่อเบรกล้อข้างนี้ (toe brake) เบรกข้างเดียวหัวเครื่องจะหันไปข้างนั้น · ใช้ปุ่ม "เบรก" ใต้ภาพเพื่อเบรกพร้อมกันสองข้าง';
   const TIL_TH = 'พวงมาลัยเลี้ยวล้อหน้า (tiller): ลากซ้ายขวา ปล่อยแล้วคืนกลาง · เลี้ยวได้ถึง 75° ที่ความเร็วต่ำ · ต้องติดเครื่องยนต์และ N/W STRG = ON';
   const OXY_TH = 'กล่องหน้ากากออกซิเจนนักบิน: แตะเพื่อดึงหน้ากากออกมา แตะอีกครั้งเพื่อเก็บ · ใช้เมื่อความดันห้องนักบินลดหรือมีควัน';
-  const TIPS = { ipad: ['iPad (EFB)', 'Electronic Flight Bag: แตะเพื่อกรอก INIT + PERF ให้ครบ หรือแตะปุ่มล่างเพื่อจัดเครื่องให้พร้อมวิ่งขึ้น'], pedL: ['RUDDER PEDAL ซ้าย', PED_TH], pedR: ['RUDDER PEDAL ขวา', PED_TH], brkL: ['TOE BRAKE ซ้าย', BRK_TH], brkR: ['TOE BRAKE ขวา', BRK_TH], tillerL: ['TILLER (CAPT)', TIL_TH], tillerR: ['TILLER (F/O)', TIL_TH], oxyL: ['OXYGEN MASK (CAPT)', OXY_TH], oxyR: ['OXYGEN MASK (F/O)', OXY_TH], compass: ['STANDBY COMPASS', 'เข็มทิศแม่เหล็กสำรอง ใช้เมื่อจอบอกทิศเสียทั้งหมด · ตัวเลขคือทิศของหัวเครื่อง'], du0:[DU_N[0], 'แตะเพื่อดูจอใหญ่'], du1: [DU_N[1], 'แตะเพื่อดูจอใหญ่'], du2: [DU_N[2], 'แตะเพื่อดูจอใหญ่'], du3: [DU_N[3], 'แตะเพื่อดูจอใหญ่'], du4: [DU_N[4], 'แตะเพื่อดูจอใหญ่'], du5: [DU_N[5], 'แตะเพื่อดูจอใหญ่'], stkL: ['SIDESTICK (CAPT)', 'คันบังคับข้างตัว ลากขึ้นลงซ้ายขวาเพื่อดูการทำงาน ปล่อยแล้วสปริงคืนกลาง · ตอนวิ่งขึ้นดึงกลับที่ VR เพื่อเงยหัว'], stkR: ['SIDESTICK (F/O)', 'คันบังคับข้างตัวของนักบินผู้ช่วย'] };
+  const TBL_TH = 'โต๊ะพับหน้านักบิน: แตะเพื่อเลื่อนออกมากางวางเอกสาร แตะอีกครั้งเพื่อเก็บ · ต้องเก็บก่อนวิ่งขึ้นและลงจอด เพื่อไม่ให้ขวางแป้นเหยียบ';
+  const TIPS = { ipad: ['iPad (EFB)', 'Electronic Flight Bag: แตะเพื่อกรอก INIT + PERF ให้ครบ หรือแตะปุ่มล่างเพื่อจัดเครื่องให้พร้อมวิ่งขึ้น'], pedL: ['RUDDER PEDAL ซ้าย', PED_TH], pedR: ['RUDDER PEDAL ขวา', PED_TH], brkL: ['TOE BRAKE ซ้าย', BRK_TH], brkR: ['TOE BRAKE ขวา', BRK_TH], tillerL: ['TILLER (CAPT)', TIL_TH], tillerR: ['TILLER (F/O)', TIL_TH], oxyL: ['OXYGEN MASK (CAPT)', OXY_TH], oxyR: ['OXYGEN MASK (F/O)', OXY_TH], tblL: ['TABLE (CAPT)', TBL_TH], tblR: ['TABLE (F/O)', TBL_TH], compass: ['STANDBY COMPASS', 'เข็มทิศแม่เหล็กสำรอง ใช้เมื่อจอบอกทิศเสียทั้งหมด · ตัวเลขคือทิศของหัวเครื่อง'], du0:[DU_N[0], 'แตะเพื่อดูจอใหญ่'], du1: [DU_N[1], 'แตะเพื่อดูจอใหญ่'], du2: [DU_N[2], 'แตะเพื่อดูจอใหญ่'], du3: [DU_N[3], 'แตะเพื่อดูจอใหญ่'], du4: [DU_N[4], 'แตะเพื่อดูจอใหญ่'], du5: [DU_N[5], 'แตะเพื่อดูจอใหญ่'], stkL: ['SIDESTICK (CAPT)', 'คันบังคับข้างตัว ลากขึ้นลงซ้ายขวาเพื่อดูการทำงาน ปล่อยแล้วสปริงคืนกลาง · ตอนวิ่งขึ้นดึงกลับที่ VR เพื่อเงยหัว'], stkR: ['SIDESTICK (F/O)', 'คันบังคับข้างตัวของนักบินผู้ช่วย'] };
   const CTL_BY = {}; CTL.forEach((d) => { if (!d.pos) d.pos = ['OFF', 'ON']; CTL_BY[d.id] = d; });   // plain on / off keys need no position list of their own
   /* section boxes painted on the panels: panel, x0, y0, x1, y1, title */
   const SECT = [
@@ -622,6 +633,7 @@
     fcu: { a: [0, 1.065, -0.8], z: 2.5, n: 'FCU (Glareshield)' },
     side: { a: [-1.02, 0.72, -0.36], z: 1.35, n: 'ด้านข้างกัปตัน (Tiller · Oxygen)' },
     ipad: { a: [-0.97, 1.16, -0.44], z: 2.6, n: 'iPad (EFB) · กรอกให้อัตโนมัติ' },
+    table: { a: [-0.53, 0.56, -0.68], z: 1.5, n: 'โต๊ะพับ (Table)' },
     feet: { a: [-0.5, 0.2, -0.64], z: 1.25, n: 'แป้นเหยียบ (Rudder pedals)' },
     ped: { a: [0, 0.47, -0.27], z: 1.55, n: 'คันเร่ง (Pedestal)' },
     mcdu: { a: [0, 0.59, -0.67], z: 2.8, n: 'MCDU (คอมพิวเตอร์การบิน)' },
@@ -660,7 +672,7 @@
   function freshState() {
     const c = {}; CTL.forEach((d) => { c[d.id] = d.v || 0; });
     return { c, apuN: 0, apuEgt: 15, apuFlap: 0, apuAv: false, align: [0, 0, 0], alT: [-99, -99, -99], eng: [newEng(), newEng()], v: 0, dist: 0, pitch: 0, alt: 0, vs: 0, air: false, rot: false, posClimb: false, gearT: 0, gearUp: false, t: 0, cfgWarn: false, du: [0, 0, 0, 0, 0, 0], duOn: [0, 0, 0, 0, 0, 0],
-      sel: { spd: 160, hdg: 90, vs: 1200 }, prev: { spd: 0, hdg: 0, vs: 0 }, ths: 0, rudT: 0, stk: { x: 0, y: 0 }, ped: 0, pedDir: 0, pedHold: 0, pedT: 0, psi: 0, lat: 0, nw: 0, tiller: 0, brkL: 0, brkR: 0, brkHoldL: 0, brkHoldR: 0, brkTL: 0, brkTR: 0, oxyL: 0, oxyR: 0,
+      sel: { spd: 160, hdg: 90, vs: 1200 }, prev: { spd: 0, hdg: 0, vs: 0 }, ths: 0, rudT: 0, stk: { x: 0, y: 0 }, ped: 0, pedDir: 0, pedHold: 0, pedT: 0, psi: 0, lat: 0, nw: 0, tiller: 0, brkL: 0, brkR: 0, brkHoldL: 0, brkHoldR: 0, brkTL: 0, brkTR: 0, oxyL: 0, oxyR: 0, tblL: 0, tblR: 0, isB: 2, isR: 0,
       tla: [-24, -24], tlv: [0, 0], tlg: [-24, -24], tlw: 9, revOn: false,
       fms: { from: '', to: '', altn: '', flt: '', ci: null, crz: null, crzT: null, gndT: null, zfw: null, zfwcg: null, block: null, v1: null, vr: null, v2: null, flaps: null, ths: null, flex: null, vor1: '', vor2: '', ils: '', adf1: '', dir: '' },
       mcdu: [0, 1].map(() => ({ page: 'menu', sub: 0, sp: '', msg: '', scroll: 0, brt: 1 })) };
@@ -1724,6 +1736,20 @@
     }
     /* nose wheel tillers and oxygen mask boxes on both side consoles; the standby compass high on the centre post */
     const tillers = [], oxys = [];
+    /* pilots' tables: a base that slides out from under the main panel, then a leaf that folds over towards the seat (t 0 = stowed, 1 = open) */
+    const tables = [['L', -0.53], ['R', 0.53]].map(([k, x]) => {
+      const g = new T.Group(); g.position.set(x, 0.5105, -0.925); pit.add(g);
+      const top = std(0x9AA2AB, 0.7, 0.05), edge = std(0x2A2E34, 0.6), W = 0.38, D = 0.2, H = 0.006;
+      rboxM(W, H, D, 0.0025, top, 0, H / 2, 0, g, 0.001);
+      rboxM(W, H * 2, 0.008, 0.003, edge, 0, H, D / 2 + 0.003, g, 0.001);           // front lip
+      const grip = rboxM(0.09, 0.012, 0.014, 0.005, M.metal, 0, H, D / 2 + 0.012, g, 0.002);
+      const leaf = new T.Group(); leaf.position.set(0, H, D / 2 - 0.002); g.add(leaf);
+      rboxM(W, H, D - 0.004, 0.0025, top, 0, H / 2, -D / 2, leaf, 0.001);
+      const pt = canvasTex(512, 360); { const c = pt.g; c.fillStyle = '#F6F4EC'; c.fillRect(0, 0, 512, 360); c.fillStyle = '#1C2430'; c.fillRect(0, 0, 512, 46); T2(c, 'FLIGHT PLAN', 256, 24, 26, '#FFFFFF');
+        [['FLT', 'MS101'], ['ROUTE', 'VTBS - VTCC'], ['CRZ', 'FL350'], ['ALTN', 'VTCL'], ['FUEL', '8.5 T'], ['V1 / VR / V2', '138 / 142 / 146']].forEach(([a, b], i) => { const y = 78 + i * 46; T2(c, a, 30, y, 22, '#5A6472', 'left'); T2(c, b, 482, y, 24, '#1C2430', 'right'); L2(c, 24, y + 22, 488, y + 22, '#CFCABB', 2); }); pt.t.needsUpdate = true; }
+      const pg = new T.Mesh(K(new T.PlaneGeometry(0.2, 0.14)), K(new T.MeshStandardMaterial({ map: pt.t, roughness: 0.9 }))); pg.rotation.x = Math.PI / 2; pg.position.set(0, -0.0008, -D / 2); pg.visible = false; leaf.add(pg);
+      g.traverse((m) => { if (m.isMesh) m.userData.ped = 'tbl' + k; }); return { g, leaf, pg, key: 'tbl' + k, t: 0 };
+    });
     const cmpT = canvasTex(160, 80);
     { const tag = (o, id) => o.traverse((m) => { if (m.isMesh) m.userData.ped = id; });
       const disc = (r, h, mat, x, y, z, par) => { const m = new T.Mesh(K(new T.CylinderGeometry(r, r, h, 24)), mat); m.position.set(x, y, z); par.add(m); return m; };
@@ -1901,7 +1927,8 @@
       const g = o.face.g, d = o.d, v = S.c[d.id], pw = dcOn(S);
       g.fillStyle = '#121519'; g.fillRect(0, 0, 128, 128);
       const sh = g.createLinearGradient(0, 0, 0, 128); sh.addColorStop(0, 'rgba(255,255,255,.07)'); sh.addColorStop(0.5, 'rgba(255,255,255,0)'); g.fillStyle = sh; g.fillRect(0, 0, 128, 128);
-      g.strokeStyle = '#262A31'; g.lineWidth = 3; g.beginPath(); g.moveTo(10, 64); g.lineTo(118, 64); g.stroke();
+      const one = d.lg && !d.lg[1];   // a single big name in the middle of the key
+      if (!one) { g.strokeStyle = '#262A31'; g.lineWidth = 3; g.beginPath(); g.moveTo(10, 64); g.lineTo(118, 64); g.stroke(); }
       let U = { t: 'FAULT', c: COL.a, on: false }, Lw = null;
       if (d.leg === 'off') Lw = { t: 'OFF', c: COL.w, on: v === 0 };
       else if (d.leg === 'on') Lw = { t: 'ON', c: COL.b, on: v === 1 };
@@ -1914,14 +1941,14 @@
         const lit = (q.on || lampT) && pw;
         if (q.cap) g.font = '800 46px Arial, sans-serif';                  // the key's own name: big, always readable
         if (lit) { g.shadowColor = q.c; g.shadowBlur = 18; g.fillStyle = q.c; } else { g.shadowBlur = 0; g.fillStyle = q.cap ? '#EEF2F7' : '#7C8593'; }
-        g.fillText(q.t, 64, y, 108);
+        g.fillText(q.t, 64, one ? 66 : y, 108);
         if (lit && q.t === 'OFF') { g.strokeStyle = q.c; g.lineWidth = 3; g.strokeRect(24, y - 19, 80, 38); }
         g.shadowBlur = 0;
       });
       o.face.t.needsUpdate = true;
     }
     function addCtl(d) {
-      const p = P[d.p], root = new T.Group(); root.position.set(d.x, d.y, 0); p.g.add(root); if (d.sm && d.k !== 'pb') root.scale.setScalar(d.sm);
+      const p = P[d.p], root = new T.Group(); root.position.set(d.x, d.y, d.z || 0); p.g.add(root); if (d.sm && d.k !== 'pb') root.scale.setScalar(d.sm);
       const o = { d, root, fp: [0.05, 0.05], top: 0.03 };
       const mark = (m) => { m.userData.id = d.id; clickables.push(m); return m; };
       if (d.k === 'pb') {
@@ -2096,7 +2123,7 @@
       const ring = new T.Mesh(ringG, ringM); ring.scale.set(o.fp[0] * 1.5, o.fp[1] * 1.5, 1); ring.position.z = o.top + 0.004; ring.renderOrder = 10; ring.visible = false; ring.userData.noSh = 1;
       (o.mov || root).add(ring); o.ring = ring;
       /* contact shadow on the panel face under each control (cheap ambient occlusion) */
-      if (d.k !== 'lv' && d.k !== 'vx' && p.ct) { const g = p.ct.g, r = p.S(Math.min(0.03, Math.max(o.fp[0], o.fp[1]) * 0.48)) * (d.sm && d.k !== 'pb' ? d.sm : 1), cx = p.X(d.x), cy = p.Y(d.y - 0.003);
+      if (d.k !== 'lv' && d.k !== 'vx' && !d.z && p.ct) { const g = p.ct.g, r = p.S(Math.min(0.03, Math.max(o.fp[0], o.fp[1]) * 0.48)) * (d.sm && d.k !== 'pb' ? d.sm : 1), cx = p.X(d.x), cy = p.Y(d.y - 0.003);
         const sh = g.createRadialGradient(cx, cy, r * 0.25, cx, cy, r); sh.addColorStop(0, 'rgba(14,20,30,.24)'); sh.addColorStop(1, 'rgba(4,6,10,0)'); g.fillStyle = sh; g.beginPath(); g.arc(cx, cy, r, 0, 7); g.fill(); p.ct.t.needsUpdate = true; }
       CT[d.id] = o;
     }
@@ -2149,7 +2176,9 @@
       du.push(ct);
     });
     const isis = canvasTex(384, 384); isis.g.scale(3, 3);
-    { rboxM(0.11, 0.11, 0.024, 0.01, M.bez, -0.29, 0.1, 0.01, MP.g, 0.003); const sc2 = new T.Mesh(K(new T.PlaneGeometry(0.09, 0.09)), scrM(isis.t)); sc2.position.set(-0.29, 0.1, 0.0225); sc2.userData.noSh = 1; MP.g.add(sc2); }
+    let isisM; { rboxM(0.11, 0.169, 0.024, 0.01, M.bez, -0.29, 0.0705, 0.01, MP.g, 0.003);
+      const bl = canvasTex(128, 32); bl.g.fillStyle = '#0E1013'; bl.g.fillRect(0, 0, 128, 32); T2(bl.g, 'BARO', 64, 17, 26, '#F2F5F8'); bl.t.needsUpdate = true; const bm = new T.Mesh(K(new T.PlaneGeometry(0.024, 0.006)), K(new T.MeshBasicMaterial({ map: bl.t }))); bm.position.set(-0.256, -0.0075, 0.0224); bm.userData.noSh = 1; MP.g.add(bm);
+      const sc2 = isisM = new T.Mesh(K(new T.PlaneGeometry(0.09, 0.09)), scrM(isis.t)); sc2.position.set(-0.29, 0.1, 0.0225); sc2.userData.noSh = 1; MP.g.add(sc2); }
     /* clock: UTC on top, chrono (CHRONO button on the glareshield: start · stop · reset) and elapsed time below */
     const clk = canvasTex(384, 384); clk.g.scale(3, 3);
     { const m = new T.Mesh(K(new T.CircleGeometry(0.036, 40)), scrM(clk.t)); m.position.set(-0.29, -0.12, 0.0135); m.userData.noSh = 1; MP.g.add(m); }
@@ -2547,6 +2576,8 @@
         setTimeout(() => { if (st.dead || !S.c[id]) return; S.c[id] = 0; if (/^fTest/.test(id)) { S.fireT = 0; pbAll(); } updCtl(o); kick(); }, /^fTest/.test(id) ? 1500 : 300);
       }
       if (/^fire[1A2]$/.test(id)) pbAll();   // PUSHED arms the squibs
+      if (id === 'isUp' || id === 'isDn') S.isB = clamp(S.isB + (id === 'isUp' ? 1 : -1), 0, 2);
+      if (id === 'isRst') S.isR = S.t + 10;
       if (/^gpws/.test(id)) { S.fireT = 'gp'; pbAll(); setTimeout(() => { S.fireT = 0; pbAll(); }, 1500); }
       if (id === 'annLt' && (nv === 0 || was === 0)) pbAll();
       if (/^ab(LO|MED|MAX)$/.test(id) && nv) ['abLO', 'abMED', 'abMAX'].forEach((k) => { if (k !== id && c[k]) { c[k] = 0; updCtl(CT[k]); } });
@@ -2702,7 +2733,7 @@
       if (e.pointerType !== 'mouse' || performance.now() - hoverT < 50) return;
       hoverT = performance.now();
       const id = pick(e);
-      cv.style.cursor = id ? (/^(ped|brk|oxy|compass)/.test(id) ? 'pointer' : /^tiller/.test(id) ? 'ew-resize' : DRAG_IDS[id] ? 'ns-resize' : 'pointer') : 'grab';
+      cv.style.cursor = id ? (/^(ped|brk|oxy|tbl|compass)/.test(id) ? 'pointer' : /^tiller/.test(id) ? 'ew-resize' : DRAG_IDS[id] ? 'ns-resize' : 'pointer') : 'grab';
       if (id) tipAt(id, e); else tip.hidden = true;
     });
     const up = (e) => {
@@ -2714,7 +2745,7 @@
         if (/^du\d$/.test(id) && !st.nd) { openZoom(+id[2]); return; }
         if (id.startsWith('mcdu')) { const k = mcduHitKey(); mcduPress(st.hit.object.userData.mcdu, k); if (e.pointerType === 'mouse') tipAt(id, e); return; }
         if (id === 'ipad') { ipadTap(); if (e.pointerType === 'mouse') tip.hidden = true; return; }
-        if (id.startsWith('oxy')) { S[id] = S[id] ? 0 : 1; snd('latch'); kick(); } else if (id !== 'compass') userAct(id);
+        if (/^(oxy|tbl)/.test(id)) { S[id] = S[id] ? 0 : 1; snd('latch'); kick(); } else if (id !== 'compass') userAct(id);
         if (e.pointerType === 'mouse') tipAt(id, e);
       }
     };
@@ -2854,7 +2885,23 @@
       { const off = Math.round(Math.abs(S.lat)), s = 'HDG ' + pad(hdgNow(S), 3) + ' · ' + Math.round(ktOf(S)) + ' kt · ' + (off < 1 ? 'กลางทางวิ่ง' : (off > 23 ? 'ออกนอกทางวิ่ง ' : 'ห่างเส้นกลาง ') + off + ' m ' + (S.lat > 0 ? 'ขวา' : 'ซ้าย'));
         if (feetOut.textContent !== s) feetOut.textContent = s; }
       const g = isis.g; g.fillStyle = '#000'; g.fillRect(0, 0, 128, 128);
-      if (dcOn(S)) { const cy = 64 + S.pitch * 2; g.fillStyle = '#2E8BD6'; g.fillRect(0, 0, 128, cy); g.fillStyle = '#8A5A2B'; g.fillRect(0, cy, 128, 128); L2(g, 0, cy, 128, cy, COL.w, 1.2); L2(g, 44, 64, 84, 64, COL.y, 3); T2(g, String(Math.round(ktOf(S))), 16, 64, 13, COL.w); T2(g, String(Math.round(S.alt * 3.281 / 10) * 10), 110, 64, 12, COL.w); }
+      if (dcOn(S) && S.t < S.isR) { T2(g, 'ATT', 64, 54, 18, COL.y); T2(g, Math.ceil(S.isR - S.t) + ' s', 64, 76, 16, COL.y); }
+      else if (dcOn(S)) {
+        const cy = 60 + S.pitch * 2, q = +CTL_BY.isBaro.pos[S.c.isBaro], kt = ktOf(S), ft = S.alt * 3.281 + (q - 1013) * 28;
+        g.fillStyle = '#2E8BD6'; g.fillRect(30, 0, 64, 112); g.save(); g.beginPath(); g.rect(30, 0, 64, 112); g.clip(); g.fillStyle = '#8A5A2B'; g.fillRect(30, cy, 64, 128); L2(g, 30, cy, 94, cy, COL.w, 1.2);
+        [-20, -10, 10, 20].forEach((d) => { const y = cy - d * 2; L2(g, 54, y, 70, y, COL.w, 1); T2(g, String(Math.abs(d)), 78, y, 8, COL.w); }); g.restore();
+        L2(g, 40, 60, 54, 60, COL.y, 3); L2(g, 70, 60, 84, 60, COL.y, 3); g.fillStyle = COL.y; g.fillRect(60.5, 58.5, 3, 3);
+        /* speed and altitude tapes with a window in the middle */
+        g.save(); g.beginPath(); g.rect(0, 0, 128, 112); g.clip(); g.fillStyle = '#33383F'; g.fillRect(0, 0, 28, 112); g.fillRect(96, 0, 32, 112);
+        for (let v = Math.max(0, Math.ceil((kt - 50) / 20) * 20); v <= kt + 50; v += 20) { const y = 60 - (v - kt) * 1.1; L2(g, 23, y, 28, y, COL.w, 1); T2(g, String(v), 12, y, 9, COL.w); }
+        for (let v = Math.ceil((ft - 500) / 200) * 200; v <= ft + 500; v += 200) { const y = 60 - (v - ft) * 0.11; L2(g, 96, y, 100, y, COL.w, 1); T2(g, String(v), 114, y, 8, COL.w); }
+        if (S.c.isBugs) { const v2 = +S.fms.v2 || 0, al = +CTL_BY.alt.pos[S.c.alt] || 0; if (v2) { const y = clamp(60 - (v2 - kt) * 1.1, 3, 109); L2(g, 20, y, 30, y, COL.b, 3); } const y = clamp(60 - (al - ft) * 0.11, 3, 109); L2(g, 94, y, 104, y, COL.b, 3); }
+        g.restore();
+        [[0, 28, Math.round(kt)], [96, 32, Math.round(ft / 10) * 10]].forEach(([x, w, v]) => { g.fillStyle = '#000'; g.fillRect(x, 52, w, 16); g.strokeStyle = COL.y; g.lineWidth = 1; g.strokeRect(x + 0.5, 52.5, w - 1, 15); T2(g, String(v), x + w / 2, 60, 11, COL.g); });
+        if (S.c.isLs) { [-16, -8, 8, 16].forEach((d) => { g.strokeStyle = COL.w; g.lineWidth = 1; g.beginPath(); g.arc(62 + d, 106, 1.8, 0, 7); g.stroke(); g.beginPath(); g.arc(90, 60 + d * 1.6, 1.8, 0, 7); g.stroke(); }); L2(g, 62, 102, 62, 110, COL.y, 1.5); L2(g, 86, 60, 94, 60, COL.y, 1.5); }
+        T2(g, q + ' hPa', 64, 120, 11, COL.b);
+      }
+      isisM.material.emissiveIntensity = [0.25, 0.55, 1][S.isB];
       isis.t.needsUpdate = true;
       rmpDraw(); ovhWin(); sideDraw();
       zoomCopy();
@@ -2913,6 +2960,11 @@
       oxys.forEach((o) => {
         const to = S[o.key] ? 1 : 0; if (Math.abs(to - o.t) > 1e-3) moving = true; o.t += (to - o.t) * (1 - Math.exp(-dt * 8));
         o.lid.rotation.z = -o.s * o.t * 2; o.mk.visible = o.t > 0.05; o.mk.position.y = 0.02 + o.t * 0.085;
+      });
+      tables.forEach((o) => {
+        const to = S[o.key] ? 1 : 0; if (o.t !== to) { moving = true; o.t = to > o.t ? Math.min(1, o.t + dt / 1.3) : Math.max(0, o.t - dt / 1.3); rd.shadowMap.needsUpdate = true; }
+        const e = (v) => { v = clamp(v, 0, 1); return v * v * (3 - 2 * v); };
+        o.g.position.z = -0.925 + 0.2 * e(o.t / 0.5); o.leaf.rotation.x = Math.PI * e((o.t - 0.5) / 0.5); o.pg.visible = o.t > 0.55;
       });
       return moving;
     }

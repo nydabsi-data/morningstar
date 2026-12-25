@@ -340,7 +340,7 @@
       fanP.then(() => window.MSTurbofan && window.MSTurbofan.mount(root)).catch(() => { /* offline */ });
     }
     if (root.querySelector('.nt-cockpit')) {
-      if (!ckP) ckP = lazy('js/cockpit.js?v=21', () => { ckP = null; });
+      if (!ckP) ckP = lazy('js/cockpit.js?v=22', () => { ckP = null; });
       ckP.then(() => window.MSCockpit && window.MSCockpit.mount(root)).catch(() => { /* offline */ });
     }
     if (!root.querySelector('.nt-globe')) return;

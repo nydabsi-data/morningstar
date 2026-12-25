@@ -224,14 +224,14 @@
 
   /* parts of the aircraft shown by the "ส่วนประกอบ" button: colour, English name, Thai name, what it does */
   const PART = {
-    slat: { c: '#2F7FD8', en: 'Slats', th: 'แสลต', s: 'ขอบหน้าปีก · เพิ่มแรงยกตอนบินช้า', d: 'แผ่นขอบหน้าปีก เลื่อนยื่นออกตอนขึ้นและลง ให้อากาศไหลเกาะปีกได้แม้มุมปะทะสูง จึงบินช้าได้โดยไม่ stall' },
-    flap: { c: '#22A06B', en: 'Flaps', th: 'แฟลป', s: 'ยื่นออกตอนขึ้น-ลง · แรงยกมากขึ้น', d: 'ขอบหลังปีกช่วงใน เลื่อนออกและกดลง เพิ่มพื้นที่และความโค้งของปีก แรงยกมากขึ้นที่ความเร็วต่ำ (แรงต้านก็เพิ่ม) ใช้ตอนขึ้นและลงจอด' },
-    ail: { c: '#E8871E', en: 'Ailerons', th: 'เอเลอรอน', s: 'ปลายปีก · เอียงซ้าย-ขวา (Roll)', d: 'ขอบหลังช่วงปลายปีก ขยับสวนกัน ข้างหนึ่งขึ้น อีกข้างลง ทำให้เครื่องเอียง (Roll) รอบแกนตามยาว' },
-    spoil: { c: '#8E5BD0', en: 'Spoilers', th: 'สปอยเลอร์', s: 'ยกขึ้น · ลดแรงยก เบรกอากาศ', d: 'แผ่นบนปีกที่ยกตั้งขึ้น ลดแรงยกและเพิ่มแรงต้าน ใช้เป็น speed brake ช่วยเอเลอรอนเอียงเครื่อง และกดล้อติดพื้นหลังแตะ (ground spoiler)' },
-    vstab: { c: '#138D90', en: 'Vertical stabilizer', th: 'แพนหางดิ่ง', s: 'ตายตัว · กันหัวส่าย', d: 'ส่วนตายตัวของหางตั้ง ทำให้หัวเครื่องไม่ส่ายซ้ายขวาเอง (เสถียรภาพทางทิศ)' },
-    rud: { c: '#D4A20F', en: 'Rudder', th: 'หางเสือ', s: 'pedal · หันหัว (Yaw)', d: 'ส่วนที่ขยับได้ท้ายแพนหางดิ่ง เหยียบ pedal เพื่อหันหัวซ้ายขวา (Yaw) รอบแกนตั้ง ใช้มากตอนลมขวางและตอนเครื่องยนต์ดับข้างเดียว' },
-    hstab: { c: '#5B6B82', en: 'Horizontal stabilizer · Trim', th: 'แพนหางระดับ (THS)', s: 'กันหัวกระดก · ปรับมุมทั้งแผ่น = Trim', d: 'ทำให้หัวไม่กระดกขึ้นลงเอง Airbus ปรับมุมได้ทั้งแผ่น เรียกว่า THS ใช้ทำ Pitch Trim คือตั้งให้เครื่องบินนิ่งเองโดยไม่ต้องดันหรือดึง sidestick ค้างไว้' },
-    elev: { c: '#D9487A', en: 'Elevator', th: 'แพนลิฟต์', s: 'sidestick · เงย-ก้ม (Pitch)', d: 'ขอบหลังแพนหางระดับ ดึง sidestick แพนยกขึ้น หัวเงย ดันแพนลง หัวก้ม (Pitch) รอบแกนขวาง' }
+    slat: { c: '#3B82F6', en: 'Slats', th: 'แสลต', s: 'ขอบหน้าปีก · เพิ่มแรงยกตอนบินช้า', d: 'แผ่นขอบหน้าปีก เลื่อนยื่นออกตอนขึ้นและลง ให้อากาศไหลเกาะปีกได้แม้มุมปะทะสูง จึงบินช้าได้โดยไม่ stall' },
+    flap: { c: '#10B981', en: 'Flaps', th: 'แฟลป', s: 'ยื่นออกตอนขึ้น-ลง · แรงยกมากขึ้น', d: 'ขอบหลังปีกช่วงใน เลื่อนออกและกดลง เพิ่มพื้นที่และความโค้งของปีก แรงยกมากขึ้นที่ความเร็วต่ำ (แรงต้านก็เพิ่ม) ใช้ตอนขึ้นและลงจอด' },
+    ail: { c: '#F97316', en: 'Ailerons', th: 'เอเลอรอน', s: 'ปลายปีก · เอียงซ้าย-ขวา (Roll)', d: 'ขอบหลังช่วงปลายปีก ขยับสวนกัน ข้างหนึ่งขึ้น อีกข้างลง ทำให้เครื่องเอียง (Roll) รอบแกนตามยาว' },
+    spoil: { c: '#8B5CF6', en: 'Spoilers', th: 'สปอยเลอร์', s: 'ยกขึ้น · ลดแรงยก เบรกอากาศ', d: 'แผ่นบนปีกที่ยกตั้งขึ้น ลดแรงยกและเพิ่มแรงต้าน ใช้เป็น speed brake ช่วยเอเลอรอนเอียงเครื่อง และกดล้อติดพื้นหลังแตะ (ground spoiler)' },
+    vstab: { c: '#14B8A6', en: 'Vertical stabilizer', th: 'แพนหางดิ่ง', s: 'ตายตัว · กันหัวส่าย', d: 'ส่วนตายตัวของหางตั้ง ทำให้หัวเครื่องไม่ส่ายซ้ายขวาเอง (เสถียรภาพทางทิศ)' },
+    rud: { c: '#FACC15', en: 'Rudder', th: 'หางเสือ', s: 'pedal · หันหัว (Yaw)', d: 'ส่วนที่ขยับได้ท้ายแพนหางดิ่ง เหยียบ pedal เพื่อหันหัวซ้ายขวา (Yaw) รอบแกนตั้ง ใช้มากตอนลมขวางและตอนเครื่องยนต์ดับข้างเดียว' },
+    hstab: { c: '#94A3B8', en: 'Horizontal stabilizer · Trim', th: 'แพนหางระดับ (THS)', s: 'กันหัวกระดก · ปรับมุมทั้งแผ่น = Trim', d: 'ทำให้หัวไม่กระดกขึ้นลงเอง Airbus ปรับมุมได้ทั้งแผ่น เรียกว่า THS ใช้ทำ Pitch Trim คือตั้งให้เครื่องบินนิ่งเองโดยไม่ต้องดันหรือดึง sidestick ค้างไว้' },
+    elev: { c: '#EC4899', en: 'Elevator', th: 'แพนลิฟต์', s: 'sidestick · เงย-ก้ม (Pitch)', d: 'ขอบหลังแพนหางระดับ ดึง sidestick แพนยกขึ้น หัวเงย ดันแพนลง หัวก้ม (Pitch) รอบแกนขวาง' }
   };
   const PART_TIP = 'ทริคจำ: Aileron = Roll · Elevator = Pitch · Rudder = Yaw ส่วน Trim คือการตั้งให้เครื่องทรงตัวเองโดยไม่ต้องออกแรงค้าง Airbus ไม่มี trim tab แต่ใช้ THS ทั้งแผ่นสำหรับ Pitch trim และมี Rudder trim สำหรับ Yaw';
 
@@ -342,7 +342,7 @@
     const ovl = new T.Group(); ovl.visible = false; G.add(ovl);
     /* like the real thing: each moving panel is a slightly different grey with a thin dark gap round it
        (a ribbon on the skin, so it stays smooth at any zoom, unlike 1-pixel GL lines) */
-    const ovM = (o) => { const x = new T.MeshBasicMaterial(Object.assign({ transparent: true, side: T.DoubleSide, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 }, o)); keep.push(x); return x; };
+    const ovM = (o) => { const x = new T.MeshBasicMaterial(Object.assign({ transparent: true, toneMapped: false, side: T.DoubleSide, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 }, o)); keep.push(x); return x; };
     const seamM = ovM({ color: 0x59626F, opacity: 0.75, polygonOffsetFactor: -3, polygonOffsetUnits: -3 }), tintM = ovM({ color: 0x8A95A3, opacity: 0.16 });
     const fillM = {}, sw2 = Math.max(0.035, m.d * 0.011);
     const ribbon = (ring, nrm) => {   // closed strip of width sw2 along a ring of points lying on a surface with normal nrm
@@ -356,15 +356,15 @@
       for (let i = 0; i < n; i++) { const a = i * 2, c = ((i + 1) % n) * 2; idx.push(a, c, a + 1, a + 1, c, c + 1); }
       const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(pos, 3)); g.setIndex(idx); return g;
     };
-    const patch = (P, f0, f1, p0, p1, k, nrm) => {
-      const fm = fillM[k] || (fillM[k] = ovM({ color: PART[k].c, opacity: 0.62 }));
+    const patch = (P, f0, f1, p0, p1, k, nrm, area) => {   // area = fixed surface: soft fill in parts mode only, no seam
+      const fm = fillM[k] || (fillM[k] = ovM({ color: PART[k].c, opacity: area ? 0.3 : 0.82 }));
       [1, -1].forEach((s) => {
         const NF = 12, NQ = 4, pos = [], idx = [], ring = [];
         const at = (i, j) => P(f0 + (f1 - f0) * i / NF, p0 + (p1 - p0) * j / NQ, s);
         for (let i = 0; i <= NF; i++) for (let j = 0; j <= NQ; j++) pos.push.apply(pos, at(i, j));
         for (let i = 0; i < NF; i++) for (let j = 0; j < NQ; j++) { const a = i * (NQ + 1) + j; idx.push(a, a + 1, a + NQ + 1, a + 1, a + NQ + 2, a + NQ + 1); }
         const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(pos, 3)); g.setIndex(idx);
-        G.add(new T.Mesh(g, tintM)); ovl.add(new T.Mesh(g, fm));
+        ovl.add(new T.Mesh(g, fm)); if (area) return; G.add(new T.Mesh(g, tintM));
         for (let i = 0; i <= NF; i++) ring.push(at(i, 0));
         for (let j = 1; j <= NQ; j++) ring.push(at(NF, j));
         for (let i = NF - 1; i >= 0; i--) ring.push(at(i, NQ));
@@ -378,6 +378,7 @@
     patch(wingP, 0.02, fk, 0.74, 1, 'flap'); patch(wingP, fk + 0.01, 0.7, 0.74, 1, 'flap'); part('flap', wingP, 0.42, 0.88);
     patch(wingP, 0.72, 0.95, 0.76, 1, 'ail'); part('ail', wingP, 0.84, 0.9);
     [[0.08, 0.2], [0.21, 0.31], [0.34, 0.45], [0.46, 0.57], [0.58, 0.69]].forEach((q) => patch(wingP, q[0], q[1], 0.6, 0.73, 'spoil')); part('spoil', wingP, 0.52, 0.66);
+    patch(hsP, 0.04, 0.95, 0.02, 0.67, 'hstab', null, 1); patch(finP, 0.04, 0.93, 0.02, 0.65, 'vstab', [0, 0, 1], 1);
     patch(hsP, 0.04, 0.95, 0.68, 1, 'elev'); part('elev', hsP, 0.55, 0.85); part('hstab', hsP, 0.42, 0.3);
     patch(finP, 0.04, 0.93, 0.66, 1, 'rud', [0, 0, 1]); part('rud', finP, 0.5, 0.84); part('vstab', finP, 0.6, 0.3);
     G.userData.parts = parts; G.userData.ovl = ovl;
@@ -434,8 +435,21 @@
 
     /* ---- landing gear + a 1.75 m person for scale ---- */
     const g0 = Math.min(-H - (m.d > 5 ? 1.95 : 1.3), low - 0.55), rw = m.d > 5 ? 0.66 : 0.57;
-    const tireM = mat({ color: 0x1D1F24, roughness: 0.9 }), legM = mat({ color: 0xAEB4BE, roughness: 0.3, metalness: 0.7 });
-    const wheel = (x, z) => { const w = new T.Mesh(new T.CylinderGeometry(rw, rw, 0.42, 24), tireM); w.rotation.x = Math.PI / 2; w.position.set(x, g0 + rw, z); w.castShadow = true; G.add(w); };
+    const tireM = mat({ color: 0x2A2C31, roughness: 0.88 }), legM = mat({ color: 0xAEB4BE, roughness: 0.3, metalness: 0.7 });
+    /* wheel = lathe profiles turned round the axle: a tire with rounded shoulders and 4 circumferential tread grooves
+       (the straight ribs real airliner tires have), plus a stepped metal hub (rim lip, recessed face, centre cap) */
+    const TW = 0.42, hw = TW / 2, gv = [-0.13, -0.045, 0.045, 0.13], gd = rw * 0.07, gwid = 0.02;
+    const tP = [[rw * 0.62, -hw], [rw * 0.8, -hw - 0.005], [rw * 0.93, -hw + 0.02], [rw * 0.985, -hw + 0.06]];
+    gv.forEach((y) => { tP.push([rw, y - gwid * 1.6], [rw - gd, y - gwid], [rw - gd, y + gwid], [rw, y + gwid * 1.6]); });
+    tP.push([rw * 0.985, hw - 0.06], [rw * 0.93, hw - 0.02], [rw * 0.8, hw + 0.005], [rw * 0.62, hw]);
+    const tireG = new T.LatheGeometry(tP.map((p) => new T.Vector2(p[0], p[1])), 40); tireG.rotateX(Math.PI / 2); keep.push(tireG);
+    const hP = [[0.001, hw - 0.02], [rw * 0.16, hw - 0.02], [rw * 0.2, hw - 0.05], [rw * 0.42, hw - 0.06], [rw * 0.47, hw - 0.03], [rw * 0.6, hw - 0.025], [rw * 0.63, hw]];
+    const hubG = new T.LatheGeometry(hP.map((p) => new T.Vector2(p[0], p[1])), 32); hubG.rotateX(Math.PI / 2); keep.push(hubG);
+    const hubM = mat({ color: 0xB9BFC8, roughness: 0.3, metalness: 0.75, side: T.DoubleSide });
+    const wheel = (x, z) => {
+      const y = g0 + rw, t = new T.Mesh(tireG, tireM); t.position.set(x, y, z); t.castShadow = true; G.add(t);
+      [1, -1].forEach((s) => { const h = new T.Mesh(hubG, hubM); h.position.set(x, y, z); if (s < 0) h.rotation.y = Math.PI; G.add(h); });
+    };
     const leg = (x, z, top) => { const l = new T.Mesh(new T.CylinderGeometry(0.13, 0.13, top - (g0 + rw), 12), legM); l.position.set(x, (top + g0 + rw) / 2, z); l.castShadow = true; G.add(l); };
     const xn = L / 2 - m.d * 1.25; leg(xn, 0, -H * kAt(m.d * 1.25) * 0.8); wheel(xn, 0.32); wheel(xn, -0.32);
     const zm = R + 0.39 * m.d, xm = le(zm) - chord(zm) * 0.62, six = m.id === 'a35k';

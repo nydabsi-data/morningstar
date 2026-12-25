@@ -286,7 +286,7 @@
     photos(root);
     root.querySelectorAll(".nt-photo[data-file]").forEach(commonsFill);
     if (root.querySelector('.nt-plane3d')) {
-      if (!planeP) planeP = lazy('js/plane3d.js?v=7', () => { planeP = null; });
+      if (!planeP) planeP = lazy('js/plane3d.js?v=8', () => { planeP = null; });
       planeP.then(() => window.MSPlane3D && window.MSPlane3D.mount(root)).catch(() => { /* offline */ });
     }
     if (!root.querySelector('.nt-globe')) return;

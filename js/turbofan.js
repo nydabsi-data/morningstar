@@ -556,7 +556,7 @@
       if (st.v3p) return st.v3p;
       st.v3p = new Promise((ok, bad) => {
         if (window.MSTurbofan3D) return ok();
-        const s = document.createElement('script'); s.src = 'js/turbofan3d.js?v=3'; s.onload = ok; s.onerror = bad; document.head.appendChild(s);
+        const s = document.createElement('script'); s.src = 'js/turbofan3d.js?v=4'; s.onload = ok; s.onerror = bad; document.head.appendChild(s);
       }).then(() => window.MSTurbofan3D.create(box3, GEO)).then((v) => { st.v3 = v; return v; });
       st.v3p.catch(() => setView('2d'));   // no WebGL / offline: the flat section view stands in
       return st.v3p;

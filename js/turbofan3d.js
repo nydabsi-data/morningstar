@@ -8,7 +8,7 @@
   const THREE_URL = 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
   let threeP = null;
   const loadThree = () => threeP || (threeP = import(THREE_URL).catch((e) => { threeP = null; throw e; }));
-  const TAU = Math.PI * 2, LX = 2.8, CUT = Math.PI * 1.5;        // engine length in nacelle radii; cutaway leaves 3/4 of the ring
+  const TAU = Math.PI * 2, LX = 2.8, CUT = Math.PI;        // engine length in nacelle radii; cutaway keeps the back half of the ring (the half facing the camera is open)
   const clamp = (v, a, b) => (v < a ? a : v > b ? b : v);
   const AX = (x) => (0.5 - x) * LX;                                // x 0 = inlet lip .. 1 = plug tip -> axial (inlet at +)
   const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
@@ -238,7 +238,7 @@
     }
     function buildShell(cut) {
       shell.children.slice().forEach((c) => shell.remove(c));
-      const pl = cut ? CUT : TAU;
+      const pl = cut ? CUT : TAU; shell.rotation.y = cut ? Math.PI / 2 : 0;   // kept half runs from the bottom round the back to the top
       mesh(revolve(run(OUT, 0.06, LIP.x, 6).concat(lipArc(90, 270, 24).slice(1, -1), run(IN, LIP.x, 0.06, 6)), pl), M.lip, shell);
       mesh(revolve(run(OUT, 0.06, 0.63, 70), pl), M.cowl, shell);
       mesh(revolve([[0.82, 0.63], [0.795, 0.63]], pl), M.duct, shell);
@@ -412,7 +412,7 @@
         if (FL ? FL.indexOf(L.k) < 0 : L.gb) { tg.style.display = 'none'; return; }
         if (L.int && !st.cut) { tg.style.display = 'none'; return; }
         /* interior parts: point into the middle of the cut quarter; outside parts: the side facing the camera */
-        let ph = 1.75 * Math.PI;
+        let ph = 1.9 * Math.PI;
         if (L.gb) ph = L.ph; else
         if (!L.int) { const cp = cam.position; ph = Math.atan2(-cp.y, cp.z); }
         v3.set(L.r * Math.sin(ph), AX(L.x), L.r * Math.cos(ph)); eng.localToWorld(v3); v3.project(cam);

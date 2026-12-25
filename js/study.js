@@ -373,12 +373,12 @@
   const dropFab = () => document.querySelectorAll('body > .nt-qfab').forEach((x) => x.remove());
   window.addEventListener('hashchange', () => { if (!/^#subject\/[^/]+\/read\//.test(location.hash)) dropFab(); });
   function quizFab(s, l, k) {
-    const n = Math.min(10, lessonQs(l).length);
+    const tot = lessonQs(l).length, n = Math.min(10, tot);
     if (!n) return '';
     const b = P.best['lq-' + (l.id || k)];
     return '<a class="nt-qfab" href="#subject/' + s.id + '/lquiz/' + encodeURIComponent(l.id || k) + '" title="' + L('ควิซท้ายบท ' + n + ' ข้อ', 'Chapter quiz, ' + n + ' questions') + '">' +
       ic('<path d="M9 11l3 3 8-8"/><path d="M20 12v7a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h9"/>') +
-      '<span><b>' + L('ควิซบทนี้', 'Chapter quiz') + '</b><small>' + (b != null ? L('ดีที่สุด ', 'best ') + b + '%' : n + ' ' + L('ข้อ · ง่าย', 'questions · easy')) + '</small></span></a>';
+      '<span><b>' + L('ควิซบทนี้', 'Chapter quiz') + '</b><small>' + (b != null ? L('ดีที่สุด ', 'best ') + b + '% · ' : '') + (tot > n ? L('สุ่ม ' + n + ' จาก ' + tot + ' ข้อ', n + ' of ' + tot + ' questions') : n + ' ' + L('ข้อ · ง่าย', 'questions · easy')) + '</small></span></a>';
   }
 
   /* ---------- Exam runner ---------- */

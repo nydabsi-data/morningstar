@@ -494,6 +494,9 @@ nav { flex: 1 1 auto; min-height: 120px; display: flex; flex-direction: column; 
 .nt-box { background: transparent; border: 2px solid var(--pen); border-left-width: 2px; border-radius: 4px 14px 5px 12px / 12px 4px 14px 5px; padding: 10px 14px; font-family: var(--hand); font-weight: 600; font-size: 15px; line-height: 1.7; box-shadow: 3px 3px 0 var(--hl); }
 .nt-tag, .nt-ex .nt-tag { display: block; font-family: 'IBM Plex Sans Thai', sans-serif; font-size: 11.5px; font-weight: 700; letter-spacing: .02em; color: var(--ac); margin-bottom: 2px; }
 .nt-ex { margin: 0 0 12px; padding: 10px 14px; border: 1.5px dashed var(--ac); border-radius: 10px; line-height: 1.75; font-size: 14px; background: color-mix(in srgb, var(--paper) 80%, var(--hl)); }
+.nt-en { display: block; margin-top: 3px; font-family: 'Plus Jakarta Sans', 'IBM Plex Sans Thai', sans-serif; font-size: 12.5px; font-weight: 500; line-height: 1.55; color: inherit; opacity: .78; }
+.nt-sec h3 .nt-en { display: inline; background: none; padding: 0; margin-left: 10px; font-size: 13px; }
+.nt-tbl .nt-en { font-size: 11.5px; margin-top: 1px; } .nt-tbl th .nt-en { opacity: .85; }
 .nt-quick { padding: 14px 16px 6px; border-radius: 12px; border: 2px solid var(--pen); background: color-mix(in srgb, var(--paper) 70%, var(--h0)); box-shadow: 4px 4px 0 var(--pen); }
 .nt-quick h3 span { background: none; padding: 0; }
 .nt-quick h3 span::before { content: '★ '; color: var(--ac); }

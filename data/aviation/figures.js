@@ -81,3 +81,58 @@ window.MS_FIGS = Object.assign(window.MS_FIGS || {}, {
       '<text x="' + (x + 55) + '" y="306" text-anchor="middle" class="big">' + n + '</text><text x="' + (x + 55) + '" y="325" text-anchor="middle" class="sm">' + kg + ' kg</text>').join('') +
     '<text x="205" y="180" text-anchor="middle" class="big">→</text><text x="205" y="72" text-anchor="middle" class="sm">+ 6,400</text><text x="385" y="180" text-anchor="middle" class="big">→</text><text x="385" y="72" text-anchor="middle" class="sm">− 3,900</text><text x="475" y="50" text-anchor="middle" class="sm">trip fuel ใช้ไปแล้ว</text><path d="M30 282 H550" style="stroke:var(--pen);stroke-width:1.6;fill:none"/></svg>'
 });
+
+/* flight-calculation lesson: compass, runway numbers, shortest turn, 1-in-60, CG seesaw, fuel bar */
+(() => {
+  const rad = (d) => d * Math.PI / 180, P = (cx, cy, r, d) => (cx + r * Math.sin(rad(d))).toFixed(1) + ' ' + (cy - r * Math.cos(rad(d))).toFixed(1);
+  const tx = (x, y, s, c, a, st) => '<text x="' + x + '" y="' + y + '"' + (c ? ' class="' + c + '"' : '') + (a ? ' text-anchor="' + a + '"' : '') + (st ? ' style="' + st + '"' : '') + '>' + s + '</text>';
+  const ln = (d, c, w, x) => '<path d="' + d + '" style="stroke:' + c + ';stroke-width:' + (w || 2) + ';fill:none;stroke-linecap:round"' + (x || '') + '/>';
+  const mk = (id, c) => '<marker id="' + id + '" viewBox="0 0 9 9" markerWidth="4.5" markerHeight="4.5" refX="7" refY="4.5" orient="auto"><path d="M0 0 L9 4.5 L0 9 Z" style="fill:' + c + ';stroke:none"/></marker>';
+  const svg = (h, label, body) => '<svg class="fig-wide" viewBox="0 0 580 ' + h + '" role="img" aria-label="' + label + '">' + body + '</svg>';
+  const PEN = 'var(--pen)', INK = 'var(--ink2)', A = (i) => 'var(--a' + i + ')';
+  const plane = (x, y, d, s) => '<g transform="translate(' + x + ' ' + y + ') rotate(' + (d - 90) + ') scale(' + (s || 1) + ')" style="fill:#fff;stroke:#2b2d42;stroke-width:1.6"><path d="M34 0 C34 -5 26 -6 18 -6 H8 L-10 -36 H-18 L-8 -6 H-24 L-32 -15 H-38 L-33 0 L-38 15 H-32 L-24 6 H-8 L-18 36 H-10 L8 6 H18 C26 6 34 5 34 0 Z"/></g>';
+  const rose = (cx, cy, r, lab) => {
+    let o = '<circle cx="' + cx + '" cy="' + cy + '" r="' + r + '" style="fill:none;stroke:' + PEN + ';stroke-width:2"/>', t = '';
+    for (let d = 0; d < 360; d += 10) t += 'M' + P(cx, cy, r, d) + ' L' + P(cx, cy, r - (d % 30 ? 6 : 12), d) + ' ';
+    o += ln(t, PEN, 1.5);
+    if (lab) for (let d = 30; d <= 360; d += 30) { const q = P(cx, cy, r + 17, d).split(' '); if (d % 90) o += tx(q[0], +q[1] + 5, String(d).padStart(3, '0'), 'sm', 'middle'); }
+    return o;
+  };
+  const cx = 200, cy = 190, r = 120;
+  const compass = svg(384, 'วงเข็มทิศ 360 องศา เหนือ 360 ตะวันออก 090 ใต้ 180 ตะวันตก 270 และทิศตรงข้ามของ 040 คือ 220',
+    '<defs>' + mk('cpA', A(1)) + mk('cpB', A(4)) + mk('cpC', INK) + '</defs>' + rose(cx, cy, r, 1) +
+    [[360, 'เหนือ', cx, 34, 'middle'], [90, 'ตะวันออก', cx + r + 12, cy - 2, 'start'], [180, 'ใต้', cx, cy + r + 24, 'middle'], [270, 'ตะวันตก', cx - r - 12, cy - 2, 'end']].map((q) => tx(q[2], q[3], q[1], 'big', q[4]) + tx(q[2], q[3] + 18, String(q[0]).padStart(3, '0') + '°', 'sm', q[4])).join('') +
+    ln('M' + P(cx, cy, 0, 0) + ' L' + P(cx, cy, r - 18, 40), A(1), 5, ' marker-end="url(#cpA)"') + ln('M' + P(cx, cy, 0, 0) + ' L' + P(cx, cy, r - 18, 220), A(4), 5, ' marker-end="url(#cpB)"') +
+    '<circle cx="' + cx + '" cy="' + cy + '" r="5" style="fill:' + PEN + ';stroke:none"/>' +
+    ln('M' + P(cx, cy, 44, 48) + ' A44 44 0 0 1 ' + P(cx, cy, 44, 208), INK, 1.8, ' stroke-dasharray="5 5" marker-end="url(#cpC)"') + tx(cx + 48, cy + 34, '+180°', 'sm') +
+    tx(412, 84, 'หันไปทาง 040°', 'tc1') + tx(412, 107, 'เฉียงไปตะวันออกเฉียงเหนือ', 'sm') + tx(412, 262, 'ทิศตรงข้าม', 'tc4') + tx(412, 285, '040 + 180 = 220°', 'tc4') + tx(412, 308, 'คือกลับหลังหันพอดี', 'sm'));
+  /* runway drawn at its true angle: up = 033 */
+  const bars = (y) => { let o = ''; for (let i = 0; i < 6; i++) o += '<rect x="' + (-20.5 + i * 7.2 + (i > 2 ? 1.4 : 0)) + '" y="' + y + '" width="3.8" height="20" fill="#fff" stroke="none"/>'; return o; };
+  const num = (n, y, rot) => '<text transform="translate(0 ' + y + ')' + (rot ? ' rotate(180)' : '') + '" text-anchor="middle" dominant-baseline="central" style="fill:#fff;font-weight:700;font-size:26px">' + n + '</text>';
+  const runway = svg(440, 'รันเวย์เส้นเดียวมีสองหัว หัวหนึ่งเลข 21 อีกหัวเลข 03',
+    '<defs>' + mk('rwN', PEN) + mk('rwA', A(1)) + mk('rwB', A(4)) + '</defs>' + ln('M46 118 V62', PEN, 2.4, ' marker-end="url(#rwN)"') + tx(46, 46, 'เหนือ', 'sm', 'middle') +
+    '<g transform="translate(290 220) rotate(33)"><rect x="-27" y="-158" width="54" height="316" rx="2" fill="#5a5f68" stroke="none"/>' + bars(132) + bars(-152) + num('03', 112) + num('21', -112, 1) + '<path d="M0 84 V-84" stroke="#fff" stroke-width="3" stroke-dasharray="18 13" fill="none"/></g>' +
+    plane(406, 41, 213, 0.62) + plane(174, 399, 33, 0.62) + ln('M' + P(406, 41, 28, 213) + ' L' + P(406, 41, 50, 213), A(1), 4, ' marker-end="url(#rwA)"') + ln('M' + P(174, 399, 28, 33) + ' L' + P(174, 399, 50, 33), A(4), 4, ' marker-end="url(#rwB)"') +
+    tx(436, 112, 'ลงจากหัวนี้', 'tc1') + tx(436, 136, 'เครื่องหันหน้า 213°', 'tc1') + tx(436, 160, '213 ÷ 10 = 21.3', 'sm') + tx(436, 186, '→ เลข 21', 'big') +
+    tx(24, 256, 'ลงจากหัวนี้', 'tc4') + tx(24, 280, 'เครื่องหันหน้า 033°', 'tc4') + tx(24, 304, '033 ÷ 10 = 3.3', 'sm') + tx(24, 330, '→ เลข 03', 'big') + tx(330, 414, 'เส้นเดียวกัน เลขต่างกัน 18 เสมอ', 'sm'));
+  const turn = svg(326, 'จากทิศ 350 ไป 040 เลี้ยวขวา 50 องศาสั้นกว่าเลี้ยวซ้าย 310 องศา',
+    '<defs>' + mk('tnA', A(1)) + mk('tnB', A(4)) + mk('tnG', A(3)) + mk('tnC', INK) + '</defs>' + rose(190, 170, 104, 0) + tx(200, 36, 'เหนือ', 'sm', 'middle') +
+    ln('M190 170 L' + P(190, 170, 84, 350), A(4), 5, ' marker-end="url(#tnB)"') + ln('M190 170 L' + P(190, 170, 84, 40), A(1), 5, ' marker-end="url(#tnA)"') +
+    ln('M' + P(190, 170, 120, 352) + ' A120 120 0 0 1 ' + P(190, 170, 120, 38), A(3), 5, ' marker-end="url(#tnG)"') + ln('M' + P(190, 170, 58, 344) + ' A58 58 0 1 0 ' + P(190, 170, 58, 48), INK, 2, ' stroke-dasharray="6 6" marker-end="url(#tnC)"') +
+    tx(142, 40, '350° ตอนนี้', 'tc4', 'end') + tx(284, 66, '040° ที่ต้องการ', 'tc1') + tx(350, 130, 'เลี้ยวขวา 50°', 'tc3') + tx(350, 154, 'สั้นกว่า ใช้ทางนี้', 'sm') + tx(350, 206, 'เลี้ยวซ้าย 310°', '') + tx(350, 230, 'อ้อมเกือบรอบวง', 'sm') + tx(190, 312, '040 − 350 = −310 → +360 → 50', 'sm', 'middle'));
+  const sixty = svg(270, 'บิน 40 ไมล์ทะเล เบี่ยงขวา 2 ไมล์ทะเล เหลืออีก 20 ไมล์ทะเล',
+    '<defs>' + mk('sxA', A(1)) + mk('sxB', A(3)) + '</defs>' + ln('M44 92 H536', INK, 2, ' stroke-dasharray="8 7"') + ln('M44 92 L366 168', A(1), 4.5, ' marker-end="url(#sxA)"') + ln('M372 170 L530 95', A(3), 4.5, ' marker-end="url(#sxB)"') + ln('M372 92 V166', PEN, 1.6, ' stroke-dasharray="4 4"') +
+    '<circle cx="44" cy="92" r="6" style="fill:' + PEN + ';stroke:none"/><circle cx="540" cy="92" r="6" style="fill:' + PEN + ';stroke:none"/>' + plane(372, 170, 103, 0.5) +
+    tx(44, 74, 'ต้นทาง', 'sm', 'middle') + tx(540, 74, 'จุดหมาย', 'sm', 'middle') + tx(208, 74, 'บินมาแล้ว 40 NM', 'sm', 'middle') + tx(454, 74, 'เหลือ 20 NM', 'sm', 'middle') + tx(364, 126, '2 NM', '', 'end') + tx(130, 108, '3°', 'tc1') + tx(478, 112, '6°', 'tc3', 'end') +
+    tx(190, 158, 'เส้นที่บินจริง', 'tc1', 'middle') + tx(470, 158, 'เส้นที่ต้องกลับเข้า', 'tc3') .replace('x="470"', 'x="446"') + tx(290, 226, 'เลี้ยวซ้าย 3° ให้ขนานเส้นเดิม + อีก 6° ให้พุ่งเข้าจุดหมาย = 9°', '', 'middle') + tx(290, 252, '(วาดมุมให้กว้างกว่าจริงเพื่อให้เห็นชัด)', 'sm', 'middle'));
+  const X = (m) => 50 + m * 28;
+  const cg = svg(270, 'กระดานหก ของ 1000 กิโลกรัมที่ 10 เมตร และ 500 กิโลกรัมที่ 16 เมตร สมดุลที่ 12 เมตร',
+    '<defs>' + mk('cgA', INK) + '</defs><g style="stroke:none"><rect x="' + (X(10) - 34) + '" y="66" width="68" height="60" rx="5" style="fill:' + A(4) + '"/><rect x="' + (X(16) - 24) + '" y="84" width="48" height="42" rx="5" style="fill:' + A(3) + '"/><rect x="' + X(0) + '" y="126" width="' + (X(17.4) - X(0)) + '" height="8" rx="3" style="fill:' + PEN + '"/><path d="M' + X(12) + ' 136 l20 34 h-40 Z" style="fill:' + A(1) + '"/></g>' +
+    tx(X(10), 101, '1,000 kg', '', 'middle', 'fill:#fff;font-size:14.5px') + tx(X(16), 110, '500 kg', '', 'middle', 'fill:#fff;font-size:13px') + ln('M' + X(0) + ' 40 V218', PEN, 2, ' stroke-dasharray="5 5"') + tx(X(0) - 20, 22, 'จุดเริ่มวัด (datum)', 'sm', 'start') +
+    ln('M' + X(0) + ' 50 H' + (X(10) - 4), INK, 1.6, ' marker-end="url(#cgA)"') + tx(X(5), 44, 'แขน 10 m', 'sm', 'middle') + ln('M' + X(0) + ' 210 H' + (X(12) - 4), A(1), 2, ' marker-end="url(#cgA)"') + tx(X(6), 202, 'CG = 12 m', 'tc1', 'middle') + tx(X(16), 72, 'แขน 16 m', 'sm', 'middle') + tx(X(12) + 28, 166, 'จุดที่สมดุลพอดี', 'tc1') + tx(290, 252, 'CG อยู่ใกล้ของชิ้นที่หนักกว่าเสมอ', 'sm', 'middle'));
+  let x = 30; const F = [['Taxi', 200, A(2), 'วิ่งบนพื้น'], ['Trip', 3900, A(4), 'บินจนลงจอดปลายทาง'], ['Contingency', 195, A(1), 'เผื่อ 5%'], ['Alternate', 1200, A(3), 'ไปสนามบินสำรอง'], ['Final reserve', 1100, A(0), 'บินวน 30 นาที']];
+  const fuel = svg(214, 'แถบน้ำมัน 5 ส่วน taxi trip contingency alternate final reserve รวม 6595 กิโลกรัม', F.map((f, i) => { const w = f[1] / 6595 * 520, c = x + w / 2, up = i % 2 === 0 && i < 4; x += w;
+      const lx = [44, 0, 372, 0, 0][i] || c;
+      return '<rect x="' + (c - w / 2).toFixed(1) + '" y="86" width="' + Math.max(2, w - 2).toFixed(1) + '" height="44" rx="3" style="fill:' + f[2] + ';stroke:none"/>' + (up ? ln('M' + c.toFixed(1) + ' 84 V68', INK, 1.4) + tx(i ? c.toFixed(1) : 24, 40, f[0] + ' ' + f[1], '', i ? 'middle' : 'start') + tx(i ? c.toFixed(1) : 24, 60, f[3], 'sm', i ? 'middle' : 'start') : tx((i === 4 ? 556 : c).toFixed(1), i === 4 ? 40 : 152, f[0], '', i === 4 ? 'end' : 'middle') + tx((i === 4 ? 556 : c).toFixed(1), i === 4 ? 60 : 171, i === 4 ? f[3] : f[1].toLocaleString('en') + ' · ' + f[3], 'sm', i === 4 ? 'end' : 'middle')); }).join('') + tx(290, 204, 'รวม 6,595 kg → สั่งเติมให้ครบ 6,600 kg', 'sm', 'middle'));
+  Object.assign(window.MS_FIGS, { 'calc-compass': compass, 'calc-runway': runway, 'calc-turn': turn, 'calc-sixty': sixty, 'calc-cg': cg, 'calc-fuel': fuel });
+})();

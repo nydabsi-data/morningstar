@@ -600,8 +600,10 @@ nav { flex: 1 1 auto; min-height: 120px; display: flex; flex-direction: column; 
 }
 .st-img { margin: 0 0 14px; }
 .st-img img { max-width: 100%; border-radius: 12px; display: block; }
-.st-pn { max-width: 820px; display: flex; justify-content: space-between; gap: 10px; margin-top: var(--gap); }
+.st-pn { display: flex; justify-content: space-between; gap: 10px; margin-top: var(--gap); }
 .st-pn a { max-width: 48%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.st-pn a:last-child { margin-left: auto; }
+.arw.back { transform: scaleX(-1); }
 
 /* ---------- Wide note block (3D globe spans both columns) ---------- */
 .nt-sec.nt-wide { column-span: all; display: block; }

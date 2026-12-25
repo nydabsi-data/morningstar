@@ -228,7 +228,7 @@
     const body = Array.isArray(l.body) && l.body.length ? l.body : ['tip: ' + L('ยังไม่มีเนื้อหาในหัวข้อนี้ — เพิ่มได้ใน data/<วิชา>/lessons.js', 'Nothing here yet.')];
     el.innerHTML = back(up, upName) +
       '<section class="card st-read nt-paper' + (l.look ? ' nt-look-' + esc(l.look) : '') + '">' + zoomBar() + '<div class="nt-zoom"><small class="st-kick">' + esc(H.nm(s)) + ' · ' + (parent ? esc(tName(parent)) + ' · ' + (i + 1) + ' / ' + list.length : L('บทเรียน ', 'Lesson ') + (i + 1) + ' / ' + list.length) + '</small><h2><span>' + esc(tName(l)) + '</span></h2><div class="nt-cols">' + bodyHtml(body) + '</div></div></section>' +
-      '<div class="st-pn">' + (prev ? '<a class="btn-g" href="' + href(prev, i - 1) + '">← ' + esc(tName(prev)) + '</a>' : '<span></span>') +
+      '<div class="st-pn">' + (prev ? '<a class="btn-g" href="' + href(prev, i - 1) + '"><span class="arw back" aria-hidden="true"></span> ' + esc(tName(prev)) + '</a>' : '<span></span>') +
       (next ? '<a class="btn-p" href="' + href(next, i + 1) + '">' + esc(tName(next)) + ' →</a>' : parent ? '<a class="btn-p" href="' + up + '">' + esc(upName) + ' →</a>' : '<a class="btn-p" href="#subject/' + s.id + '/exam">' + L('ไปทำข้อสอบ', 'Go to exams') + ' →</a>') + '</div>';
     dropFab(); document.body.insertAdjacentHTML('beforeend', quizFab(s, l, i));   // on body: .main has backdrop-filter, which would trap position:fixed
     bindZoom(el.querySelector('.nt-paper'));
@@ -306,7 +306,7 @@
       fanP.then(() => window.MSTurbofan && window.MSTurbofan.mount(root)).catch(() => { /* offline */ });
     }
     if (root.querySelector('.nt-cockpit')) {
-      if (!ckP) ckP = lazy('js/cockpit.js?v=10', () => { ckP = null; });
+      if (!ckP) ckP = lazy('js/cockpit.js?v=11', () => { ckP = null; });
       ckP.then(() => window.MSCockpit && window.MSCockpit.mount(root)).catch(() => { /* offline */ });
     }
     if (!root.querySelector('.nt-globe')) return;

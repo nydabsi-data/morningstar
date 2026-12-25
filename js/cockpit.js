@@ -1494,6 +1494,9 @@
       s.quadraticCurveTo(1.1, 1.14, 1.135, 1.118); s.lineTo(1.15, 1.09); s.lineTo(1.15, 0.985); s.lineTo(0.8, 0.985);
       pit.add(new T.Mesh(extrudeX(s, 2.26, PROF, 0.012), M.dark)); }
     rboxM(2.1, 0.46, 0.06, 0.03, M.dark, 0, 0.28, -0.86, pit);                     // knee panel
+    /* front bulkhead behind the panels and a deck up to the windscreen sill: only the windows may show outside */
+    rboxM(2.56, 1.12, 0.05, 0.02, M.dark, 0, 0.55, -1.2, pit);
+    rboxM(2.44, 0.03, 0.2, 0.01, M.dark, 0, 1.1, -1.12, pit);
     /* pedestal body: side profile (high at the main panel, low at the back) extruded across */
     { const s = new T.Shape(); s.moveTo(0.82, 0); s.lineTo(0.82, 0.598); s.lineTo(-0.272, 0.326); s.lineTo(-0.272, 0); s.lineTo(0.82, 0);
       pit.add(new T.Mesh(extrudeX(s, 0.5, PROF, 0.012), M.dark)); }
@@ -1570,10 +1573,14 @@
         bar(pt(0.86, 0.14, -0.012), pt(0.96, 0.14, -0.012), 0.02, 0.012, M.red);    // lock lever
         [0.02, 0.98].forEach((v) => bar(pt(-0.02, v, -0.012), sw.at(1, v).addScaledVector(sw.n, -0.012).add(new T.Vector3(0, 0, 0.62)), 0.012, 0.01, M.metal)); }
       opening([[s * 1.14, 1.07, -0.3], [s * 1.14, 1.07, 0.34], [s * 1.13, 1.58, 0.32], [s * 1.13, 1.58, -0.24]], 0.05, 0.06, 0.035);
+      /* pillar between the two side windows, and the lining aft of the rear one (their trim bands do not meet on their own) */
+      { const x = s * 1.15, v = (y, z) => new T.Vector3(x, y, z);
+        band([v(1.04, -0.36), v(1.66, -0.385)], [v(1.04, -0.3), v(1.66, -0.24)], trimM);
+        band([v(1.04, 0.34), v(1.66, 0.32)], [v(1.04, 1.05), v(1.66, 1.05)], trimM); }
       /* corner post between windscreen and side window: lining panel */
       band([wp.at(1, -0.12).addScaledVector(wp.n, 0.002), wp.at(1, 1.12).addScaledVector(wp.n, 0.002)], [new T.Vector3(s * 1.15, 1.0, -1.02), new T.Vector3(s * 1.15, 1.71, -0.93)], trimM);
-      rboxM(0.1, 1.07, 1.95, 0.04, M.shell, s * 1.21, 0.535, -0.05, pit);          // wall under the side windows
-      rboxM(0.1, 0.4, 1.95, 0.04, M.liner, s * 1.2, 1.78, -0.05, pit);             // wall above
+      rboxM(0.1, 1.07, 2.36, 0.04, M.shell, s * 1.21, 0.535, -0.11, pit);         // wall under the side windows, up to the bulkhead
+      rboxM(0.1, 0.4, 2.14, 0.02, M.liner, s * 1.2, 1.78, 0.02, pit);              // wall above
       rboxM(0.12, 0.08, 1.9, 0.03, M.frame, s * 1.18, 1.03, -0.05, pit);           // sill
       rboxM(0.3, 0.1, 0.9, 0.035, M.panel, s * 1.0, 0.66, -0.2, pit, 0.01);        // side console
       rboxM(0.26, 0.012, 0.36, 0.01, M.leather, s * 1.0, 0.716, 0.06, pit, 0.004); // arm-rest pad
@@ -1594,9 +1601,10 @@
       [-1, 1].forEach((k) => rboxM(0.06, 0.05, 0.36, 0.02, M.leather, k * 0.29, 0.69, 0.02, seat, 0.01));
       rboxM(0.12, 0.42, 0.12, 0.03, M.dark, 0, 0.21, 0.02, seat, 0.01);
     });
+    rboxM(2.56, 2.0, 0.05, 0.02, M.liner, 0, 0.99, 1.02, pit);                     // rear bulkhead
     /* brow above the windscreen up to the roof, the roof liner, overhead housing */
     { const b = rboxM(2.36, 0.4, 0.04, 0.02, M.liner, 0, 1.79, -0.73, pit); b.rotation.x = 0.66; }
-    rboxM(2.5, 0.04, 1.62, 0.02, M.liner, 0, 1.97, 0.12, pit);
+    rboxM(2.5, 0.04, 1.76, 0.015, M.liner, 0, 1.97, 0.19, pit);
     rboxM(2.32, 0.07, 0.1, 0.03, M.frame, 0, 1.645, -0.865, pit);                   // windscreen top rail
 
     /* ---------- panels: a canvas face with painted labels; controls sit on the local xy plane, +z out.
@@ -2557,6 +2565,7 @@
       /* test aid: for every step, where its current target lands on screen after the camera move (NDC, OUT = off screen) */
       aimCheck: () => { const out = []; for (let k = 1; k < STEPS.length; k++) { goStep(k, false); st.free = false; aimStep(k); hook.snapCam(); cam.aspect = st.w / st.h || cam.aspect; frame(1 / 60); const id = st.tgt || ((STEPS[k].need || [])[0] || [])[0]; if (!id) { out.push(k + ' (wait)'); continue; } pit.updateMatrixWorld(true); const p = ctlPos(id).clone().project(cam); out.push(k + ' ' + id + ' ' + p.x.toFixed(2) + ',' + p.y.toFixed(2) + (Math.abs(p.x) > 0.92 || Math.abs(p.y) > 0.92 || p.z > 1 ? ' OUT' : '')); } return out.join('\n'); },
       state: S, act: (id, v) => act(id, v), step: (n) => goStep(n, true), view: (k) => view(k), nd: (on, k) => { setND(on); if (k) hiND(k); },
+      look: (y, p, z) => { st.goal = null; st.yaw = y; st.pitch = p; st.zoom = z || 1; frame(1 / 60); frame(1 / 60); },
       snapCam: () => { if (st.goal) { st.yaw = st.goal.yaw; st.pitch = st.goal.pitch; st.zoom = st.goal.zoom; st.goal = null; } },
       run: (sec) => { for (let t = 0; t < sec; t += 0.05) sim(S, 0.05); updAll(true); },
       force: (on) => { st.force = on; kick(); }, frame: (dt) => frame(dt || 1 / 60), st,

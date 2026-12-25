@@ -138,10 +138,35 @@
   /* extra lettering on the overhead: text, x, y, size */
   const OVH_TXT = [['L TK', -0.28, 0.139, 0.0125], ['CTR TK', -0.12, 0.139, 0.0125], ['R TK', 0.28, 0.139, 0.0125],
     ['ENG 1', -0.2, 0.44, 0.013], ['APU', 0, 0.44, 0.013], ['ENG 2', 0.2, 0.44, 0.013]];
+  /* ---------- glareshield: FCU push buttons (small, labels painted with the FCU face) and the outboard
+     warning panels each side: MASTER WARN / MASTER CAUT / AUTO LAND / CHRONO / SIDE STICK PRIORITY ---------- */
+  const BAR = [['', 'w', null], ['━━━', 'g', 1]], FPB = ['fcuPb', 'fcuPb'], GPB = ['gsPb', 'gsPb'];
+  const fpb = (id, x, n, lab, th, e) => Object.assign({ id, p: 'fcu', k: 'pb', x, y: -0.03, n, lab, sm: 0.62, nolab: 1, lg: BAR, snd: FPB, th }, e || {});
+  const MC_WATCH = ['elac1', 'elac2', 'sec1', 'sec2', 'sec3', 'fac1', 'fac2', 'gSys', 'crewOx', 'hG', 'hY2', 'gen1', 'gen2', 'busTie', 'galy', 'eb1', 'eb2', 'irp1', 'irp2', 'irp3'];   // OFF on any of these = MASTER CAUT
+  const GLARE = [
+    fpb('spdMach', -0.41, 'SPD/MACH', 'SPD MACH', 'สลับหน้าต่างความเร็วระหว่างนอต (SPD) กับมัค (MACH)', { lg: [['', 'w', null], ['', 'w', null]], mom: 1, pos: MOM }),
+    fpb('hdgTrk', -0.225, 'HDG-V/S / TRK-FPA', 'HDG V/S', 'สลับการบินตามหัวเครื่อง/อัตราไต่ (HDG-V/S) กับเส้นทางพื้น/มุมไต่ (TRK-FPA)', { lg: [['', 'w', null], ['', 'w', null]] }),
+    fpb('loc', -0.06, 'LOC', 'LOC', 'จับแนวกึ่งกลางรันเวย์ของ ILS (localizer) อย่างเดียว'),
+    fpb('ap1', -0.015, 'AP 1', 'AP1', 'ระบบบินอัตโนมัติ 1 (autopilot)'),
+    fpb('ap2', 0.03, 'AP 2', 'AP2', 'ระบบบินอัตโนมัติ 2'),
+    fpb('exped', 0.17, 'EXPED', 'EXPED', 'ไต่/ร่อนให้เร็วที่สุดไปยังความสูงที่ตั้ง'),
+    fpb('appr', 0.215, 'APPR', 'APPR', 'จับทั้งแนวกึ่งกลางและแนวร่อน ILS เพื่อลงจอด'),
+    fpb('athr', 0.26, 'A/THR', 'A/THR', 'คันเร่งอัตโนมัติ: ระบบปรับแรงขับให้เอง (คันเร่งไม่ขยับ)'),
+    fpb('metric', 0.41, 'METRIC ALT', 'METRIC', 'แสดงความสูงเป็นเมตรบน ECAM', { lg: [['', 'w', null], ['', 'w', null]] })
+  ];
+  ['L', 'R'].forEach((sd) => {
+    const p = 'gw' + sd.toLowerCase();
+    GLARE.push(
+      { id: 'mw' + sd, p, k: 'pb', x: -0.045, y: 0.018, n: 'MASTER WARN', nolab: 1, sm: 0.7, lg: [['MASTER', 'r', 'mw'], ['WARN', 'r', 'mw']], mom: 1, pos: MOM, snd: GPB, th: 'ไฟเตือนแดงกะพริบเมื่อมีเหตุฉุกเฉิน กดเพื่อดับไฟและเสียง (ปัญหายังอยู่ ดูบนจอ E/WD)' },
+      { id: 'mc' + sd, p, k: 'pb', x: 0.005, y: 0.018, n: 'MASTER CAUT', nolab: 1, sm: 0.7, lg: [['MASTER', 'a', 'mc'], ['CAUT', 'a', 'mc']], mom: 1, pos: MOM, snd: GPB, th: 'ไฟเตือนเหลืองเมื่อมีระบบผิดปกติ (เช่นปุ่มบนแผงเพดานถูกปิด) กดเพื่อรับทราบ' },
+      { id: 'al' + sd, p, k: 'pb', x: 0.05, y: 0.018, n: 'AUTO LAND', nolab: 1, sm: 0.7, lg: [['AUTO', 'r', 'test'], ['LAND', 'r', 'test']], mom: 1, pos: MOM, snd: GPB, th: 'ไฟเตือนเมื่อการลงจอดอัตโนมัติไม่ปลอดภัยต่ำกว่า 200 ft · กดเพื่อทดสอบ' },
+      { id: 'chr' + sd, p, k: 'pb', x: -0.03, y: -0.033, n: 'CHRONO', lab: 'CHRONO', sm: 0.6, lg: [['', 'w', null], ['', 'w', null]], mom: 1, pos: MOM, snd: GPB, th: 'นาฬิกาจับเวลาบนจอ ND: กดเริ่ม/หยุด/ล้าง' },
+      { id: 'prio' + sd, p, k: 'pb', x: 0.035, y: -0.033, n: 'SIDE STICK PRIORITY', lab: 'PRIORITY', sm: 0.6, lg: [['', 'w', null], [sd === 'L' ? '◀' : '▶', 'r', 1]], mom: 1, pos: MOM, snd: GPB, th: 'กดค้างเพื่อให้คันบังคับฝั่งนี้มีสิทธิ์เหนืออีกฝั่ง (ปุ่มเดียวกับปุ่มบนหัวคันบังคับ)' });
+  });
   /* ---------- controls: p = panel, k = kind (pb push button · tg toggle · kn rotary · lv lever · fk FCU knob),
      x, y = place on the panel (m), pos = position names, v = start value, leg = push-button legend style ---------- */
   const CTL = [
-    ...OVH,
+    ...OVH, ...GLARE,
     { id: 'spd', p: 'fcu', k: 'fk', x: -0.33, y: -0.028, n: 'FCU SPD', pos: ['managed', 'selected'] },
     { id: 'hdg', p: 'fcu', k: 'fk', x: -0.12, y: -0.028, n: 'FCU HDG', pos: ['managed', 'selected'] },
     { id: 'alt', p: 'fcu', k: 'fk', x: 0.12, y: -0.028, n: 'FCU ALT', pos: ['100', '5000', '10000', '15000'] },
@@ -551,6 +576,8 @@
     S.eng.forEach((E) => { if (E.phase === 'run') f += clamp((E.n1 - IDLE_N1) / (98 - IDLE_N1), 0, 1) / 2; });
     const kt = ktOf(S);
     S.cfgWarn = !S.air && c.thr >= 2 && (c.flap === 0 || c.park === 1) && (S.eng[0].phase === 'run' || S.eng[1].phase === 'run');
+    if (!S.cfgWarn) S.mwAck = false;
+    S.mcOn = dcOn(S) && MC_WATCH.some((k) => c[k] === 0); if (!S.mcOn) S.mcAck = false;
     if (!S.air) {
       if (c.park) S.v = 0;
       else if (S.revOn) S.v = Math.max(0, S.v - (0.6 + 2.4 * f + (c.splr >= 1 ? 0.8 : 0)) * dt);   // reverse thrust (+ ground spoilers) slow the aircraft
@@ -826,6 +853,8 @@
   const SFX = {
     /* lit push-button (overhead): plastic thock, faint spring tail; release (off) a little lower and softer */
     korry: [{ t: 0, n: 'bandpass', f: 900, q: 3, g: 0.75, a: 0.002, d: 0.01 }, { t: 0, o: 'sine', f: 900, f2: 720, g: 0.25, d: 0.02 }, { t: 0.07, n: 'bandpass', f: 2200, q: 4, g: 0.18, d: 0.004 }, { t: 0.075, o: 'sine', f: 1900, g: 0.035, d: 0.05 }],
+    gsPb: [{ t: 0, n: 'bandpass', f: 900, q: 3, g: 0.75, a: 0.002, d: 0.01 }, { t: 0, o: 'sine', f: 900, f2: 720, g: 0.25, d: 0.02 }, { t: 0.07, n: 'bandpass', f: 2200, q: 4, g: 0.18, d: 0.004 }, { t: 0.075, o: 'sine', f: 1900, g: 0.035, d: 0.05 }],
+    fcuPb: [{ t: 0, n: 'bandpass', f: 2000, q: 2.5, g: 0.55, d: 0.006 }, { t: 0, o: 'sine', f: 1150, g: 0.06, d: 0.012 }],
     korryOff: [{ t: 0, n: 'bandpass', f: 760, q: 3, g: 0.55, a: 0.002, d: 0.011 }, { t: 0, o: 'sine', f: 780, f2: 620, g: 0.2, d: 0.02 }, { t: 0.06, n: 'bandpass', f: 1900, q: 4, g: 0.12, d: 0.004 }],
     /* toggle switch: two-stage metallic snap (pull-up, then throw) with a ~180 Hz thunk */
     toggle: [{ t: 0, n: 'bandpass', f: 3800, q: 4, g: 0.3, d: 0.003 }, { t: 0.045, n: 'highpass', f: 4500, q: 0.7, g: 0.9, a: 0.0005, d: 0.004 }, { t: 0.045, o: 'sine', f: 180, f2: 140, g: 0.55, d: 0.025 }, { t: 0.046, o: 'sine', f: 4700, g: 0.05, d: 0.05 }],
@@ -893,13 +922,13 @@
      clip family (random take, ±3 % pitch, ±10 % level); the same family is never used by two kinds of control. The synthesized
      recipes above stay as the fallback if the clips cannot load, and for the few events with no recording (alerts, igniter). */
   const CLIP_OF = {
-    korry: ['korry', 2, 1], korryOff: ['korryOff', 2, 1], toggle: ['toggle-on', 0, 1], toggleOff: ['toggle-off', 0, 1], master: ['master', 2, 0.85], masterOff: ['master', 2, 0.75],
+    korry: ['korry', 2, 1], gsPb: ['korry', 2, 0.8], fcuPb: ['pkey', 1, 0.86], korryOff: ['korryOff', 2, 1], toggle: ['toggle-on', 0, 1], toggleOff: ['toggle-off', 0, 1], master: ['master', 2, 0.85], masterOff: ['master', 2, 0.75],
     irSel: ['irSel', 3, 1], selector: ['selector', 2, 1], enc: ['enc', 3, 1], rudTick: ['rud', 3, 1], fcuPush: ['fcuPush', 2, 1], fcuPull: ['fcuPull', 2, 0.9],
     thrDet: ['thrDet', 3, 0.8], latch: ['latch', 1, 1], flapDet: ['flapDet', 1, 0.95], gearPull: ['gear', 1, 0.62], park: ['park', 1, 1], sbRatchet: ['sb', 2, 1],
     trimWhl: ['trim', 3, 1], key: ['key', 3, 1], keyClr: ['keyClr', 1, 1], ecpKey: ['pkey', 1, 1], efisKey: ['pkey', 1, 1.15], rmpKey: ['pkey', 1, 1.32]
   };
   function sndKey(d, v) {
-    const s = SND_ID[d.id] || SND_KIND[d.k];
+    const s = d.snd || SND_ID[d.id] || SND_KIND[d.k];
     if (!s) return null;
     if (d.k === 'fk') return v === 1 && d.id !== 'alt' ? s[1] : s[0];
     return s[v || !s[1] ? 0 : 1] || s[0];
@@ -1410,6 +1439,8 @@
     panel('fcu', 0.9, 0.11, [0, 1.06, -0.786], 0, 1700, 0.02, '#3A424C');
     panel('efl', 0.26, 0.11, [-0.72, 1.06, -0.786], 0, 1200, 0.02, '#3A424C');
     panel('efr', 0.26, 0.11, [0.72, 1.06, -0.786], 0, 1200, 0.02, '#3A424C');
+    panel('gwl', 0.16, 0.11, [-0.95, 1.06, -0.786], 0, 1500, 0.02, '#3A424C');   // warning panels outboard of the EFIS panels
+    panel('gwr', 0.16, 0.11, [0.95, 1.06, -0.786], 0, 1500, 0.02, '#3A424C');
     /* text on a panel; white / lit colours also go on the glow layer (grey = unlit legend) */
     const PT = (p, s, x, y, size, col, al) => {
       col = col || '#F2F5F8';
@@ -1461,7 +1492,7 @@
       if (d.leg === 'off') Lw = { t: 'OFF', c: COL.w, on: v === 0 };
       else if (d.leg === 'on') Lw = { t: 'ON', c: COL.b, on: v === 1 };
       else if (d.leg === 'start') { U = { t: 'AVAIL', c: COL.g, on: S.apuAv }; Lw = { t: 'ON', c: COL.b, on: v === 1 && !S.apuAv }; }
-      else if (d.lg) { const L = (q) => q && q[0] ? { t: q[0], c: COL[q[1]], on: q[2] === 'av' ? S.apuAv : q[2] === 'test' ? !!S.fireT : q[2] != null && v === q[2] } : null; U = L(d.lg[0]); Lw = L(d.lg[1]); }
+      else if (d.lg) { const L = (q) => q && q[0] ? { t: q[0], c: COL[q[1]], on: q[2] === 'av' ? S.apuAv : q[2] === 'test' ? !!S.fireT : q[2] === 'mw' ? S.cfgWarn && !S.mwAck && S.t % 0.8 < 0.5 : q[2] === 'mc' ? S.mcOn && !S.mcAck : q[2] != null && v === q[2] } : null; U = L(d.lg[0]); Lw = L(d.lg[1]); }
       const lampT = S.c.annLt === 0;   // ANN LT TEST: every legend lights
       [[U, 36], [Lw, 94]].forEach(([q, y]) => {
         if (!q) return;
@@ -1481,12 +1512,13 @@
       if (d.k === 'pb') {
         o.face = canvasTex(128, 128);
         const faceM = K(new T.MeshStandardMaterial({ map: o.face.t, emissive: 0xFFFFFF, emissiveMap: o.face.t, emissiveIntensity: 0.9, roughness: 0.25, metalness: 0 }));
-        rboxM(0.048, 0.048, 0.006, 0.006, M.bez, 0, 0, 0.003, root, 0.002);              // bezel ring on the panel
+        const s = d.sm || 1;
+        rboxM(0.048 * s, 0.048 * s, 0.006, 0.006 * s, M.bez, 0, 0, 0.003, root, 0.002);              // bezel ring on the panel
         const b = new T.Group(); b.position.z = 0.008; root.add(b);
-        b.add(mark(new T.Mesh(rbox(0.04, 0.04, 0.014, 0.005, 0.002), M.bez)));
-        const f = new T.Mesh(K(new T.PlaneGeometry(0.035, 0.035)), faceM); f.position.z = 0.0072; b.add(mark(f));
-        o.btn = b; o.fp = [0.05, 0.05]; o.top = 0.018;
-        PT(p, d.lab || d.n, d.x, d.y + 0.038, d.lab ? 0.013 : 0.0122);
+        b.add(mark(new T.Mesh(rbox(0.04 * s, 0.04 * s, 0.014 * s, 0.005 * s, 0.002), M.bez)));
+        const f = new T.Mesh(K(new T.PlaneGeometry(0.035 * s, 0.035 * s)), faceM); f.position.z = 0.0072; b.add(mark(f));
+        o.btn = b; o.fp = [0.05 * s, 0.05 * s]; o.top = 0.018 * s;
+        if (!d.nolab) PT(p, d.lab || d.n, d.x, d.y + 0.038 * s + (s < 1 ? 0.002 : 0), (d.lab ? 0.013 : 0.0122) * (s < 1 ? 0.72 : 1));
       } else if (d.k === 'tg') {
         const big = d.big ? 1.5 : 1;
         const base = new T.Mesh(K(new T.CylinderGeometry(0.009 * big, 0.0105 * big, 0.006, 20)), M.metal); base.rotation.x = Math.PI / 2; base.position.z = 0.003; root.add(base);
@@ -1636,7 +1668,7 @@
       (o.mov || root).add(ring); o.ring = ring;
       CT[d.id] = o;
     }
-    ['ovh', 'ped', 'fcu', 'mip', 'efl', 'efr'].forEach((k) => paintBase(P[k]));
+    ['ovh', 'ped', 'fcu', 'mip', 'efl', 'efr', 'gwl', 'gwr'].forEach((k) => paintBase(P[k]));
     CTL.forEach(addCtl);
     ['ovh', 'ped'].forEach((k) => paintSections(P[k]));
     OVH_TXT.forEach(([s, x, y, z]) => PT(P.ovh, s, x, y, z));
@@ -1674,11 +1706,11 @@
         if (pw) { g.shadowColor = COL.o; g.shadowBlur = 8; PT(p, v, x, 0.019, 0.017, COL.o); g.shadowBlur = 0; }
         if (pw && k !== 'alt' && c[k] !== 1) { g.fillStyle = COL.o; g.beginPath(); g.arc(p.X(x + 0.042), p.Y(0.019), 4, 0, 7); g.fill(); }
       });
-      [['AP1', -0.02], ['AP2', 0.02], ['A/THR', 0.22]].forEach(([n, x]) => { g.fillStyle = '#121519'; g.fillRect(p.X(x - 0.016), p.Y(-0.012), p.S(0.032), p.S(0.026)); PT(p, n, x, -0.04, 0.0095); });
+      CTL.forEach((d) => { if (d.p === 'fcu' && d.k === 'pb') PT(p, d.lab, d.x, -0.008, 0.0085); });
       dirty(p);
     }
     paintFCU();
-    ['ovh', 'ped', 'mip'].forEach((k) => dirty(P[k]));
+    ['ovh', 'ped', 'mip', 'gwl', 'gwr'].forEach((k) => dirty(P[k]));
     /* everything in the deck casts and receives the sun's shadow (rings, screens and glass excluded) */
     pit.traverse((o) => { if (o.isMesh && !o.userData.noSh) { o.castShadow = !o.userData.floor; o.receiveShadow = true; } });
 
@@ -1932,6 +1964,9 @@
       if (d.mom && nv) {
         /* momentary push buttons spring back; FIRE TEST lights FIRE / SQUIB / SMOKE while held */
         if (id === 'fTest') { S.fireT = 1; pbAll(); }
+        if (id === 'mwL' || id === 'mwR') S.mwAck = true;
+        if (id === 'mcL' || id === 'mcR') S.mcAck = true;
+        if (id === 'alL' || id === 'alR') { S.fireT = 1; pbAll(); setTimeout(() => { S.fireT = 0; pbAll(); }, 1500); }
         setTimeout(() => { if (st.dead || !S.c[id]) return; S.c[id] = 0; if (id === 'fTest') { S.fireT = 0; pbAll(); } updCtl(o); kick(); }, id === 'fTest' ? 1500 : 300);
       }
       if (id === 'annLt' && (nv === 0 || was === 0)) pbAll();
@@ -2197,7 +2232,7 @@
       isis.t.needsUpdate = true;
     }
     function lamps() {
-      const dc = dcOn(S), key = dc + '|' + S.apuAv + '|' + S.c.apuS;
+      const dc = dcOn(S), key = dc + '|' + S.apuAv + '|' + S.c.apuS + '|' + (S.cfgWarn && !S.mwAck && S.t % 0.8 < 0.5) + '|' + (S.mcOn && !S.mcAck);
       if (key !== lampKey) { lampKey = key; Object.values(CT).forEach((o) => { if (o.d.k === 'pb') pbFace(o); }); paintFCU(); }
       const gl = !dc || S.gearUp ? 0x14171C : S.c.gear ? 0xE0362E : 0x2ED16B;
       gearLights.forEach((m) => m.material.color.setHex(gl));

@@ -18,44 +18,61 @@
   const COL = { w: '#F2F5F8', g: '#3BE37F', b: '#3FC1FF', a: '#FFB21F', r: '#FF4A3D', y: '#FFE14A', d: '#5D6774', o: '#FF9B2F' };
   const ALIGN_T = 12, VR = 145;
 
-  /* ---------- overhead (1.6 × 0.95 m, local y = aft): one row per control, built from a table.
+  /* ---------- overhead (1.6 × 0.95 m, local y = aft; the smaller aft panel is OVH2): one row per control, built from a table.
      o(kind, id, x, y, name, extra): pb = push button (lg = [upper, lower] legends: [text, colour, lit when value is … / 'av' / null never];
      default legends FAULT / OFF), tg = toggle, kn = rotary; mom = springs back after a push ---------- */
   const OFFL = [['FAULT', 'a', null], ['OFF', 'w', 0]], ONL = [['FAULT', 'a', null], ['ON', 'b', 1]], MOM = ['–', 'PUSH'];
   const ov = (k, id, x, y, n, e) => Object.assign({ id, p: 'ovh', k, x, y, n, pos: k === 'kn' ? ['OFF', 'ON'] : ['OFF', 'ON'] }, k === 'pb' && !(e && (e.leg || e.lg)) ? { lg: OFFL, v: 1 } : {}, e || {});
   const OVH = [
     /* left column: ADIRS · FLT CTL · EVAC · EMER ELEC · GPWS · RCDR · OXYGEN · CALLS · WIPER */
-    ov('pb', 'irp1', -0.70, 0.402, 'IR 1', { th: 'ปุ่ม IR 1: ปกติไม่มีไฟ · OFF = ตัด IR ออกจากระบบ (ปุ่มหมุนด้านล่างยังเป็นตัวเปิดหลัก)' }),
-    ov('pb', 'irp2', -0.58, 0.402, 'IR 2', { th: 'ปุ่ม IR 2 (ดูปุ่ม IR 1)' }),
-    ov('pb', 'irp3', -0.46, 0.402, 'IR 3', { th: 'ปุ่ม IR 3 (สำรอง)' }),
-    { id: 'ir1', p: 'ovh', k: 'kn', x: -0.70, y: 0.315, n: 'ADIRS IR 1', pos: ['OFF', 'NAV'], ang: [0.7, 0], th: 'ปุ่มหมุน IR 1: NAV = เปิดระบบนำร่องเฉื่อย ต้อง align นิ่ง ๆ ก่อนใช้' },
-    { id: 'ir2', p: 'ovh', k: 'kn', x: -0.58, y: 0.315, n: 'ADIRS IR 2', pos: ['OFF', 'NAV'], ang: [0.7, 0], th: 'ปุ่มหมุน IR 2' },
-    { id: 'ir3', p: 'ovh', k: 'kn', x: -0.46, y: 0.315, n: 'ADIRS IR 3', pos: ['OFF', 'NAV'], ang: [0.7, 0], th: 'ปุ่มหมุน IR 3 (สำรอง)' },
-    ov('pb', 'elac1', -0.70, 0.19, 'ELAC 1', { th: 'คอมพิวเตอร์คุมแพนหางระดับและปีกเอียง (elevator/aileron) ตัวที่ 1 · ปกติไม่มีไฟ' }),
-    ov('pb', 'sec1', -0.58, 0.19, 'SEC 1', { th: 'คอมพิวเตอร์คุมสปอยเลอร์และแพนหางระดับ (spoiler/elevator) ตัวที่ 1' }),
-    ov('pb', 'fac1', -0.46, 0.19, 'FAC 1', { th: 'คอมพิวเตอร์ช่วยบิน (flight augmentation) ตัวที่ 1: yaw damper · rudder trim · ขีดจำกัดความเร็ว' }),
-    ov('pb', 'evac', -0.705, 0.075, 'EVAC COMMAND', { lab: 'CMD', lg: [['EVAC', 'r', 1], ['ON', 'w', 1]], v: 0, th: 'สั่งอพยพผู้โดยสาร: เสียงเตือนและไฟ EVAC ในห้องโดยสาร ใช้เมื่อฉุกเฉินเท่านั้น' }),
-    ov('pb', 'gen1L', -0.545, 0.075, 'GEN 1 LINE', { th: 'GEN 1 LINE: ใช้ตอนมีควัน ตัดไฟ GEN 1 ออกจากบัส ปกติไม่มีไฟ' }),
-    ov('pb', 'ratMan', -0.435, 0.075, 'RAT & EMER GEN MAN ON', { lab: 'RAT MAN', lg: [['FAULT', 'a', null], ['', 'w', null]], mom: 1, pos: MOM, v: 0, th: 'กางกังหันลมฉุกเฉิน (RAT) ด้วยมือ ให้ไฟและไฮดรอลิกสำรองเมื่อไฟหลักดับหมด' }),
-    ov('pb', 'gSys', -0.735, -0.045, 'GPWS SYS', { lab: 'SYS', th: 'ระบบเตือนใกล้พื้น (GPWS) ปกติเปิด · OFF = ปิดเสียงเตือนทั้งหมด' }),
-    ov('pb', 'gGs', -0.635, -0.045, 'GPWS G/S MODE', { lab: 'G/S', th: 'เตือนต่ำกว่าแนวร่อน ILS (glide slope)' }),
-    ov('pb', 'gFlap', -0.535, -0.045, 'GPWS FLAP MODE', { lab: 'FLAP', th: 'เตือนเมื่อจะลงจอดโดยแฟลปยังไม่พร้อม' }),
-    ov('pb', 'gTerr', -0.435, -0.045, 'GPWS TERR', { lab: 'TERR', th: 'เตือนภูเขาข้างหน้าจากฐานข้อมูลภูมิประเทศ (terrain)' }),
-    ov('pb', 'rcdr', -0.705, -0.165, 'RCDR GND CTL', { lab: 'GND CTL', lg: ONL, v: 0, th: 'เปิดเครื่องบันทึกเสียงและข้อมูลการบินบนพื้น (ปกติเปิดเองเมื่อเครื่องยนต์ทำงาน)' }),
-    ov('pb', 'crewOx', -0.545, -0.165, 'CREW SUPPLY', { lab: 'CREW SPLY', th: 'เปิดออกซิเจนให้หน้ากากนักบิน ปกติเปิดไว้ตลอด' }),
-    ov('pb', 'maskMan', -0.435, -0.165, 'MASK MAN ON', { lab: 'MASK MAN', lg: [['SYS ON', 'w', 1], ['', 'w', null]], mom: 1, pos: MOM, v: 0, th: 'ปล่อยหน้ากากออกซิเจนผู้โดยสารด้วยมือ (มีฝาครอบกันกดพลาด)' }),
-    ov('pb', 'callMech', -0.745, -0.29, 'CALL MECH', { lab: 'MECH', lg: [['', 'w', null], ['', 'w', null]], mom: 1, pos: MOM, v: 0, th: 'เรียกช่างที่อยู่ใต้ท้องเครื่อง (เสียงแตรที่ล้อหน้า)' }),
-    ov('pb', 'callAll', -0.655, -0.29, 'CALL ALL', { lab: 'ALL', lg: [['', 'w', null], ['', 'w', null]], mom: 1, pos: MOM, v: 0, th: 'เรียกลูกเรือห้องโดยสารทุกจุด' }),
-    { id: 'wipL', p: 'ovh', k: 'kn', x: -0.475, y: -0.3, n: 'WIPER', pos: ['OFF', 'SLOW', 'FAST'], ang: [0.75, 0, -0.75], th: 'ที่ปัดน้ำฝนกระจกหน้า: OFF · SLOW · FAST' },
+    ov('pb', 'irp1', -0.72, 0.408, 'IR 1', { th: 'ปุ่ม IR 1: ปกติไม่มีไฟ · OFF = ตัด IR ออกจากระบบ (ปุ่มหมุนด้านล่างยังเป็นตัวเปิดหลัก)' }),
+    ov('pb', 'irp2', -0.61, 0.408, 'IR 2', { th: 'ปุ่ม IR 2 (ดูปุ่ม IR 1)' }),
+    ov('pb', 'irp3', -0.5, 0.408, 'IR 3', { th: 'ปุ่ม IR 3 (สำรอง)' }),
+    ov('pb', 'adr1', -0.72, 0.336, 'ADR 1', { th: 'ปุ่ม ADR 1: ข้อมูลอากาศ (ความเร็ว ความสูง) ชุดที่ 1 · OFF = ตัดออกจากระบบ แถบความเร็วและความสูงฝั่งนั้นหาย' }),
+    ov('pb', 'adr2', -0.61, 0.336, 'ADR 2', { th: 'ปุ่ม ADR 2: ข้อมูลอากาศ (ความเร็ว ความสูง) ชุดที่ 2 · OFF = ตัดออกจากระบบ แถบความเร็วและความสูงฝั่งนั้นหาย' }),
+    ov('pb', 'adr3', -0.5, 0.336, 'ADR 3', { th: 'ปุ่ม ADR 3: ข้อมูลอากาศ (ความเร็ว ความสูง) ชุดที่ 3 · OFF = ตัดออกจากระบบ (ชุดสำรอง)' }),
+    { id: 'ir1', p: 'ovh', k: 'kn', x: -0.72, y: 0.258, n: 'ADIRS IR 1', lab: 'IR 1', ly: -0.034, pos: ['OFF', 'NAV', 'ATT'], ang: [0.8, 0, -0.8], th: 'ปุ่มหมุน IR 1: NAV = เปิดระบบนำร่องเฉื่อย ต้อง align นิ่ง ๆ ก่อนใช้ · ATT = โหมดสำรอง เหลือแค่ท่าทางและทิศ ใช้เมื่อโหมด NAV เสีย' },
+    { id: 'ir2', p: 'ovh', k: 'kn', x: -0.61, y: 0.258, n: 'ADIRS IR 2', lab: 'IR 2', ly: -0.034, pos: ['OFF', 'NAV', 'ATT'], ang: [0.8, 0, -0.8], th: 'ปุ่มหมุน IR 2' },
+    { id: 'ir3', p: 'ovh', k: 'kn', x: -0.5, y: 0.258, n: 'ADIRS IR 3', lab: 'IR 3', ly: -0.034, pos: ['OFF', 'NAV', 'ATT'], ang: [0.8, 0, -0.8], th: 'ปุ่มหมุน IR 3 (สำรอง)' },
+    ov('pb', 'elac1', -0.72, 0.138, 'ELAC 1', { th: 'คอมพิวเตอร์คุมแพนหางระดับและปีกเอียง (elevator/aileron) ตัวที่ 1 · ปกติไม่มีไฟ' }),
+    ov('pb', 'sec1', -0.61, 0.138, 'SEC 1', { th: 'คอมพิวเตอร์คุมสปอยเลอร์และแพนหางระดับ (spoiler/elevator) ตัวที่ 1' }),
+    ov('pb', 'fac1', -0.5, 0.138, 'FAC 1', { th: 'คอมพิวเตอร์ช่วยบิน (flight augmentation) ตัวที่ 1: yaw damper · rudder trim · ขีดจำกัดความเร็ว' }),
+    ov('pb', 'evac', -0.755, 0.024, 'EVAC COMMAND', { lab: 'CMD', lg: [['EVAC', 'r', 1], ['ON', 'w', 1]], v: 0, th: 'สั่งอพยพผู้โดยสาร: เสียงเตือนและไฟ EVAC ในห้องโดยสาร ใช้เมื่อฉุกเฉินเท่านั้น' }),
+    ov('pb', 'evHorn', -0.69, 0.024, 'EVAC HORN SHUT OFF', { lab: 'HORN OFF', lg: [['', 'w', null], ['', 'w', null]], mom: 1, pos: MOM, v: 0, th: 'ปิดเสียงเตือนอพยพในห้องนักบิน (ในห้องโดยสารยังดังอยู่)' }),
+    { id: 'evSel', p: 'ovh', k: 'tg', x: -0.624, y: 0.017, n: 'EVAC CAPT / CAPT & PURS', lab: 'CMD BY', pos: ['CAPT', 'C & P'], v: 1, th: 'ใครสั่งอพยพได้: CAPT = กัปตันเท่านั้น · CAPT & PURS = กัปตันและหัวหน้าลูกเรือ' },
+    ov('pb', 'gen1L', -0.505, 0.024, 'GEN 1 LINE', { th: 'GEN 1 LINE: ใช้ตอนมีควัน ตัดไฟ GEN 1 ออกจากบัส ปกติไม่มีไฟ' }),
+    ov('pb', 'ratMan', -0.42, 0.024, 'RAT & EMER GEN MAN ON', { lab: 'RAT MAN', lg: [['FAULT', 'a', null], ['', 'w', null]], mom: 1, pos: MOM, v: 0, th: 'กางกังหันลมฉุกเฉิน (RAT) ด้วยมือ ให้ไฟและไฮดรอลิกสำรองเมื่อไฟหลักดับหมด' }),
+    ov('pb', 'gSys', -0.66, -0.09, 'GPWS SYS', { lab: 'SYS', th: 'ระบบเตือนใกล้พื้น (GPWS) ปกติเปิด · OFF = ปิดเสียงเตือนทั้งหมด' }),
+    ov('pb', 'gGs', -0.58, -0.09, 'GPWS G/S MODE', { lab: 'G/S', th: 'เตือนต่ำกว่าแนวร่อน ILS (glide slope)' }),
+    ov('pb', 'gFlap', -0.5, -0.09, 'GPWS FLAP MODE', { lab: 'FLAP', th: 'เตือนเมื่อจะลงจอดโดยแฟลปยังไม่พร้อม' }),
+    ov('pb', 'gLdg3', -0.42, -0.09, 'GPWS LDG FLAP 3', { lab: 'LDG FLAP 3', lg: [['', 'w', null], ['ON', 'b', 1]], v: 0, th: 'กดเมื่อตั้งใจลงจอดด้วยแฟลป 3 เพื่อไม่ให้ GPWS เตือนว่าแฟลปไม่สุด' }),
+    ov('pb', 'gTerr', -0.74, -0.09, 'GPWS TERR', { lab: 'TERR', th: 'เตือนภูเขาข้างหน้าจากฐานข้อมูลภูมิประเทศ (terrain)' }),
+    ov('pb', 'rcdr', -0.75, -0.204, 'RCDR GND CTL', { lab: 'GND CTL', lg: ONL, v: 0, th: 'เปิดเครื่องบันทึกเสียงและข้อมูลการบินบนพื้น (ปกติเปิดเองเมื่อเครื่องยนต์ทำงาน)' }),
+    ov('pb', 'cvrE', -0.677, -0.204, 'CVR ERASE', { lab: 'ERASE', lg: [['', 'w', null], ['', 'w', null]], mom: 1, pos: MOM, v: 0, th: 'ลบเสียงที่บันทึกใน CVR ทำได้เฉพาะบนพื้นและตั้งเบรกจอด' }),
+    ov('pb', 'cvrT', -0.604, -0.204, 'CVR TEST', { lab: 'TEST', lg: [['', 'w', null], ['', 'w', null]], mom: 1, pos: MOM, v: 0, th: 'ทดสอบเครื่องบันทึกเสียงในห้องนักบิน (CVR)' }),
+    ov('pb', 'crewOx', -0.505, -0.204, 'CREW SUPPLY', { lab: 'CREW SPLY', th: 'เปิดออกซิเจนให้หน้ากากนักบิน ปกติเปิดไว้ตลอด' }),
+    ov('pb', 'maskMan', -0.42, -0.204, 'MASK MAN ON', { lab: 'MASK MAN', lg: [['SYS ON', 'w', 1], ['', 'w', null]], mom: 1, pos: MOM, v: 0, th: 'ปล่อยหน้ากากออกซิเจนผู้โดยสารด้วยมือ (มีฝาครอบกันกดพลาด)' }),
+    ov('pb', 'callMech', -0.74, -0.318, 'CALL MECH', { lab: 'MECH', lg: [['', 'w', null], ['', 'w', null]], mom: 1, pos: MOM, v: 0, th: 'เรียกช่างที่อยู่ใต้ท้องเครื่อง (เสียงแตรที่ล้อหน้า)' }),
+    ov('pb', 'callFwd', -0.66, -0.318, 'CALL FWD', { lab: 'FWD', lg: [['', 'w', null], ['', 'w', null]], mom: 1, pos: MOM, v: 0, th: 'เรียกลูกเรือจุดหน้า' }),
+    ov('pb', 'callAft', -0.58, -0.318, 'CALL AFT', { lab: 'AFT', lg: [['', 'w', null], ['', 'w', null]], mom: 1, pos: MOM, v: 0, th: 'เรียกลูกเรือจุดท้าย' }),
+    ov('pb', 'callAll', -0.5, -0.318, 'CALL ALL', { lab: 'ALL', lg: [['', 'w', null], ['', 'w', null]], mom: 1, pos: MOM, v: 0, th: 'เรียกลูกเรือห้องโดยสารทุกจุด' }),
+    ov('pb', 'callEmer', -0.42, -0.318, 'CALL EMER', { lab: 'EMER', lg: [['ON', 'a', 1], ['CALL', 'w', 1]], mom: 1, pos: MOM, v: 0, th: 'เรียกลูกเรือแบบฉุกเฉิน (มีฝาครอบ) เสียงดัง 3 ครั้งในห้องโดยสาร' }),
+    { id: 'wipL', p: 'ovh', k: 'kn', x: -0.735, y: -0.425, n: 'WIPER (CAPT)', lab: 'CAPT', pos: ['OFF', 'SLOW', 'FAST'], ang: [0.75, 0, -0.75], th: 'ที่ปัดน้ำฝนกระจกหน้าฝั่งกัปตัน: OFF · SLOW · FAST' },
+    ov('pb', 'rainL', -0.64, -0.425, 'RAIN RPLNT (CAPT)', { lab: 'RAIN RPLNT', lg: [['', 'w', null], ['', 'w', null]], mom: 1, pos: MOM, v: 0, th: 'ฉีดน้ำยาไล่น้ำฝนบนกระจกฝั่งกัปตัน ใช้เมื่อฝนหนักเท่านั้น' }),
+    { id: 'wipR', p: 'ovh', k: 'kn', x: 0.735, y: -0.425, n: 'WIPER (F/O)', lab: 'F/O', pos: ['OFF', 'SLOW', 'FAST'], ang: [0.75, 0, -0.75], th: 'ที่ปัดน้ำฝนกระจกหน้าฝั่งนักบินผู้ช่วย: OFF · SLOW · FAST' },
+    ov('pb', 'rainR', 0.64, -0.425, 'RAIN RPLNT (F/O)', { lab: 'RAIN RPLNT', lg: [['', 'w', null], ['', 'w', null]], mom: 1, pos: MOM, v: 0, th: 'ฉีดน้ำยาไล่น้ำฝนบนกระจกฝั่งนักบินผู้ช่วย' }),
     /* centre column: FIRE · HYD · FUEL · ELEC · AIR COND */
-    ov('pb', 'fire1', -0.28, 0.37, 'ENG 1 FIRE', { lab: 'FIRE', lg: [['FIRE', 'r', 'test'], ['PUSHED', 'a', 1]], v: 0, th: 'ปุ่มดับเพลิงเครื่องยนต์ 1: ไฟแดงเมื่อไฟไหม้ กดแล้วตัดน้ำมัน ไฟฟ้า ลม และเตรียมถังดับเพลิง' }),
-    ov('pb', 'ag11', -0.2, 0.37, 'ENG 1 AGENT 1', { lab: 'AGENT 1', lg: [['SQUIB', 'w', 'test'], ['DISCH', 'a', 1]], v: 0, th: 'ฉีดสารดับเพลิงถัง 1 เข้าเครื่องยนต์ 1 (หลังกดปุ่ม FIRE)' }),
-    ov('pb', 'ag12', -0.12, 0.37, 'ENG 1 AGENT 2', { lab: 'AGENT 2', lg: [['SQUIB', 'w', 'test'], ['DISCH', 'a', 1]], v: 0, th: 'ฉีดสารดับเพลิงถัง 2 เข้าเครื่องยนต์ 1 ถ้าไฟยังไม่ดับ' }),
-    ov('pb', 'fireA', 0, 0.37, 'APU FIRE', { lab: 'FIRE', lg: [['FIRE', 'r', 'test'], ['PUSHED', 'a', 1]], v: 0, th: 'ปุ่มดับเพลิง APU' }),
-    ov('pb', 'ag21', 0.12, 0.37, 'ENG 2 AGENT 1', { lab: 'AGENT 1', lg: [['SQUIB', 'w', 'test'], ['DISCH', 'a', 1]], v: 0, th: 'ฉีดสารดับเพลิงถัง 1 เข้าเครื่องยนต์ 2' }),
-    ov('pb', 'ag22', 0.2, 0.37, 'ENG 2 AGENT 2', { lab: 'AGENT 2', lg: [['SQUIB', 'w', 'test'], ['DISCH', 'a', 1]], v: 0, th: 'ฉีดสารดับเพลิงถัง 2 เข้าเครื่องยนต์ 2' }),
-    ov('pb', 'fire2', 0.28, 0.37, 'ENG 2 FIRE', { lab: 'FIRE', lg: [['FIRE', 'r', 'test'], ['PUSHED', 'a', 1]], v: 0, th: 'ปุ่มดับเพลิงเครื่องยนต์ 2' }),
-    ov('pb', 'fTest', 0.335, 0.44, 'FIRE TEST', { lab: 'TEST', lg: [['', 'w', null], ['', 'w', null]], mom: 1, pos: MOM, v: 0, th: 'ทดสอบระบบตรวจจับไฟไหม้: ไฟ FIRE และ SQUIB ติดขณะกด' }),
+    ov('pb', 'fire1', -0.305, 0.37, 'ENG 1 FIRE', { lab: 'FIRE', lg: [['FIRE', 'r', 'test1'], ['PUSHED', 'a', 1]], v: 0, th: 'ปุ่มดับเพลิงเครื่องยนต์ 1: ไฟแดงเมื่อไฟไหม้ กดแล้วตัดน้ำมัน ไฟฟ้า ลม และเตรียมถังดับเพลิง' }),
+    ov('pb', 'ag11', -0.24, 0.37, 'ENG 1 AGENT 1', { lab: 'AGENT 1', lg: [['SQUIB', 'w', 'sq1'], ['DISCH', 'a', 1]], v: 0, th: 'ฉีดสารดับเพลิงถัง 1 เข้าเครื่องยนต์ 1 (หลังกดปุ่ม FIRE)' }),
+    ov('pb', 'ag12', -0.175, 0.37, 'ENG 1 AGENT 2', { lab: 'AGENT 2', lg: [['SQUIB', 'w', 'sq1'], ['DISCH', 'a', 1]], v: 0, th: 'ฉีดสารดับเพลิงถัง 2 เข้าเครื่องยนต์ 1 ถ้าไฟยังไม่ดับ' }),
+    ov('pb', 'fireA', -0.06, 0.37, 'APU FIRE', { lab: 'FIRE', lg: [['FIRE', 'r', 'testA'], ['PUSHED', 'a', 1]], v: 0, th: 'ปุ่มดับเพลิง APU' }),
+    ov('pb', 'agA', 0.005, 0.37, 'APU AGENT', { lab: 'AGENT', lg: [['SQUIB', 'w', 'sqA'], ['DISCH', 'a', 1]], v: 0, th: 'ฉีดสารดับเพลิงเข้า APU (มีถังเดียว) หลังกดปุ่ม APU FIRE' }),
+    ov('pb', 'fTestA', 0.058, 0.37, 'APU FIRE TEST', { lab: 'TEST', nolab: 1, sm: 0.7, lg: [['TEST', 'w', 'cap'], ['', 'w', null]], mom: 1, pos: MOM, v: 0, th: 'ทดสอบระบบตรวจจับไฟไหม้ APU: ไฟ FIRE และ SQUIB ติดขณะกด' }),
+    ov('pb', 'ag21', 0.17, 0.37, 'ENG 2 AGENT 1', { lab: 'AGENT 1', lg: [['SQUIB', 'w', 'sq2'], ['DISCH', 'a', 1]], v: 0, th: 'ฉีดสารดับเพลิงถัง 1 เข้าเครื่องยนต์ 2' }),
+    ov('pb', 'ag22', 0.235, 0.37, 'ENG 2 AGENT 2', { lab: 'AGENT 2', lg: [['SQUIB', 'w', 'sq2'], ['DISCH', 'a', 1]], v: 0, th: 'ฉีดสารดับเพลิงถัง 2 เข้าเครื่องยนต์ 2' }),
+    ov('pb', 'fire2', 0.3, 0.37, 'ENG 2 FIRE', { lab: 'FIRE', lg: [['FIRE', 'r', 'test2'], ['PUSHED', 'a', 1]], v: 0, th: 'ปุ่มดับเพลิงเครื่องยนต์ 2' }),
+    ov('pb', 'fTest2', 0.117, 0.37, 'ENG 2 FIRE TEST', { lab: 'TEST', nolab: 1, sm: 0.7, lg: [['TEST', 'w', 'cap'], ['', 'w', null]], mom: 1, pos: MOM, v: 0, th: 'ทดสอบระบบตรวจจับไฟไหม้เครื่องยนต์ 2: ไฟ FIRE และ SQUIB ติดขณะกด' }),
+    ov('pb', 'fTest1', -0.122, 0.37, 'ENG 1 FIRE TEST', { lab: 'TEST', nolab: 1, sm: 0.7, lg: [['TEST', 'w', 'cap'], ['', 'w', null]], mom: 1, pos: MOM, v: 0, th: 'ทดสอบระบบตรวจจับไฟไหม้เครื่องยนต์ 1: ไฟ FIRE และ SQUIB ติดขณะกด' }),
     ov('pb', 'hG', -0.28, 0.22, 'ENG 1 PUMP (GREEN)', { lab: 'ENG 1 PUMP', th: 'ปั๊มไฮดรอลิกระบบเขียวที่ติดกับเครื่องยนต์ 1' }),
     ov('pb', 'hRat', -0.17, 0.22, 'RAT MAN ON', { lab: 'RAT MAN', lg: [['', 'w', null], ['', 'w', null]], mom: 1, pos: MOM, v: 0, th: 'กาง RAT ให้ไฮดรอลิกระบบน้ำเงินเมื่อไม่มีไฟ' }),
     ov('pb', 'hB', -0.06, 0.22, 'BLUE ELEC PUMP', { lab: 'BLUE PUMP', th: 'ปั๊มไฟฟ้าไฮดรอลิกระบบน้ำเงิน ทำงานเองเมื่อมีเครื่องยนต์ติด' }),
@@ -71,6 +88,7 @@
     ov('pb', 'pR1', 0.25, 0.065, 'R TK PUMP 1', { lab: '1', v: 0, th: 'ปั๊มน้ำมันถังปีกขวา 1' }),
     ov('pb', 'pR2', 0.31, 0.065, 'R TK PUMP 2', { lab: '2', v: 0, th: 'ปั๊มน้ำมันถังปีกขวา 2' }),
     ov('pb', 'galy', -0.28, -0.03, 'GALY & CAB', { th: 'ไฟฟ้าครัวและห้องโดยสาร ปกติเปิด (ไม่มีไฟ)' }),
+    ov('pb', 'comm', -0.185, -0.03, 'COMMERCIAL', { th: 'ไฟฟ้าอุปกรณ์บริการผู้โดยสาร (ไฟห้องโดยสาร จอ น้ำ) ปกติเปิด · ปิดเพื่อลดภาระไฟ' }),
     ov('pb', 'bat1', -0.08, -0.03, 'BAT 1', { v: 0, th: 'แบตเตอรี่ 1: ปุ่มแรกของการเปิดเครื่อง ไฟ OFF ดับ = ต่อเข้าระบบ' }),
     ov('pb', 'bat2', 0.08, -0.03, 'BAT 2', { v: 0, th: 'แบตเตอรี่ 2' }),
     ov('pb', 'acEss', 0.28, -0.03, 'AC ESS FEED', { lg: [['FAULT', 'a', null], ['ALTN', 'w', 1]], v: 0, th: 'เลือกแหล่งจ่ายไฟบัส AC ESS: ปกติ (ไม่มีไฟ) หรือ ALTN' }),
@@ -81,68 +99,105 @@
     ov('pb', 'extPwr', 0.1, -0.11, 'EXT PWR', { lg: [['AVAIL', 'g', null], ['ON', 'b', 1]], v: 0, th: 'ไฟจากรถไฟฟ้าภาคพื้น ติด AVAIL เมื่อเสียบสาย (ในบทเรียนนี้ไม่มีรถไฟฟ้า ใช้ APU แทน)' }),
     ov('pb', 'gen2', 0.2, -0.11, 'GEN 2', { th: 'เครื่องปั่นไฟเครื่องยนต์ 2' }),
     ov('pb', 'idg2', 0.3, -0.11, 'IDG 2', { lg: [['FAULT', 'a', null], ['', 'w', null]], mom: 1, pos: MOM, v: 0, th: 'ปลดเฟืองขับเครื่องปั่นไฟ 2' }),
-    ov('pb', 'eb1', -0.3, -0.23, 'ENG 1 BLEED', { lab: 'ENG1 BLEED', th: 'ลมร้อนจากเครื่องยนต์ 1 ไปปรับอากาศ/กันน้ำแข็ง' }),
-    ov('pb', 'pack1', -0.22, -0.23, 'PACK 1', { th: 'เครื่องปรับอากาศชุด 1 ใช้ลมจาก bleed' }),
-    ov('pb', 'hotAir', -0.14, -0.23, 'HOT AIR', { th: 'ลมร้อนผสมปรับอุณหภูมิแต่ละโซน' }),
-    ov('pb', 'apuB', -0.06, -0.23, 'APU BLEED', { leg: 'on', v: 0, th: 'ลมจาก APU: ใช้หมุนสตาร์ตเครื่องยนต์และปรับอากาศบนพื้น' }),
-    { id: 'xbleed', p: 'ovh', k: 'kn', x: 0.03, y: -0.235, n: 'X BLEED', pos: ['SHUT', 'AUTO', 'OPEN'], v: 1, ang: [0.75, 0, -0.75], th: 'วาล์วเชื่อมท่อลมสองฝั่ง: AUTO = เปิดเองเมื่อใช้ลม APU' },
-    ov('pb', 'ram', 0.12, -0.23, 'RAM AIR', { lg: [['', 'w', null], ['ON', 'b', 1]], v: 0, th: 'เปิดช่องรับลมภายนอกเมื่อ pack เสียทั้งสอง (ใช้ต่ำกว่า 10,000 ft)' }),
-    ov('pb', 'pack2', 0.21, -0.23, 'PACK 2', { th: 'เครื่องปรับอากาศชุด 2' }),
-    ov('pb', 'eb2', 0.3, -0.23, 'ENG 2 BLEED', { lab: 'ENG2 BLEED', th: 'ลมร้อนจากเครื่องยนต์ 2' }),
+    ov('pb', 'eb1', -0.3, -0.225, 'ENG 1 BLEED', { lab: 'ENG1 BLEED', th: 'ลมร้อนจากเครื่องยนต์ 1 ไปปรับอากาศ/กันน้ำแข็ง' }),
+    ov('pb', 'pack1', -0.22, -0.225, 'PACK 1', { th: 'เครื่องปรับอากาศชุด 1 ใช้ลมจาก bleed' }),
+    ov('pb', 'hotAir', -0.14, -0.225, 'HOT AIR', { th: 'ลมร้อนผสมปรับอุณหภูมิแต่ละโซน' }),
+    ov('pb', 'apuB', -0.06, -0.225, 'APU BLEED', { leg: 'on', v: 0, th: 'ลมจาก APU: ใช้หมุนสตาร์ตเครื่องยนต์และปรับอากาศบนพื้น' }),
+    { id: 'xbleed', p: 'ovh', k: 'kn', x: 0.03, y: -0.232, n: 'X BLEED', pos: ['SHUT', 'AUTO', 'OPEN'], v: 1, ang: [0.75, 0, -0.75], th: 'วาล์วเชื่อมท่อลมสองฝั่ง: AUTO = เปิดเองเมื่อใช้ลม APU' },
+    ov('pb', 'ram', 0.12, -0.225, 'RAM AIR', { lg: [['', 'w', null], ['ON', 'b', 1]], v: 0, th: 'เปิดช่องรับลมภายนอกเมื่อ pack เสียทั้งสอง (ใช้ต่ำกว่า 10,000 ft)' }),
+    ov('pb', 'pack2', 0.21, -0.225, 'PACK 2', { th: 'เครื่องปรับอากาศชุด 2' }),
+    ov('pb', 'eb2', 0.3, -0.225, 'ENG 2 BLEED', { lab: 'ENG2 BLEED', th: 'ลมร้อนจากเครื่องยนต์ 2' }),
+    { id: 'packF', p: 'ovh', k: 'kn', x: -0.26, y: -0.312, n: 'PACK FLOW', pos: ['LO', 'NORM', 'HI'], v: 1, ang: [0.75, 0, -0.75], th: 'ปริมาณลมจาก pack: LO ประหยัดน้ำมันเมื่อผู้โดยสารน้อย · NORM ปกติ · HI เมื่ออากาศร้อนหรือไล่ควัน' },
+    { id: 'tCk', p: 'ovh', k: 'kn', x: -0.09, y: -0.312, n: 'COCKPIT TEMP', lab: 'COCKPIT', pos: ['18°', '21°', '24°', '27°', '30°'], v: 2, ang: [1.1, 0.55, 0, -0.55, -1.1], ls: 0.0082, lr: 0.034, snd: ['enc'], th: 'ตั้งอุณหภูมิห้องนักบิน 18–30 °C (กลาง = 24) ดูผลที่หน้า COND บนจอ SD' },
+    { id: 'tFw', p: 'ovh', k: 'kn', x: 0.08, y: -0.312, n: 'FWD CABIN TEMP', lab: 'FWD CABIN', pos: ['18°', '21°', '24°', '27°', '30°'], v: 2, ang: [1.1, 0.55, 0, -0.55, -1.1], ls: 0.0082, lr: 0.034, snd: ['enc'], th: 'ตั้งอุณหภูมิห้องโดยสารส่วนหน้า 18–30 °C (กลาง = 24) ดูผลที่หน้า COND บนจอ SD' },
+    { id: 'tAf', p: 'ovh', k: 'kn', x: 0.25, y: -0.312, n: 'AFT CABIN TEMP', lab: 'AFT CABIN', pos: ['18°', '21°', '24°', '27°', '30°'], v: 2, ang: [1.1, 0.55, 0, -0.55, -1.1], ls: 0.0082, lr: 0.034, snd: ['enc'], th: 'ตั้งอุณหภูมิห้องโดยสารส่วนท้าย 18–30 °C (กลาง = 24) ดูผลที่หน้า COND บนจอ SD' },
     /* right column: FLT CTL · APU · ANTI ICE · CABIN PRESS · SIGNS · INT LT · CARGO SMOKE · VENT · ENG MAN START */
-    ov('pb', 'elac2', 0.43, 0.405, 'ELAC 2', { th: 'คอมพิวเตอร์ elevator/aileron ตัวที่ 2' }),
-    ov('pb', 'sec2', 0.53, 0.405, 'SEC 2', { th: 'คอมพิวเตอร์ spoiler/elevator ตัวที่ 2' }),
-    ov('pb', 'sec3', 0.63, 0.405, 'SEC 3', { th: 'คอมพิวเตอร์ spoiler ตัวที่ 3' }),
-    ov('pb', 'fac2', 0.73, 0.405, 'FAC 2', { th: 'คอมพิวเตอร์ช่วยบินตัวที่ 2' }),
-    ov('pb', 'apuM', 0.48, 0.29, 'APU MASTER SW', { leg: 'on', v: 0, th: 'เปิดระบบ APU (เครื่องยนต์เล็กที่หาง) ประตูช่องลมเปิด แล้วจึงกด START' }),
-    ov('pb', 'apuS', 0.66, 0.29, 'APU START', { leg: 'start', pos: ['–', 'ON'], v: 0, th: 'สตาร์ต APU: ไฟ ON ระหว่างหมุน · AVAIL สีเขียว = พร้อมจ่ายไฟและลม' }),
-    ov('pb', 'wai', 0.43, 0.175, 'WING ANTI ICE', { lab: 'WING', lg: ONL, v: 0, th: 'ไล่น้ำแข็งที่ปีกด้วยลมร้อน ใช้ในเมฆเย็นจัด' }),
-    ov('pb', 'eai1', 0.53, 0.175, 'ENG 1 ANTI ICE', { lab: 'ENG 1', lg: ONL, v: 0, th: 'ไล่น้ำแข็งที่ปากทางเข้าเครื่องยนต์ 1' }),
-    ov('pb', 'eai2', 0.63, 0.175, 'ENG 2 ANTI ICE', { lab: 'ENG 2', lg: ONL, v: 0, th: 'ไล่น้ำแข็งที่ปากทางเข้าเครื่องยนต์ 2' }),
-    ov('pb', 'probe', 0.73, 0.175, 'PROBE / WINDOW HEAT', { lab: 'PROBE/WDW', lg: ONL, v: 0, th: 'อุ่นหัววัดความเร็วและกระจก (ปกติเปิดเองเมื่อเครื่องยนต์ติด)' }),
-    ov('pb', 'cpMode', 0.43, 0.06, 'CAB PRESS MODE SEL', { lab: 'MODE SEL', lg: [['FAULT', 'a', null], ['MAN', 'w', 1]], v: 0, th: 'ระบบปรับความดันห้องโดยสาร: AUTO (ไม่มีไฟ) หรือ MAN' }),
-    ov('pb', 'ditch', 0.53, 0.06, 'DITCHING', { lg: ONL, v: 0, th: 'ปิดช่องลมใต้ท้องทั้งหมด ใช้เมื่อต้องลงน้ำ' }),
-    { id: 'ldgElev', p: 'ovh', k: 'kn', x: 0.68, y: 0.06, n: 'LDG ELEV', pos: ['AUTO', 'MAN'], ang: [0.6, -0.6], th: 'ความสูงสนามปลายทาง: AUTO = ใช้ค่าจาก FMS' },
-    { id: 'seat', p: 'ovh', k: 'tg', x: 0.43, y: -0.05, n: 'SEAT BELTS', pos: ['OFF', 'ON'], th: 'ป้ายรัดเข็มขัดในห้องโดยสาร' },
-    { id: 'nosm', p: 'ovh', k: 'tg', x: 0.56, y: -0.05, n: 'NO SMOKING', pos: ['OFF', 'ON'], th: 'ป้ายห้ามสูบบุหรี่ / ห้ามใช้อุปกรณ์' },
-    { id: 'emerExit', p: 'ovh', k: 'tg', x: 0.69, y: -0.05, n: 'EMER EXIT LT', pos: ['OFF', 'ARM', 'ON'], v: 1, th: 'ไฟทางออกฉุกเฉิน: ARM = ติดเองเมื่อไฟดับ' },
-    { id: 'dome', p: 'ovh', k: 'tg', x: 0.45, y: -0.165, n: 'DOME', pos: ['OFF', 'DIM', 'BRT'], th: 'ไฟเพดานห้องนักบิน' },
-    { id: 'annLt', p: 'ovh', k: 'tg', x: 0.69, y: -0.165, n: 'ANN LT', pos: ['TEST', 'BRT', 'DIM'], v: 1, th: 'ความสว่างไฟปุ่ม · TEST = ทดสอบให้ไฟทุกดวงติด (ดูว่าหลอดขาดไหม)' },
-    ov('pb', 'cargoD', 0.435, -0.29, 'CARGO SMOKE DISCH', { lab: 'DISCH', lg: [['SMOKE', 'r', 'test'], ['DISCH', 'a', 1]], mom: 1, pos: MOM, v: 0, th: 'ฉีดสารดับเพลิงห้องสินค้าเมื่อมีควัน' }),
-    ov('pb', 'blower', 0.545, -0.29, 'VENT BLOWER', { lab: 'BLOWER', lg: [['FAULT', 'a', null], ['OVRD', 'w', 1]], v: 0, th: 'พัดลมระบายความร้อนอุปกรณ์อิเล็กทรอนิกส์' }),
-    ov('pb', 'extract', 0.605, -0.29, 'VENT EXTRACT', { lab: 'EXTRACT', lg: [['FAULT', 'a', null], ['OVRD', 'w', 1]], v: 0, th: 'พัดลมดูดอากาศร้อนออกจากช่องอุปกรณ์' }),
-    ov('pb', 'man1', 0.69, -0.29, 'ENG 1 MAN START', { lab: '1', lg: ONL, v: 0, th: 'เปิดวาล์วสตาร์ตเครื่องยนต์ 1 ด้วยมือ (สตาร์ตแบบ manual)' }),
-    ov('pb', 'man2', 0.75, -0.29, 'ENG 2 MAN START', { lab: '2', lg: ONL, v: 0, th: 'เปิดวาล์วสตาร์ตเครื่องยนต์ 2 ด้วยมือ' }),
+    ov('pb', 'elac2', 0.43, 0.401, 'ELAC 2', { th: 'คอมพิวเตอร์ elevator/aileron ตัวที่ 2' }),
+    ov('pb', 'sec2', 0.53, 0.401, 'SEC 2', { th: 'คอมพิวเตอร์ spoiler/elevator ตัวที่ 2' }),
+    ov('pb', 'sec3', 0.63, 0.401, 'SEC 3', { th: 'คอมพิวเตอร์ spoiler ตัวที่ 3' }),
+    ov('pb', 'fac2', 0.73, 0.401, 'FAC 2', { th: 'คอมพิวเตอร์ช่วยบินตัวที่ 2' }),
+    ov('pb', 'apuM', 0.48, 0.2985, 'APU MASTER SW', { leg: 'on', v: 0, th: 'เปิดระบบ APU (เครื่องยนต์เล็กที่หาง) ประตูช่องลมเปิด แล้วจึงกด START' }),
+    ov('pb', 'apuS', 0.66, 0.2985, 'APU START', { leg: 'start', pos: ['–', 'ON'], v: 0, th: 'สตาร์ต APU: ไฟ ON ระหว่างหมุน · AVAIL สีเขียว = พร้อมจ่ายไฟและลม' }),
+    ov('pb', 'wai', 0.43, 0.196, 'WING ANTI ICE', { lab: 'WING', lg: ONL, v: 0, th: 'ไล่น้ำแข็งที่ปีกด้วยลมร้อน ใช้ในเมฆเย็นจัด' }),
+    ov('pb', 'eai1', 0.53, 0.196, 'ENG 1 ANTI ICE', { lab: 'ENG 1', lg: ONL, v: 0, th: 'ไล่น้ำแข็งที่ปากทางเข้าเครื่องยนต์ 1' }),
+    ov('pb', 'eai2', 0.63, 0.196, 'ENG 2 ANTI ICE', { lab: 'ENG 2', lg: ONL, v: 0, th: 'ไล่น้ำแข็งที่ปากทางเข้าเครื่องยนต์ 2' }),
+    ov('pb', 'probe', 0.73, 0.196, 'PROBE / WINDOW HEAT', { lab: 'PROBE/WDW', lg: ONL, v: 0, th: 'อุ่นหัววัดความเร็วและกระจก (ปกติเปิดเองเมื่อเครื่องยนต์ติด)' }),
+    ov('pb', 'cpMode', 0.43, 0.0935, 'CAB PRESS MODE SEL', { lab: 'MODE SEL', lg: [['FAULT', 'a', null], ['MAN', 'w', 1]], v: 0, th: 'ระบบปรับความดันห้องโดยสาร: AUTO (ไม่มีไฟ) หรือ MAN' }),
+    { id: 'manVS', p: 'ovh', k: 'tg', x: 0.51, y: 0.0905, n: 'MAN V/S CTL', lab: 'MAN V/S', pos: ['DN', '·', 'UP'], v: 1, th: 'คุมความดันห้องโดยสารด้วยมือเมื่อ MODE SEL = MAN: UP = ความสูงห้องโดยสารเพิ่ม · DN = ลด · ปล่อยไว้กลาง' },
+    ov('pb', 'ditch', 0.62, 0.0935, 'DITCHING', { lg: ONL, v: 0, th: 'ปิดช่องลมใต้ท้องทั้งหมด ใช้เมื่อต้องลงน้ำ' }),
+    { id: 'ldgElev', p: 'ovh', k: 'kn', x: 0.725, y: 0.0905, n: 'LDG ELEV', pos: ['AUTO', 'MAN'], ang: [0.6, -0.6], th: 'ความสูงสนามปลายทาง: AUTO = ใช้ค่าจาก FMS' },
+    { id: 'seat', p: 'ovh', k: 'tg', x: 0.445, y: -0.012, n: 'SEAT BELTS', pos: ['OFF', 'ON'], th: 'ป้ายรัดเข็มขัดในห้องโดยสาร' },
+    { id: 'nosm', p: 'ovh', k: 'tg', x: 0.58, y: -0.012, n: 'NO SMOKING', pos: ['OFF', 'ON'], th: 'ป้ายห้ามสูบบุหรี่ / ห้ามใช้อุปกรณ์' },
+    { id: 'emerExit', p: 'ovh', k: 'tg', x: 0.715, y: -0.012, n: 'EMER EXIT LT', pos: ['OFF', 'ARM', 'ON'], v: 1, th: 'ไฟทางออกฉุกเฉิน: ARM = ติดเองเมื่อไฟดับ' },
+    { id: 'ovInt', p: 'ovh', k: 'kn', x: 0.432, y: -0.1145, n: 'OVHD INTEG LT', lab: 'OVHD INTEG', pos: ['OFF', 'DIM', 'BRT'], v: 2, ang: [0.75, 0, -0.75], th: 'ความสว่างตัวหนังสือบนแผงเพดาน' },
+    { id: 'readLt', p: 'ovh', k: 'kn', x: 0.512, y: -0.1145, n: 'READING LT', lab: 'READING', pos: ['OFF', 'DIM', 'BRT'], ang: [0.75, 0, -0.75], th: 'ไฟอ่านเอกสารเหนือที่นั่งนักบิน' },
+    { id: 'cmpLt', p: 'ovh', k: 'tg', x: 0.59, y: -0.1145, n: 'STBY COMPASS LT', lab: 'STBY COMP', pos: ['OFF', 'ON'], th: 'ไฟเข็มทิศสำรองกลางกระจกหน้า' },
+    { id: 'dome', p: 'ovh', k: 'tg', x: 0.668, y: -0.1145, n: 'DOME', pos: ['OFF', 'DIM', 'BRT'], th: 'ไฟเพดานห้องนักบิน' },
+    { id: 'annLt', p: 'ovh', k: 'tg', x: 0.738, y: -0.1145, n: 'ANN LT', pos: ['TEST', 'BRT', 'DIM'], v: 1, th: 'ความสว่างไฟปุ่ม · TEST = ทดสอบให้ไฟทุกดวงติด (ดูว่าหลอดขาดไหม)' },
+    ov('pb', 'cargoD', 0.425, -0.214, 'CARGO SMOKE FWD DISCH', { lab: 'FWD', lg: [['SMOKE', 'r', 'testC'], ['DISCH', 'a', 1]], mom: 1, pos: MOM, v: 0, th: 'ฉีดสารดับเพลิงห้องสินค้าหน้าเมื่อมีควัน' }),
+    ov('pb', 'cargoA', 0.483, -0.214, 'CARGO SMOKE AFT DISCH', { lab: 'AFT', lg: [['SMOKE', 'r', 'testC'], ['DISCH', 'a', 1]], mom: 1, pos: MOM, v: 0, th: 'ฉีดสารดับเพลิงห้องสินค้าหลังเมื่อมีควัน' }),
+    ov('pb', 'fTestC', 0.536, -0.214, 'CARGO SMOKE TEST', { lab: 'TEST', nolab: 1, sm: 0.7, lg: [['TEST', 'w', 'cap'], ['', 'w', null]], mom: 1, pos: MOM, v: 0, th: 'ทดสอบระบบตรวจจับควันห้องสินค้า: ไฟ SMOKE ติดขณะกด' }),
+    ov('pb', 'blower', 0.608, -0.214, 'VENT BLOWER', { lab: 'BLOWER', lg: [['FAULT', 'a', null], ['OVRD', 'w', 1]], v: 0, th: 'พัดลมระบายความร้อนอุปกรณ์อิเล็กทรอนิกส์' }),
+    ov('pb', 'extract', 0.68, -0.214, 'VENT EXTRACT', { lab: 'EXTRACT', lg: [['FAULT', 'a', null], ['OVRD', 'w', 1]], v: 0, th: 'พัดลมดูดอากาศร้อนออกจากช่องอุปกรณ์' }),
+    ov('pb', 'cabFan', 0.752, -0.214, 'CAB FANS', { th: 'พัดลมหมุนเวียนอากาศในห้องโดยสาร ปกติเปิด (ไม่มีไฟ)' }),
+    ov('pb', 'man1', 0.445, -0.3165, 'ENG 1 MAN START', { lab: '1', lg: ONL, v: 0, th: 'เปิดวาล์วสตาร์ตเครื่องยนต์ 1 ด้วยมือ (สตาร์ตแบบ manual)' }),
+    ov('pb', 'man2', 0.52, -0.3165, 'ENG 2 MAN START', { lab: '2', lg: ONL, v: 0, th: 'เปิดวาล์วสตาร์ตเครื่องยนต์ 2 ด้วยมือ' }),
+    ov('pb', 'cgIsol', 0.645, -0.3165, 'CARGO HEAT AFT ISOL VALVE', { lab: 'AFT ISOL', th: 'วาล์วกั้นลมระบายห้องสินค้าหลัง ปิดเองเมื่อพบควัน' }),
+    ov('pb', 'cgHot', 0.735, -0.3165, 'CARGO HEAT HOT AIR', { lab: 'HOT AIR', th: 'ลมร้อนอุ่นห้องสินค้าหลัง (ใช้เมื่อมีสัตว์มีชีวิต)' }),
     /* EXT LT across the forward edge */
-    { id: 'strobe', p: 'ovh', k: 'tg', x: -0.7, y: -0.425, n: 'STROBE', pos: ['OFF', 'AUTO', 'ON'], th: 'ไฟกะพริบขาวปลายปีก เปิดเมื่อเข้ารันเวย์' },
-    { id: 'beacon', p: 'ovh', k: 'tg', x: -0.52, y: -0.425, n: 'BEACON', pos: ['OFF', 'ON'], th: 'ไฟกะพริบแดงบน/ล่างลำตัว เปิดก่อนสตาร์ตเครื่องยนต์ = เตือนคนภาคพื้น' },
-    { id: 'wing', p: 'ovh', k: 'tg', x: -0.36, y: -0.425, n: 'WING', pos: ['OFF', 'ON'], th: 'ไฟส่องปีกดูน้ำแข็ง' },
-    { id: 'nav', p: 'ovh', k: 'tg', x: -0.2, y: -0.425, n: 'NAV & LOGO', pos: ['OFF', 'ON'], th: 'ไฟนำร่องแดง/เขียว/ขาว และไฟส่องโลโก้ที่หาง' },
-    { id: 'rwy', p: 'ovh', k: 'tg', x: 0.14, y: -0.425, n: 'RWY TURN OFF', pos: ['OFF', 'ON'], th: 'ไฟส่องทางเลี้ยวออกจากรันเวย์' },
-    { id: 'land', p: 'ovh', k: 'tg', x: 0.31, y: -0.425, n: 'LAND', pos: ['OFF', 'ON'], th: 'ไฟลงจอด (ทั้งสองข้าง) เปิดตอนวิ่งขึ้นและลงจอด' },
-    { id: 'nose', p: 'ovh', k: 'tg', x: 0.48, y: -0.425, n: 'NOSE', pos: ['OFF', 'TAXI', 'T.O'], th: 'ไฟล้อหน้า: TAXI ตอนแท็กซี่ · T.O ตอนวิ่งขึ้น' },
-    { id: 'logo', p: 'ovh', k: 'tg', x: 0.65, y: -0.425, n: 'LOGO', pos: ['OFF', 'ON'], th: 'ไฟส่องโลโก้ที่หาง (บางลำแยกสวิตช์)' }
+    { id: 'strobe', p: 'ovh', k: 'tg', x: -0.5, y: -0.425, n: 'STROBE', pos: ['OFF', 'AUTO', 'ON'], th: 'ไฟกะพริบขาวปลายปีก เปิดเมื่อเข้ารันเวย์' },
+    { id: 'beacon', p: 'ovh', k: 'tg', x: -0.365, y: -0.425, n: 'BEACON', pos: ['OFF', 'ON'], th: 'ไฟกะพริบแดงบน/ล่างลำตัว เปิดก่อนสตาร์ตเครื่องยนต์ = เตือนคนภาคพื้น' },
+    { id: 'wing', p: 'ovh', k: 'tg', x: -0.235, y: -0.425, n: 'WING', pos: ['OFF', 'ON'], th: 'ไฟส่องปีกดูน้ำแข็ง' },
+    { id: 'nav', p: 'ovh', k: 'tg', x: -0.1, y: -0.425, n: 'NAV & LOGO', pos: ['OFF', '1', '2'], th: 'ไฟนำร่องแดง/เขียว/ขาว และไฟส่องโลโก้ที่หาง · 1 และ 2 = หลอดชุดที่ 1 / 2 (สำรองกัน)' },
+    { id: 'rwy', p: 'ovh', k: 'tg', x: 0.035, y: -0.425, n: 'RWY TURN OFF', pos: ['OFF', 'ON'], th: 'ไฟส่องทางเลี้ยวออกจากรันเวย์' },
+    { id: 'land', p: 'ovh', k: 'tg', x: 0.17, y: -0.425, n: 'LAND L', pos: ['RETR', 'OFF', 'ON'], v: 1, th: 'ไฟลงจอดข้างซ้าย: RETRACT = พับเก็บ · ON = กางและติด เปิดตอนวิ่งขึ้นและลงจอด' },
+    { id: 'landR', p: 'ovh', k: 'tg', x: 0.305, y: -0.425, n: 'LAND R', pos: ['RETR', 'OFF', 'ON'], v: 1, th: 'ไฟลงจอดข้างขวา: RETRACT = พับเก็บ · ON = กางและติด เปิดตอนวิ่งขึ้นและลงจอด' },
+    { id: 'nose', p: 'ovh', k: 'tg', x: 0.44, y: -0.425, n: 'NOSE', pos: ['OFF', 'TAXI', 'T.O'], th: 'ไฟล้อหน้า: TAXI ตอนแท็กซี่ · T.O ตอนวิ่งขึ้น' }
   ];
   const OVH_SECT = [
-    ['ovh', -0.79, 0.27, -0.37, 0.461, 'ADIRS'], ['ovh', -0.79, 0.155, -0.37, 0.255, 'FLT CTL'],
-    ['ovh', -0.79, 0.035, -0.62, 0.14, 'EVAC', 0.012], ['ovh', -0.6, 0.035, -0.37, 0.14, 'EMER ELEC', 0.013],
-    ['ovh', -0.79, -0.085, -0.37, 0.02, 'GPWS'], ['ovh', -0.79, -0.205, -0.62, -0.1, 'RCDR', 0.012], ['ovh', -0.6, -0.205, -0.37, -0.1, 'OXYGEN', 0.013],
-    ['ovh', -0.79, -0.345, -0.6, -0.22, 'CALLS', 0.012], ['ovh', -0.58, -0.345, -0.37, -0.22, 'WIPER', 0.013],
-    ['ovh', -0.35, 0.295, 0.37, 0.461, 'FIRE'], ['ovh', -0.35, 0.18, 0.35, 0.285, 'HYD'], ['ovh', -0.35, 0.025, 0.35, 0.17, 'FUEL'],
-    ['ovh', -0.35, -0.15, 0.35, 0.015, 'ELEC'], ['ovh', -0.35, -0.285, 0.35, -0.16, 'AIR COND'],
-    ['ovh', 0.39, 0.37, 0.79, 0.461, 'FLT CTL'], ['ovh', 0.39, 0.255, 0.79, 0.36, 'APU'], ['ovh', 0.39, 0.14, 0.79, 0.245, 'ANTI ICE'],
-    ['ovh', 0.39, 0.02, 0.79, 0.13, 'CABIN PRESS'], ['ovh', 0.39, -0.095, 0.79, 0.015, 'SIGNS'], ['ovh', 0.39, -0.215, 0.79, -0.105, 'INT LT'],
-    ['ovh', 0.39, -0.345, 0.49, -0.225, 'CARGO SMOKE', 0.0095], ['ovh', 0.505, -0.345, 0.645, -0.225, 'VENT', 0.012], ['ovh', 0.655, -0.345, 0.79, -0.225, 'ENG MAN START', 0.0095],
-    ['ovh', -0.79, -0.47, 0.79, -0.36, 'EXT LT']
+    ['ovh', -0.79, 0.212, -0.37, 0.461, 'ADIRS'],
+    ['ovh', -0.79, 0.096, -0.37, 0.2, 'FLT CTL'],
+    ['ovh', -0.79, -0.018, -0.562, 0.086, 'EVAC', 0.012],
+    ['ovh', -0.552, -0.018, -0.37, 0.086, 'EMER ELEC', 0.013],
+    ['ovh', -0.79, -0.132, -0.37, -0.028, 'GPWS'],
+    ['ovh', -0.79, -0.246, -0.562, -0.142, 'RCDR', 0.012],
+    ['ovh', -0.552, -0.246, -0.37, -0.142, 'OXYGEN', 0.013],
+    ['ovh', -0.79, -0.353, -0.37, -0.256, 'CALLS', 0.013],
+    ['ovh', -0.35, 0.295, 0.35, 0.461, 'FIRE'],
+    ['ovh', -0.35, 0.18, 0.35, 0.285, 'HYD'],
+    ['ovh', -0.35, 0.025, 0.35, 0.17, 'FUEL'],
+    ['ovh', -0.35, -0.15, 0.35, 0.015, 'ELEC'],
+    ['ovh', -0.35, -0.353, 0.35, -0.16, 'AIR COND'],
+    ['ovh', 0.39, 0.3685, 0.79, 0.461, 'FLT CTL'],
+    ['ovh', 0.39, 0.266, 0.79, 0.3585, 'APU'],
+    ['ovh', 0.39, 0.1635, 0.79, 0.256, 'ANTI ICE'],
+    ['ovh', 0.39, 0.061, 0.79, 0.1535, 'CABIN PRESS'],
+    ['ovh', 0.39, -0.0415, 0.79, 0.051, 'SIGNS'],
+    ['ovh', 0.39, -0.144, 0.79, -0.0515, 'INT LT'],
+    ['ovh', 0.39, -0.2465, 0.562, -0.154, 'CARGO SMOKE', 0.012],
+    ['ovh', 0.572, -0.2465, 0.79, -0.154, 'VENT', 0.012],
+    ['ovh', 0.39, -0.349, 0.575, -0.2565, 'ENG MAN START', 0.012],
+    ['ovh', 0.585, -0.349, 0.79, -0.2565, 'CARGO HEAT', 0.012],
+    ['ovh', -0.79, -0.47, -0.585, -0.363, 'WIPER', 0.013],
+    ['ovh', -0.575, -0.47, 0.575, -0.363, 'EXT LT'],
+    ['ovh', 0.585, -0.47, 0.79, -0.363, 'WIPER', 0.013],
+    ['ovh2', -0.63, -0.115, -0.37, 0.115, 'RMP 3 · ACP 3', 0.013],
+    ['ovh2', -0.355, 0.005, -0.125, 0.115, 'HYD LEAK MEAS VALVES', 0.012],
+    ['ovh2', -0.355, -0.115, -0.245, -0.005, 'BLUE PUMP', 0.012],
+    ['ovh2', -0.235, -0.115, -0.125, -0.005, 'OXYGEN', 0.012],
+    ['ovh2', -0.11, 0.005, 0.09, 0.115, 'FADEC GND PWR', 0.012],
+    ['ovh2', -0.11, -0.115, 0.09, -0.005, 'APU AUTO EXTING', 0.012],
+    ['ovh2', 0.105, -0.115, 0.3, 0.115, 'SVCE', 0.012],
+    ['ovh2', 0.315, -0.115, 0.63, 0.115, 'LIGHT · AUDIO', 0.012]
   ];
   /* extra lettering on the overhead: text, x, y, size */
   const OVH_TXT = [['L TK', -0.28, 0.139, 0.0125], ['CTR TK', -0.12, 0.139, 0.0125], ['R TK', 0.28, 0.139, 0.0125],
-    ['ENG 1', -0.2, 0.44, 0.013], ['APU', 0, 0.44, 0.013], ['ENG 2', 0.2, 0.44, 0.013]];
+    ['ENG 1', -0.24, 0.436, 0.013], ['APU', -0.028, 0.436, 0.013], ['ENG 2', 0.235, 0.436, 0.013], ['BAT 1  V  BAT 2', 0, -0.008, 0.0085]];
   /* ---------- glareshield: FCU push buttons (small, labels painted with the FCU face) and the outboard
      warning panels each side: MASTER WARN / MASTER CAUT / AUTO LAND / CHRONO / SIDE STICK PRIORITY ---------- */
   const BAR = [['', 'w', null], ['━━━', 'g', 1]], FPB = ['fcuPb', 'fcuPb'], GPB = ['gsPb', 'gsPb'];
   const fpb = (id, x, n, lab, th, e) => Object.assign({ id, p: 'fcu', k: 'pb', x, y: -0.03, n, lab, sm: 0.62, nolab: 1, lg: BAR, snd: FPB, th }, e || {});
-  const MC_WATCH = ['elac1', 'elac2', 'sec1', 'sec2', 'sec3', 'fac1', 'fac2', 'gSys', 'crewOx', 'hG', 'hY2', 'gen1', 'gen2', 'busTie', 'galy', 'eb1', 'eb2', 'irp1', 'irp2', 'irp3'];   // OFF on any of these = MASTER CAUT
+  const MC_WATCH = ['elac1', 'elac2', 'sec1', 'sec2', 'sec3', 'fac1', 'fac2', 'gSys', 'crewOx', 'hG', 'hY2', 'gen1', 'gen2', 'busTie', 'galy', 'comm', 'adr1', 'adr2', 'adr3', 'cabFan', 'eb1', 'eb2', 'irp1', 'irp2', 'irp3'];   // OFF on any of these = MASTER CAUT
   const GLARE = [
     fpb('spdMach', -0.41, 'SPD/MACH', 'SPD MACH', 'สลับหน้าต่างความเร็วระหว่างนอต (SPD) กับมัค (MACH)', { lg: [['', 'w', null], ['', 'w', null]], mom: 1, pos: MOM }),
     fpb('hdgTrk', -0.225, 'HDG-V/S / TRK-FPA', 'HDG V/S', 'สลับการบินตามหัวเครื่อง/อัตราไต่ (HDG-V/S) กับเส้นทางพื้น/มุมไต่ (TRK-FPA)', { lg: [['', 'w', null], ['', 'w', null]] }),
@@ -218,8 +273,28 @@
     { id: 'rmpK2', p: 'ped3', k: 'kn', x: -0.055, y: -0.006, n: 'RMP 2 STBY FREQ', pos: RMP_F, v: 1, ang: RMP_F.map((x, i) => 1.2 - i * 0.3), sm: 0.55, nolab: 1, snd: ['enc'], th: 'หมุนตั้งความถี่ STBY ของวิทยุชุดที่ 2' },
     ...[['VHF1', 'VHF 1'], ['VHF2', 'VHF 2'], ['VHF3', 'VHF 3'], ['HF1', 'HF 1'], ['INT', 'INT'], ['CAB', 'CAB']].map(([lab, n], i) => ({ id: 'acp2' + lab, p: 'ped3', k: 'pb', x: -0.205 + i * 0.034, y: -0.06, n: 'ACP 2 ' + n, lab, sm: 0.5, nolab: 1, v: lab === 'VHF2' ? 1 : 0, lg: [[lab.slice(0, 3), 'w', 'cap'], ['━━', 'g', 1]], snd: ['rmpKey', 'rmpKey'], th: 'แผงเสียงชุดที่ 2: เปิดฟัง ' + n + ' ทางหูฟังฝั่งนักบินผู้ช่วย' }))
   ];
+  /* aft overhead (over the seats): third radio / audio set and the maintenance panel */
+  const o2 = (id, x, y, n, e) => Object.assign(ov('pb', id, x, y, n, e), { p: 'ovh2' });
+  const PUSH = { lg: [['', 'w', null], ['', 'w', null]], mom: 1, pos: MOM, v: 0 };
+  const OVH2 = [
+    { id: 'rmpXfr3', p: 'ovh2', k: 'pb', x: -0.555, y: 0.0, n: 'RMP 3 TRANSFER', lab: '⇄', sm: 0.7, nolab: 1, lg: [['⇄', 'w', 'cap'], ['', 'w', null]], mom: 1, pos: MOM, snd: ['rmpKey', 'rmpKey'], th: 'สลับความถี่ ACTIVE กับ STBY ของวิทยุชุดที่ 3 (สำรอง)' },
+    { id: 'rmpK3', p: 'ovh2', k: 'kn', x: -0.44, y: 0.0, n: 'RMP 3 STBY FREQ', pos: RMP_F, v: 3, ang: RMP_F.map((x, i) => 1.2 - i * 0.3), sm: 0.8, nolab: 1, snd: ['enc'], th: 'หมุนตั้งความถี่ STBY ของวิทยุชุดที่ 3' },
+    ...[['VHF1', 'VHF 1'], ['VHF2', 'VHF 2'], ['VHF3', 'VHF 3'], ['HF1', 'HF 1'], ['INT', 'INT'], ['CAB', 'CAB']].map(([lab, n], i) => ({ id: 'acp3' + lab, p: 'ovh2', k: 'pb', x: -0.6 + i * 0.04, y: -0.075, n: 'ACP 3 ' + n, lab, sm: 0.65, nolab: 1, v: lab === 'VHF3' ? 1 : 0, lg: [[lab, 'w', 'cap'], ['━━', 'g', 1]], snd: ['rmpKey', 'rmpKey'], th: 'แผงเสียงชุดที่ 3 (ผู้สังเกตการณ์): เปิดฟัง ' + n })),
+    ...['G', 'B', 'Y'].map((c, i) => o2('leak' + c, -0.31 + i * 0.07, 0.055, 'LEAK MEASUREMENT ' + c, { lab: c, th: 'วาล์ววัดการรั่วของไฮดรอลิกระบบ ' + ['เขียว', 'น้ำเงิน', 'เหลือง'][i] + ' ช่างใช้บนพื้นเท่านั้น ปกติไม่มีไฟ' })),
+    o2('bluOvrd', -0.3, -0.065, 'BLUE PUMP OVRD', { lab: 'OVRD', lg: [['', 'w', null], ['ON', 'w', 1]], v: 0, th: 'บังคับให้ปั๊มไฟฟ้าระบบน้ำเงินทำงานบนพื้นโดยไม่ต้องติดเครื่องยนต์' }),
+    o2('oxTmr', -0.18, -0.065, 'OXYGEN TMR RESET', Object.assign({ lab: 'TMR RESET', th: 'รีเซ็ตตัวจับเวลาหลังหน้ากากออกซิเจนผู้โดยสารถูกปล่อย (งานช่าง)' }, PUSH)),
+    o2('fad1', -0.055, 0.055, 'FADEC 1 GND PWR', { lab: '1', lg: ONL, v: 0, th: 'จ่ายไฟให้คอมพิวเตอร์เครื่องยนต์ 1 (FADEC) บนพื้นขณะเครื่องดับ เพื่อการซ่อมบำรุง' }),
+    o2('fad2', 0.035, 0.055, 'FADEC 2 GND PWR', { lab: '2', lg: ONL, v: 0, th: 'จ่ายไฟให้คอมพิวเตอร์เครื่องยนต์ 2 (FADEC) บนพื้น' }),
+    o2('apuExT', -0.055, -0.065, 'APU AUTO EXTING TEST', Object.assign({ lab: 'TEST', th: 'ทดสอบระบบดับเพลิง APU อัตโนมัติ (ทำงานเองเมื่ออยู่บนพื้น)' }, PUSH)),
+    o2('apuExR', 0.035, -0.065, 'APU AUTO EXTING RESET', Object.assign({ lab: 'RESET', th: 'รีเซ็ตหลังทดสอบระบบดับเพลิง APU อัตโนมัติ' }, PUSH)),
+    o2('svce', 0.2, 0.055, 'SVCE INT OVRD', { lab: 'INT OVRD', lg: [['', 'w', null], ['OVRD', 'w', 1]], v: 0, th: 'เปิดระบบพูดคุยกับช่างที่ช่องเสียบรอบตัวเครื่องแม้ล้อยังไม่กดน้ำหนัก' }),
+    { id: 'avLt', p: 'ovh2', k: 'tg', x: 0.19, y: -0.068, n: 'AVIONICS COMPT LT', lab: 'AVIONICS LT', pos: ['OFF', 'AUTO', 'ON'], v: 1, th: 'ไฟในห้องอุปกรณ์อิเล็กทรอนิกส์ใต้พื้น: AUTO = ติดเมื่อเปิดประตู' },
+    { id: 'spk3', p: 'ovh2', k: 'kn', x: 0.4, y: 0.045, n: 'LOUD SPEAKER', pos: ['OFF', 'MID', 'MAX'], ang: [0.75, 0, -0.75], th: 'ความดังลำโพงของที่นั่งผู้สังเกตการณ์' },
+    { id: 'read3', p: 'ovh2', k: 'kn', x: 0.54, y: 0.045, n: 'OBS READING LT', pos: ['OFF', 'DIM', 'BRT'], ang: [0.75, 0, -0.75], th: 'ไฟอ่านเอกสารของที่นั่งผู้สังเกตการณ์' },
+    { id: 'acp3K', p: 'ovh2', k: 'tg', x: 0.46, y: -0.068, n: 'AUDIO SWITCHING', pos: ['CAPT 3', 'NORM', 'F/O 3'], v: 1, th: 'ย้ายนักบินฝั่งที่แผงเสียงเสียมาใช้ ACP 3 · ปกติ NORM' }
+  ];
   const CTL = [
-    ...OVH, ...GLARE, ...ECP, ...EFIS, ...PED2, ...EXTRA,
+    ...OVH, ...OVH2, ...GLARE, ...ECP, ...EFIS, ...PED2, ...EXTRA,
     { id: 'spd', p: 'fcu', k: 'fk', x: -0.33, y: -0.028, n: 'FCU SPD', pos: ['managed', 'selected'] },
     { id: 'hdg', p: 'fcu', k: 'fk', x: -0.12, y: -0.028, n: 'FCU HDG', pos: ['managed', 'selected'] },
     { id: 'alt', p: 'fcu', k: 'fk', x: 0.12, y: -0.028, n: 'FCU ALT', pos: ['100', '5000', '10000', '15000'] },
@@ -243,8 +318,8 @@
   const BRK_TH = 'กดค้างเพื่อเบรกล้อข้างนี้ (toe brake) เบรกข้างเดียวหัวเครื่องจะหันไปข้างนั้น · ใช้ปุ่ม "เบรก" ใต้ภาพเพื่อเบรกพร้อมกันสองข้าง';
   const TIL_TH = 'พวงมาลัยเลี้ยวล้อหน้า (tiller): ลากซ้ายขวา ปล่อยแล้วคืนกลาง · เลี้ยวได้ถึง 75° ที่ความเร็วต่ำ · ต้องติดเครื่องยนต์และ N/W STRG = ON';
   const OXY_TH = 'กล่องหน้ากากออกซิเจนนักบิน: แตะเพื่อดึงหน้ากากออกมา แตะอีกครั้งเพื่อเก็บ · ใช้เมื่อความดันห้องนักบินลดหรือมีควัน';
-  const TIPS = { pedL: ['RUDDER PEDAL ซ้าย', PED_TH], pedR: ['RUDDER PEDAL ขวา', PED_TH], brkL: ['TOE BRAKE ซ้าย', BRK_TH], brkR: ['TOE BRAKE ขวา', BRK_TH], tillerL: ['TILLER (CAPT)', TIL_TH], tillerR: ['TILLER (F/O)', TIL_TH], oxyL: ['OXYGEN MASK (CAPT)', OXY_TH], oxyR: ['OXYGEN MASK (F/O)', OXY_TH], compass: ['STANDBY COMPASS', 'เข็มทิศแม่เหล็กสำรอง ใช้เมื่อจอบอกทิศเสียทั้งหมด · ตัวเลขคือทิศของหัวเครื่อง'], du0:[DU_N[0], 'แตะเพื่อดูจอใหญ่'], du1: [DU_N[1], 'แตะเพื่อดูจอใหญ่'], du2: [DU_N[2], 'แตะเพื่อดูจอใหญ่'], du3: [DU_N[3], 'แตะเพื่อดูจอใหญ่'], du4: [DU_N[4], 'แตะเพื่อดูจอใหญ่'], du5: [DU_N[5], 'แตะเพื่อดูจอใหญ่'], stkL: ['SIDESTICK (CAPT)', 'คันบังคับข้างตัว ลากขึ้นลงซ้ายขวาเพื่อดูการทำงาน ปล่อยแล้วสปริงคืนกลาง · ตอนวิ่งขึ้นดึงกลับที่ VR เพื่อเงยหัว'], stkR: ['SIDESTICK (F/O)', 'คันบังคับข้างตัวของนักบินผู้ช่วย'] };
-  const CTL_BY = {}; CTL.forEach((d) => { CTL_BY[d.id] = d; });
+  const TIPS = { ipad: ['iPad (EFB)', 'Electronic Flight Bag: แตะเพื่อกรอก INIT + PERF ให้ครบ หรือแตะปุ่มล่างเพื่อจัดเครื่องให้พร้อมวิ่งขึ้น'], pedL: ['RUDDER PEDAL ซ้าย', PED_TH], pedR: ['RUDDER PEDAL ขวา', PED_TH], brkL: ['TOE BRAKE ซ้าย', BRK_TH], brkR: ['TOE BRAKE ขวา', BRK_TH], tillerL: ['TILLER (CAPT)', TIL_TH], tillerR: ['TILLER (F/O)', TIL_TH], oxyL: ['OXYGEN MASK (CAPT)', OXY_TH], oxyR: ['OXYGEN MASK (F/O)', OXY_TH], compass: ['STANDBY COMPASS', 'เข็มทิศแม่เหล็กสำรอง ใช้เมื่อจอบอกทิศเสียทั้งหมด · ตัวเลขคือทิศของหัวเครื่อง'], du0:[DU_N[0], 'แตะเพื่อดูจอใหญ่'], du1: [DU_N[1], 'แตะเพื่อดูจอใหญ่'], du2: [DU_N[2], 'แตะเพื่อดูจอใหญ่'], du3: [DU_N[3], 'แตะเพื่อดูจอใหญ่'], du4: [DU_N[4], 'แตะเพื่อดูจอใหญ่'], du5: [DU_N[5], 'แตะเพื่อดูจอใหญ่'], stkL: ['SIDESTICK (CAPT)', 'คันบังคับข้างตัว ลากขึ้นลงซ้ายขวาเพื่อดูการทำงาน ปล่อยแล้วสปริงคืนกลาง · ตอนวิ่งขึ้นดึงกลับที่ VR เพื่อเงยหัว'], stkR: ['SIDESTICK (F/O)', 'คันบังคับข้างตัวของนักบินผู้ช่วย'] };
+  const CTL_BY = {}; CTL.forEach((d) => { if (!d.pos) d.pos = ['OFF', 'ON']; CTL_BY[d.id] = d; });   // plain on / off keys need no position list of their own
   /* section boxes painted on the panels: panel, x0, y0, x1, y1, title */
   const SECT = [
     ...OVH_SECT,
@@ -254,7 +329,7 @@
   /* ---------- the flow: need = [control, value] pairs, wait = extra condition (systems spooling) ---------- */
   const STEPS = [
     { t: 'Cold & Dark', d: 'เครื่องจอดอยู่โดยไม่มีไฟฟ้าเลย จอทุกจอดับ ห้องนักบินแบบนี้เรียกว่า cold & dark เราจะเตรียมเครื่องตามลำดับ (flow) จนถึงวิ่งขึ้น กด “ถัดไป” เพื่อเริ่ม', need: [], cam: 'home' },
-    { t: 'BAT 1 + BAT 2 → ON', d: 'แผง ELEC บนเพดาน (overhead) กดปุ่ม BAT 1 และ BAT 2 ให้ไฟ OFF ดับ แบตเตอรี่จ่ายไฟ DC ได้ แต่จะติดแค่จอ E/WD ตรงกลาง จออื่นต้องรอไฟ AC', need: [['bat1', 1], ['bat2', 1]] },
+    { t: 'BAT 1 + BAT 2 → ON', d: 'แผง ELEC บนเพดาน (overhead) ดูช่องโวลต์ระหว่างปุ่ม BAT ก่อน ต้องเกิน 25.5 V แล้วกดปุ่ม BAT 1 และ BAT 2 ให้ไฟ OFF ดับ แบตเตอรี่จ่ายไฟ DC ได้ แต่จะติดแค่จอ E/WD ตรงกลาง จออื่นต้องรอไฟ AC', need: [['bat1', 1], ['bat2', 1]] },
     { t: 'APU MASTER SW → START', d: 'แผง APU กด MASTER SW (ไฟ ON สีฟ้า) แล้วกด START รอรอบ APU ขึ้นถึง ~95% จนขึ้น AVAIL สีเขียว เครื่องปั่นไฟของ APU จ่ายไฟ AC จอทั้ง 6 จอจะบูต (SELF TEST)', need: [['apuM', 1], ['apuS', 1]], wait: (S) => S.apuAv, w: 'รอ APU AVAIL…' },
     { t: 'ADIRS 1 · 2 · 3 → NAV', d: 'บิดสวิตช์ IR ทั้งสามไปที่ NAV ระบบนำร่องเฉื่อยต้องอยู่นิ่งเพื่อจัดแนว (align) ของจริงใช้ราว 7–10 นาที ที่นี่ย่อเหลือ 12 วินาที ดูการนับถอยหลังบนจอ ND', need: [['ir1', 1], ['ir2', 1], ['ir3', 1]] },
     { t: 'MCDU: INIT (เที่ยวบิน)', d: 'ที่ MCDU ซ้ายบนคันเร่ง (pedestal) กด INIT เปิดหน้าข้อมูลเที่ยวบิน พิมพ์ค่าลงบรรทัดล่างสุดของจอ (scratchpad) แล้วกดปุ่มเล็กข้างจอ (LSK) ตรงช่องนั้น: FROM/TO = VTBS/VTCC (ขวา 1) · COST INDEX = 25 (ซ้าย 5) · CRZ FL = FL350 (ซ้าย 6) · ช่องกรอบสีส้มคือช่องที่ต้องกรอก พิมพ์ผิดกด CLR ลบ', need: [['@init', 1], ['@fromto', 1], ['@ci', 1], ['@crz', 1]] },
@@ -269,7 +344,7 @@
     { t: 'ENG MASTER 1 → ON', d: 'ติดเครื่องยนต์ 1 (ซ้าย) แบบเดียวกัน พอเครื่องยนต์ติด เครื่องปั่นไฟของเครื่องยนต์ (GEN) รับจ่ายไฟแทน APU ได้', need: [['m1', 1]], wait: (S) => S.eng[0].phase === 'run', w: 'รอเครื่อง 1 ติดจนนิ่งที่ IDLE…' },
     { t: 'After start', d: 'บิด ENG MODE กลับ NORM และปิด APU BLEED (ไม่ต้องใช้ลมจาก APU แล้ว เครื่องยนต์จ่ายลมให้แอร์เอง)', need: [['mode', 1], ['apuB', 0]] },
     { t: 'FLAPS 1 · GND SPLRS ARM', d: 'ตั้งแฟลป 1 (CONF 1+F) สำหรับวิ่งขึ้น และดึงคัน SPEED BRAKE ขึ้นเป็น ARM ให้สปอยเลอร์กางเองถ้าต้องยกเลิกวิ่งขึ้น (reject)', need: [['flap', 1], ['splr', 1]] },
-    { t: 'T.O LIGHTS', d: 'ก่อนเข้ารันเวย์: STROBE → ON, LAND → ON, NOSE → T.O (กดซ้ำจนถึงตำแหน่ง) ให้เครื่องบินลำอื่นมองเห็นชัด', need: [['strobe', 2], ['land', 1], ['nose', 2]] },
+    { t: 'T.O LIGHTS', d: 'ก่อนเข้ารันเวย์: STROBE → ON, LAND L และ R → ON, NOSE → T.O (กดซ้ำจนถึงตำแหน่ง) ให้เครื่องบินลำอื่นมองเห็นชัด', need: [['strobe', 2], ['land', 2], ['landR', 2], ['nose', 2]] },
     { t: 'PARKING BRAKE → OFF', d: 'ได้รับอนุญาตให้วิ่งขึ้นแล้ว (cleared for take-off) บิดเบรกจอดไป OFF', need: [['park', 0]] },
     { t: 'TOGA → Take-off', d: 'ดันคันเร่งไป TOGA ดูจอ PFD: ความเร็วขึ้นบน speed tape · 100 kt · ที่ ~145 kt (VR) ดึง sidestick เงยหัว ~15° (ที่นี่ทำให้อัตโนมัติ) · รอจนเครื่องลอยพ้นพื้นและความสูงเพิ่มขึ้นจริง', need: [['thr', 3]], wait: (S) => S.posClimb, w: 'กำลังวิ่งขึ้น…' },
     { t: 'Positive climb → GEAR UP', d: 'ความสูงเพิ่มขึ้นจริงแล้ว (positive climb) นักบินอีกคนสั่ง “Gear up” ยกคันเกียร์ (LANDING GEAR) ที่แผงกลางขึ้น ไฟ 3 ดวงเปลี่ยนจากเขียวเป็นแดงระหว่างล้อกำลังเก็บ แล้วดับเมื่อล้อเข้าที่', need: [['gear', 1]], wait: (S) => S.gearUp, w: 'ล้อกำลังเก็บ…' }
@@ -348,6 +423,7 @@
           if (irAligning) R(3, '', 'ALIGN IRS→', MC.A);
           L(5, 'COST INDEX', f.ci != null ? String(f.ci) : box(3), f.ci != null ? MC.C : MC.A);
           L(6, 'CRZ FL/TEMP', f.crz != null ? 'FL' + String(f.crz).padStart(3, '0') + '/' + (f.crzT != null ? f.crzT : -(Math.round(f.crz / 10) + 15)) + '°' : box(5) + '/' + box(3) + '°', f.crz != null ? MC.C : MC.A);
+          if (fmsFull(S)) R(4, 'READY FOR T.O', 'FILLED ', MC.G); else R(4, 'READY FOR T.O', 'AUTO FILL*', MC.A);
           R(5, 'TROPO', '36090'); R(6, 'GND TEMP', f.gndT != null ? f.gndT + '°' : '---°');
         } else {
           T(0, 12, 'INIT FUEL', MC.W, false, 'c'); T(0, 23, '←→', MC.W, false, 'r');
@@ -462,6 +538,7 @@
       else if (k === 'L5') put(FMT.ci, (x) => { f.ci = +x; });
       else if (k === 'L6') put(FMT.crz, (x) => { const [a, b] = x.replace(/^FL/, '').split('/'); f.crz = +a; f.crzT = b != null ? +b : null; });
       else if (k === 'R6') put(FMT.temp, (x) => { f.gndT = +x; });
+      else if (k === 'R4' && !v) { if (!fmsFull(S)) { fmsFill(S); u.page = 'init'; u.sub = 0; msg('AUTO FILL COMPLETE'); } }
       else if (k === 'R3' && !v) { /* ALIGN IRS prompt: the IRs are already aligning on the ADIRS panel */ msg('IRS ALIGNING ON ADIRS PANEL'); }
       else if (v) msg('NOT ALLOWED');
       return true;
@@ -512,19 +589,30 @@
     '@flaps': { n: 'FLAPS/THS → 1/UP0.5', key: 'R3', h: 'พิมพ์ 1/UP0.5 แล้วกดปุ่มขวา 3', ok: (S) => !!S.fms.flaps, auto: (S) => { S.fms.flaps = '1'; S.fms.ths = 'UP0.5'; } },
     '@flex': { n: 'FLEX TO TEMP → 45', key: 'R4', h: 'พิมพ์ 45 แล้วกดปุ่มขวา 4', ok: (S) => S.fms.flex != null, auto: (S) => { S.fms.flex = 45; } }
   };
+  /* shortcut: fill every empty INIT and PERF field at once (values already typed in stay) */
+  const fmsFull = (S) => Object.values(TASK).every((t) => t.ok(S));
+  function fmsFill(S) {
+    const pages = S.mcdu.map((u) => [u.page, u.sub]);
+    Object.values(TASK).forEach((t) => { if (!t.ok(S)) t.auto(S); });
+    if (!S.fms.flt) S.fms.flt = 'MS101';
+    if (!S.fms.altn) S.fms.altn = 'VTCL';
+    S.mcdu.forEach((u, i) => { [u.page, u.sub] = pages[i]; });
+  }
   const VIEWS = {
-    home: { a: [-0.28, 1.06, -1.6], z: 1, n: 'มองหน้า' },
+    home: { a: [-0.28, 1.06, -1.6], z: 1, n: 'ด้านหน้า' },
     mip: { a: [-0.15, 0.8, -0.88], z: 1.45, n: 'จอแสดงผล (Displays)' },
     ecam: { a: [0, 0.8, -0.88], z: 2.6, n: 'จอ ECAM (E/WD + SD)' },
-    ovh: { a: [0.08, 1.7, -0.34], z: 0.8, n: 'แผงเพดาน (Overhead)' },
+    ovh: { a: [0, 1.784, -0.129], e: [0, 0.93, 0.155], fit: [1.66, 1.0], n: 'แผงเพดาน (Overhead)' },
+    ovh2: { a: [0, 1.905, 0.535], e: [0, 1.313, 0.625], fit: [1.36, 0.36], n: 'แผงเพดานด้านหลัง (Aft overhead)' },
     fcu: { a: [0, 1.065, -0.8], z: 2.5, n: 'FCU (Glareshield)' },
     side: { a: [-1.02, 0.72, -0.36], z: 1.35, n: 'ด้านข้างกัปตัน (Tiller · Oxygen)' },
+    ipad: { a: [-0.97, 1.16, -0.44], z: 2.6, n: 'iPad (EFB) · กรอกให้อัตโนมัติ' },
     feet: { a: [-0.5, 0.2, -0.64], z: 1.25, n: 'แป้นเหยียบ (Rudder pedals)' },
     ped: { a: [0, 0.47, -0.27], z: 1.55, n: 'คันเร่ง (Pedestal)' },
     mcdu: { a: [0, 0.59, -0.67], z: 2.8, n: 'MCDU (คอมพิวเตอร์การบิน)' },
     out: { a: [-0.5, 1.18, -20], z: 0.95, n: 'นอกกระจก' }
   };
-  const PZ = { ovh: 1.75, ped: 1.8, fcu: 2.6, mip: 1.4 };
+  const PZ = { ovh: 1.75, ovh2: 1.6, ped: 1.8, fcu: 2.6, mip: 1.4 };
 
   /* ---------- "read the ND": numbered parts (box + marker point in the 512 px ND picture) ---------- */
   const ND_PARTS = [
@@ -564,8 +652,10 @@
   }
   const acOn = (S) => !!((S.apuAv && S.c.apuG) || S.eng[0].phase === 'run' || S.eng[1].phase === 'run');
   const dcOn = (S) => !!(S.c.bat1 || S.c.bat2 || acOn(S));
-  const irOk = (S, i) => S.c['ir' + (i + 1)] === 1 && S.align[i] >= ALIGN_T;
-  const adrOk = (S, i) => S.c['ir' + (i + 1)] === 1 && dcOn(S);
+  const irOk = (S, i) => S.c['ir' + (i + 1)] === 1 && S.c['irp' + (i + 1)] === 1 && S.align[i] >= ALIGN_T;
+  const attOk = (S, i) => irOk(S, i) || (S.c['ir' + (i + 1)] === 2 && S.c['irp' + (i + 1)] === 1 && dcOn(S));   // ATT: attitude and heading only
+  const adrOk = (S, i) => S.c['ir' + (i + 1)] > 0 && S.c['adr' + (i + 1)] === 1 && dcOn(S);
+  const batV = (S, i) => (S.c['bat' + (i + 1)] ? (acOn(S) ? 28.1 : 25.8) : 26.4) - i * 0.1;
   const bleed = (S) => S.c.apuB === 1 && S.apuAv;
   const ktOf = (S) => S.v * 1.944;
   function stepEng(E, dt, master, canStart, lever) {
@@ -709,7 +799,7 @@
   }
   function drawPFD0(g, S, side) {
     g.fillStyle = '#000'; g.fillRect(0, 0, 256, 256);
-    const ir = irOk(S, side), adr = adrOk(S, side), kt = ktOf(S), ft = S.alt * 3.281, c = S.c;
+    const ir = attOk(S, side), adr = adrOk(S, side), kt = ktOf(S), ft = S.alt * 3.281, c = S.c;
     [64, 128, 192].forEach((x) => L2(g, x, 3, x, 27, '#4B525C', 1));
     const running = S.eng[0].phase === 'run' || S.eng[1].phase === 'run';
     if (running && c.thr === 3) { T2(g, 'MAN', 32, 9, 10, COL.w); T2(g, 'TOGA', 32, 21, 10, COL.w); g.strokeStyle = COL.w; g.lineWidth = 1; g.strokeRect(14, 3, 36, 24); }
@@ -982,7 +1072,7 @@
     COND(g, S) {
       const c = S.c, on = (c.pack1 || c.pack2) && (bleed(S) || engRun(S, 0) || engRun(S, 1));
       g.strokeStyle = COL.w; g.lineWidth = 1.2; g.beginPath(); g.moveTo(20, 120); g.lineTo(40, 70); g.lineTo(236, 70); g.lineTo(236, 120); g.closePath(); g.stroke();
-      [['CKPT', 62], ['FWD', 128], ['AFT', 196]].forEach(([n, x], i) => { T2(g, n, x, 84, 10, COL.w); T2(g, on ? String(22 + i) : 'XX', x, 104, 13, on ? COL.g : COL.a); });
+      [['CKPT', 62, 'tCk'], ['FWD', 128, 'tFw'], ['AFT', 196, 'tAf']].forEach(([n, x, k]) => { T2(g, n, x, 84, 10, COL.w); T2(g, on ? String(18 + 3 * c[k]) : 'XX', x, 104, 13, on ? COL.g : COL.a); });
       T2(g, 'HOT AIR', 128, 150, 10, COL.w); valve(g, 128, 170, c.hotAir && on);
       T2(g, '°C', 236, 50, 9, COL.b); T2(g, 'TEMP', 40, 50, 9, COL.w);
     },
@@ -1364,7 +1454,6 @@
     try { rd = new T.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' }); }
     catch (e) { load.textContent = 'อุปกรณ์นี้ไม่รองรับภาพ 3D (WebGL)'; return; }
     const small = Math.min(window.innerWidth || 1024, (window.screen && window.screen.width) || 1024) < 760;
-    rd.setPixelRatio(Math.min(window.devicePixelRatio || 1, small ? 1.5 : 2));
     rd.outputColorSpace = T.SRGBColorSpace;
     rd.toneMapping = T.ACESFilmicToneMapping; rd.toneMappingExposure = 1.35;
     rd.shadowMap.enabled = true; rd.shadowMap.type = T.PCFSoftShadowMap; rd.shadowMap.autoUpdate = false; rd.shadowMap.needsUpdate = true;
@@ -1458,7 +1547,11 @@
     const sky = canvasTex(8, 512);
     { const gr = sky.g.createLinearGradient(0, 0, 0, 512); gr.addColorStop(0, '#2E66B8'); gr.addColorStop(0.3, '#5B93D6'); gr.addColorStop(0.46, '#A9CAEA'); gr.addColorStop(0.5, '#DCE7F0'); gr.addColorStop(0.515, '#C9D3CF'); gr.addColorStop(0.6, '#8D9C83'); gr.addColorStop(1, '#5E6D52'); sky.g.fillStyle = gr; sky.g.fillRect(0, 0, 8, 512); }
     const dome = new T.Mesh(K(new T.SphereGeometry(7000, 32, 16)), K(new T.MeshBasicMaterial({ map: sky.t, side: T.BackSide, fog: false, depthWrite: false })));
-    dome.renderOrder = -1; sc.add(dome);
+    dome.renderOrder = -20; sc.add(dome);
+    /* the ground is a stack of flat sheets only centimetres apart, too close for the depth buffer once we climb (it flickered, grass showed
+       through the runway): draw them bottom-up before everything else and write no depth. Custom blending keeps the see-through sheets
+       in the opaque queue, so this order holds for them too. */
+    const flat = (m, order) => { m.renderOrder = order; m.material.depthWrite = false; if (m.material.transparent) { m.material.transparent = false; m.material.blending = T.CustomBlending; m.material.blendSrcAlpha = T.OneFactor; m.material.blendDstAlpha = T.OneMinusSrcAlphaFactor; } return m; };
     const hills = canvasTex(1024, 128);
     { const g = hills.g;
       [['#A3B4C4', 70, 0.8], ['#8E9F9C', 92, 1.6]].forEach(([col, base, f]) => {
@@ -1466,20 +1559,20 @@
         for (let x = 0; x <= 1024; x += 8) g.lineTo(x, base - 26 * Math.sin(x / 1024 * Math.PI * 2 * f * 3 + base) * Math.sin(x / 1024 * Math.PI * 2 * 5 * f) - 10 * Math.sin(x / 37));
         g.lineTo(1024, 128); g.closePath(); g.fill();
       }); }
-    hills.t.wrapS = T.RepeatWrapping; hills.t.repeat.set(3, 1);
-    const ring = new T.Mesh(K(new T.CylinderGeometry(4600, 4600, 300, 64, 1, true)), K(new T.MeshBasicMaterial({ map: hills.t, transparent: true, side: T.BackSide, depthWrite: false })));
-    ring.position.y = GY + 120; world.add(ring);
+    hills.t.wrapS = T.RepeatWrapping; hills.t.repeat.set(3, 0.9); hills.t.offset.y = 0.1;   // the lowest tenth would be under the ground
+    const ring = new T.Mesh(K(new T.CylinderGeometry(4600, 4600, 270, 64, 1, true)), K(new T.MeshBasicMaterial({ map: hills.t, transparent: true, side: T.BackSide, depthWrite: false })));
+    ring.position.y = GY + 135; world.add(flat(ring, -18));
     const grassT = canvasTex(256, 256);
     { const g = grassT.g; g.fillStyle = '#6E8A4C'; g.fillRect(0, 0, 256, 256);
       for (let i = 0; i < 60; i++) { const x = Math.random() * 256, y = Math.random() * 256, r = 10 + Math.random() * 40, gr = g.createRadialGradient(x, y, 0, x, y, r); const c = Math.random() < 0.5 ? '96,122,64' : '132,150,88'; gr.addColorStop(0, 'rgba(' + c + ',.55)'); gr.addColorStop(1, 'rgba(' + c + ',0)'); g.fillStyle = gr; g.fillRect(x - r, y - r, 2 * r, 2 * r); }
       for (let i = 0; i < 2200; i++) { g.fillStyle = Math.random() < 0.5 ? 'rgba(80,104,54,.5)' : 'rgba(150,166,100,.35)'; g.fillRect(Math.random() * 256, Math.random() * 256, 1 + Math.random() * 2, 1); } }
     grassT.t.wrapS = grassT.t.wrapT = T.RepeatWrapping; grassT.t.repeat.set(240, 240);
     const grass = new T.Mesh(K(new T.PlaneGeometry(12000, 12000)), K(new T.MeshStandardMaterial({ map: grassT.t, roughness: 1 })));
-    grass.rotation.x = -Math.PI / 2; grass.position.y = GY; world.add(grass);
+    grass.rotation.x = -Math.PI / 2; grass.position.y = GY; world.add(flat(grass, -19));
     const rwy = new T.Group(); world.add(rwy);
     const RL = 4200, TH = 95;   // runway length, threshold 95 m behind the eye (z grows towards the tail)
     const mown = new T.Mesh(K(new T.PlaneGeometry(150, RL + 300)), K(new T.MeshStandardMaterial({ color: 0x8FA866, roughness: 1, transparent: true, opacity: 0.35, depthWrite: false })));
-    mown.rotation.x = -Math.PI / 2; mown.position.set(0, GY + 0.01, TH - RL / 2); rwy.add(mown);
+    mown.rotation.x = -Math.PI / 2; mown.position.set(0, GY + 0.01, TH - RL / 2); rwy.add(flat(mown, -17));
     /* base asphalt: edge lines + dashed centre line, repeats every 50 m */
     const rwyT = canvasTex(256, 512);
     { const g = rwyT.g; g.fillStyle = '#4A4E54'; g.fillRect(0, 0, 256, 512);
@@ -1488,7 +1581,7 @@
       g.fillStyle = '#ECEEF0'; g.fillRect(5, 0, 5, 512); g.fillRect(246, 0, 5, 512); g.fillRect(125, 0, 6, 307); }
     rwyT.t.wrapT = T.RepeatWrapping; rwyT.t.repeat.set(1, RL / 50);
     const strip = new T.Mesh(K(new T.PlaneGeometry(45, RL)), K(new T.MeshStandardMaterial({ map: rwyT.t, roughness: 0.92 })));
-    strip.rotation.x = -Math.PI / 2; strip.position.set(0, GY + 0.03, TH - RL / 2); rwy.add(strip);
+    strip.rotation.x = -Math.PI / 2; strip.position.set(0, GY + 0.03, TH - RL / 2); rwy.add(flat(strip, -14));
     /* markings for the first 1000 m: threshold bars, designator, touchdown zone, aiming point, rubber marks */
     const mk = canvasTex(256, 2048);
     { const g = mk.g, X = (m) => 128 + m * 256 / 45, Y = (d) => 2048 * (1 - d / 1000), sy = 2.048;
@@ -1499,15 +1592,15 @@
       g.save(); g.translate(X(0), Y(70)); g.scale(1, 2.6); g.font = '700 54px Arial, sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('09', 0, 0); g.restore();
       [[150, 3], [450, 2], [600, 2], [750, 1], [900, 1]].forEach(([d, n]) => [-1, 1].forEach((s) => { for (let k = 0; k < n; k++) g.fillRect(X(s * (6 + k * 2.6)) - 5, Y(d + 22), 10, 22 * sy); }));
       [-1, 1].forEach((s) => g.fillRect(X(s * 8.5) - 14, Y(345), 28, 45 * sy)); }
-    const marks = new T.Mesh(K(new T.PlaneGeometry(45, 1000)), K(new T.MeshStandardMaterial({ map: mk.t, transparent: true, roughness: 0.85, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2 })));
-    marks.rotation.x = -Math.PI / 2; marks.position.set(0, GY + 0.04, TH - 500); rwy.add(marks);
+    const marks = new T.Mesh(K(new T.PlaneGeometry(45, 1000)), K(new T.MeshStandardMaterial({ map: mk.t, transparent: true, roughness: 0.85 })));
+    marks.rotation.x = -Math.PI / 2; marks.position.set(0, GY + 0.04, TH - 500); rwy.add(flat(marks, -13));
     /* parallel taxiway with links, yellow centre line */
     const twT = canvasTex(64, 256);
     { const g = twT.g; g.fillStyle = '#55595F'; g.fillRect(0, 0, 64, 256); for (let i = 0; i < 600; i++) { g.fillStyle = 'rgba(30,32,36,.3)'; g.fillRect(Math.random() * 64, Math.random() * 256, 1.5, 1.5); } g.fillStyle = '#E2B53A'; g.fillRect(31, 0, 2, 256); }
     twT.t.wrapT = T.RepeatWrapping; twT.t.repeat.set(1, RL / 40);
     const twM = K(new T.MeshStandardMaterial({ map: twT.t, roughness: 0.95 }));
-    const tw = new T.Mesh(K(new T.PlaneGeometry(23, RL)), twM); tw.rotation.x = -Math.PI / 2; tw.position.set(150, GY + 0.02, TH - RL / 2); rwy.add(tw);
-    [60, -1400, -2900].forEach((z) => { const l = new T.Mesh(K(new T.PlaneGeometry(130, 23)), K(new T.MeshStandardMaterial({ color: 0x55595F, roughness: 0.95 }))); l.rotation.x = -Math.PI / 2; l.position.set(85, GY + 0.025, z); rwy.add(l); });
+    const tw = new T.Mesh(K(new T.PlaneGeometry(23, RL)), twM); tw.rotation.x = -Math.PI / 2; tw.position.set(150, GY + 0.02, TH - RL / 2); rwy.add(flat(tw, -16));
+    [60, -1400, -2900].forEach((z) => { const l = new T.Mesh(K(new T.PlaneGeometry(130, 23)), K(new T.MeshStandardMaterial({ color: 0x55595F, roughness: 0.95 }))); l.rotation.x = -Math.PI / 2; l.position.set(85, GY + 0.025, z); rwy.add(flat(l, -15)); });
     const lights = new T.InstancedMesh(K(new T.SphereGeometry(0.28, 6, 4)), K(new T.MeshBasicMaterial({ color: 0xFFF3C4, fog: false })), 140), mtx = new T.Matrix4();
     for (let i = 0; i < 70; i++) [-23.5, 23.5].forEach((x, j) => { mtx.makeTranslation(x, GY + 0.3, TH + 5 - i * 60); lights.setMatrixAt(i * 2 + j, mtx); });
     rwy.add(lights);
@@ -1723,7 +1816,7 @@
       const g = new T.Group(); g.position.set(pos[0], pos[1], pos[2]); g.rotation.x = rx; pit.add(g);
       const ct = canvasTex(Math.round(w * ppm), Math.round(h * ppm)), lt = canvasTex(Math.round(w * ppm), Math.round(h * ppm));   // glow layer of the lettering, same size as the face so the text stays crisp
       const mat = K(new T.MeshStandardMaterial({ map: ct.t, roughness: 1, roughnessMap: grain.t, metalness: 0.04, emissive: 0xFFF2DE, emissiveMap: lt.t, emissiveIntensity: 0.5 }));   // lettering stays readable with the power off
-      litMats.push(mat);
+      litMats.push(mat); mat.userData.key = key;
       const face = new T.Mesh(K(new T.PlaneGeometry(w, h)), mat); face.position.z = 0.0006; g.add(face);
       const back = new T.Mesh(rbox(w + 0.016, h + 0.016, depth, 0.012, 0.006), M.dark); back.position.z = -depth / 2; g.add(back);
       P[key] = { key, g, w, h, ppm, ct, lt, col: col || '#6C7884', X: (x) => (x + w / 2) * ppm, Y: (y) => (h / 2 - y) * ppm, S: (m) => m * ppm };
@@ -1732,6 +1825,7 @@
     const dirty = (p) => { p.ct.t.needsUpdate = true; p.lt.t.needsUpdate = true; };
     panel('ovh', 1.6, 0.95, [0, 1.784, -0.129], 1.25, small ? 1600 : 2400, 0.08);   // forward edge where it always was, the extra length runs aft over the seats
     rboxM(1.74, 1.07, 0.1, 0.04, M.liner, 0, 0, -0.07, P.ovh.g, 0.02);            // overhead housing in the roof
+    panel('ovh2', 1.3, 0.26, [0, 1.905, 0.535], 1.42, small ? 1600 : 2400, 0.03);   // aft overhead: radio set 3 and the maintenance panel
     panel('ped', 0.5, 1.1, [0, 0.484, -0.262], -1.32, small ? 1500 : 2200, 0.03);   // sits just proud of the sloped body (its bevel adds ~12 mm)
     panel('ped3', 0.5, 0.17, [0, 0.3265, 0.353], -1.32, small ? 1500 : 2200, 0.03);   // aft end of the pedestal: radio set 2
     panel('mip', 2.1, 0.48, [0, 0.77, -0.87], -0.12, small ? 1300 : 1900, 0.05);
@@ -1795,7 +1889,7 @@
       if (d.leg === 'off') Lw = { t: 'OFF', c: COL.w, on: v === 0 };
       else if (d.leg === 'on') Lw = { t: 'ON', c: COL.b, on: v === 1 };
       else if (d.leg === 'start') { U = { t: 'AVAIL', c: COL.g, on: S.apuAv }; Lw = { t: 'ON', c: COL.b, on: v === 1 && !S.apuAv }; }
-      else if (d.lg) { const L = (q) => q && q[0] ? { t: q[0], c: COL[q[1]], cap: q[2] === 'cap', on: q[2] === 'cap' ? true : q[2] === 'av' ? S.apuAv : q[2] === 'test' ? !!S.fireT : q[2] === 'mw' ? S.cfgWarn && !S.mwAck && S.t % 0.8 < 0.5 : q[2] === 'mc' ? S.mcOn && !S.mcAck : q[2] === 'decel' ? !S.air && S.v > 3 && v === 1 && Math.max(S.tla[0], S.tla[1]) <= TLA_DET[0] + 1 : String(q[2]).startsWith('sd:') ? S.sdSel === q[2].slice(3) : q[2] != null && v === q[2] } : null; U = L(d.lg[0]); Lw = L(d.lg[1]); }
+      else if (d.lg) { const L = (q) => q && q[0] ? { t: q[0], c: COL[q[1]], cap: q[2] === 'cap', on: q[2] === 'cap' ? true : q[2] === 'av' ? S.apuAv : q[2] === 'test' ? S.fireT === 1 : /^test/.test(q[2]) ? S.fireT === q[2].slice(4) : /^sq/.test(q[2]) ? S.fireT === q[2].slice(2) || S.c['fire' + q[2].slice(2)] === 1 : q[2] === 'mw' ? S.cfgWarn && !S.mwAck && S.t % 0.8 < 0.5 : q[2] === 'mc' ? S.mcOn && !S.mcAck : q[2] === 'decel' ? !S.air && S.v > 3 && v === 1 && Math.max(S.tla[0], S.tla[1]) <= TLA_DET[0] + 1 : String(q[2]).startsWith('sd:') ? S.sdSel === q[2].slice(3) : q[2] != null && v === q[2] } : null; U = L(d.lg[0]); Lw = L(d.lg[1]); }
       const lampT = S.c.annLt === 0;   // ANN LT TEST: every legend lights
       [[U, 36], [Lw, 94]].forEach(([q, y]) => {
         if (!q) return;
@@ -1815,7 +1909,7 @@
       const mark = (m) => { m.userData.id = d.id; clickables.push(m); return m; };
       if (d.k === 'pb') {
         o.face = canvasTex(128, 128);
-        const faceM = K(new T.MeshStandardMaterial({ map: o.face.t, emissive: 0xFFFFFF, emissiveMap: o.face.t, emissiveIntensity: 0.9, roughness: 0.25, metalness: 0 }));
+        const faceM = K(new T.MeshStandardMaterial({ map: o.face.t, emissive: 0xFFFFFF, emissiveMap: o.face.t, emissiveIntensity: 0.9, roughness: 0.62, metalness: 0 }));
         const s = d.sm || 1;
         rboxM(0.048 * s, 0.048 * s, 0.006, 0.006 * s, M.bez, 0, 0, 0.003, root, 0.002);              // bezel ring on the panel
         const b = new T.Group(); b.position.z = 0.008; root.add(b);
@@ -1833,14 +1927,14 @@
         const hb = new T.Mesh(K(new T.BoxGeometry(0.045, 0.06, 0.05)), hit); hb.position.z = 0.02; root.add(mark(hb));
         o.fp = [0.05, 0.065]; o.top = 0.03 * big;
         if (!d.nolab) PT(p, d.lab || d.n, d.x, d.y + 0.047, d.big ? 0.0135 : 0.0122);
-        const n = d.pos.length; if (!d.nolab && !d.nopos) d.pos.forEach((s, i) => PT(p, s, d.x + 0.015 * big, d.y + (i - (n - 1) / 2) * 0.021, 0.0105, '#F2F5F8', 'left'));
+        const n = d.pos.length; if (!d.nolab && !d.nopos) { const lf = /^ovh/.test(d.p) && d.x > 0.1; d.pos.forEach((s, i) => PT(p, s, d.x + (lf ? -0.015 : 0.015) * big, d.y + (i - (n - 1) / 2) * 0.021, 0.0105, '#F2F5F8', lf ? 'right' : 'left')); }   // right half of the overhead: names on the left, where the lever does not cover them
       } else if (d.k === 'kn') {
         const piv = new T.Group(); root.add(piv); o.piv = piv;
         const kb = new T.Mesh(knurlS, M.knob); kb.position.z = 0.008; piv.add(mark(kb));
         const bar = new T.Mesh(rbox(0.008, 0.032, 0.01, 0.003, 0.002), M.knob); bar.position.z = 0.019; piv.add(mark(bar));
         const ln = new T.Mesh(K(new T.PlaneGeometry(0.0018, 0.013)), K(new T.MeshBasicMaterial({ color: 0xF2F5F8 }))); ln.position.set(0, 0.0085, 0.0242); piv.add(ln);
         o.fp = [0.05, 0.05]; o.top = 0.025;
-        if (!d.nolab) PT(p, d.n, d.x, d.y + (d.ly || 0.047), 0.0122);
+        if (!d.nolab) PT(p, d.lab || d.n, d.x, d.y + (d.ly || 0.047), 0.0122);
         if (!d.nolab) d.pos.forEach((s, i) => { const a = d.ang[i], r = d.lr || 0.032; PT(p, s, d.x - Math.sin(a) * r, d.y + Math.cos(a) * r, d.ls || 0.0098); });
       } else if (d.k === 'fk') {
         const piv = new T.Group(); root.add(piv); o.piv = piv;
@@ -1989,9 +2083,9 @@
         const sh = g.createRadialGradient(cx, cy, r * 0.25, cx, cy, r); sh.addColorStop(0, 'rgba(14,20,30,.24)'); sh.addColorStop(1, 'rgba(4,6,10,0)'); g.fillStyle = sh; g.beginPath(); g.arc(cx, cy, r, 0, 7); g.fill(); p.ct.t.needsUpdate = true; }
       CT[d.id] = o;
     }
-    ['ovh', 'ped', 'ped3', 'fcu', 'mip', 'efl', 'efr', 'gwl', 'gwr'].forEach((k) => paintBase(P[k]));
+    ['ovh', 'ovh2', 'ped', 'ped3', 'fcu', 'mip', 'efl', 'efr', 'gwl', 'gwr'].forEach((k) => paintBase(P[k]));
     CTL.forEach(addCtl);
-    ['ovh', 'ped'].forEach((k) => paintSections(P[k]));
+    ['ovh', 'ovh2', 'ped'].forEach((k) => paintSections(P[k]));
     [['RMP 2', -0.12, 0.062, 0.011], ['STBY', -0.055, -0.03, 0.0075], ['ACP 2', -0.12, -0.038, 0.0085]].forEach(([s, x, y, z]) => PT(P.ped3, s, x, y, z));
     PT(P.mip, 'SWITCHING', -0.392, 0.175, 0.01);
     [['ATT HDG'], ['AIR DATA'], ['EIS DMC'], ['ECAM/ND XFR']].forEach(([s], i) => PT(P.mip, s, -0.392, 0.142 - i * 0.078, 0.0078));
@@ -2003,16 +2097,25 @@
      ['RMP 1', -0.12, -0.275, 0.011], ['ATC', 0.12, -0.275, 0.011], ['STBY', -0.055, -0.373, 0.0075], ['XPDR', 0.06, -0.373, 0.0075], ['CODE', 0.12, -0.373, 0.0075], ['TCAS', 0.185, -0.373, 0.0075],
       ['ACP', -0.12, -0.386, 0.0085], ['WX SYS', 0.04, -0.428, 0.0072], ['WX MODE', 0.095, -0.428, 0.0072], ['TILT', 0.15, -0.428, 0.0072], ['GAIN', 0.205, -0.428, 0.0072], ['DOOR', -0.185, -0.472, 0.009]].forEach(([s, x, y, z]) => PT(PP, s, x, y, z));
     let radW = null; const mkRadW = () => [-0.12, 0.12].map((x) => { const t = canvasTex(320, 48), m = new T.Mesh(K(new T.PlaneGeometry(0.18, 0.027)), scrM(t.t)); m.position.set(x, -0.305, 0.0016); m.userData.noSh = 1; PP.g.add(m); return t; });
-    let radW2 = null;
+    let radW2 = null, radW3 = null, ovW = null, ovKey = '';
     let radKey = '';
     function rmpDraw() {
       if (!radW) radW = mkRadW();
       if (!radW2) { radW2 = canvasTex(320, 48); const m = new T.Mesh(K(new T.PlaneGeometry(0.18, 0.027)), scrM(radW2.t)); m.position.set(-0.12, 0.032, 0.0016); m.userData.noSh = 1; P.ped3.g.add(m); }
-      const c = S.c, dc = dcOn(S), key = [dc, c.rmpK, S.rmpAct, c.rmpK2, S.rmpAct2, c.atcCode, c.atcMode, c.tcas].join('|'); if (key === radKey) return; radKey = key;
+      if (!radW3) { radW3 = canvasTex(640, 96); radW3.g.scale(2, 2); const m = new T.Mesh(K(new T.PlaneGeometry(0.2, 0.03)), scrM(radW3.t)); m.position.set(-0.5, 0.055, 0.0016); m.userData.noSh = 1; P.ovh2.g.add(m); }
+      const c = S.c, dc = dcOn(S), key = [dc, c.rmpK, S.rmpAct, c.rmpK2, S.rmpAct2, c.rmpK3, S.rmpAct3, c.atcCode, c.atcMode, c.tcas].join('|'); if (key === radKey) return; radKey = key;
       const win = (t, a, b, ca, cb) => { const g = t.g; g.fillStyle = '#121519'; g.fillRect(0, 0, 320, 48); [[6, a, ca], [166, b, cb]].forEach(([x, s, col]) => { g.fillStyle = '#06080A'; g.fillRect(x, 4, 148, 40); if (dc) { g.shadowColor = col; g.shadowBlur = 6; T2(g, s, x + 74, 25, 30, col); g.shadowBlur = 0; } }); t.t.needsUpdate = true; };
       win(radW[0], S.rmpAct || '121.800', RMP_F[c.rmpK], COL.o, COL.o);
       win(radW[1], XPDR_C[c.atcCode], ['STBY', 'AUTO', 'ON'][c.atcMode] + ' ' + ['', 'TA', 'TA/RA'][c.tcas], COL.o, COL.w);
+      win(radW3, S.rmpAct3 || '121.500', RMP_F[c.rmpK3], COL.o, COL.o);
       win(radW2, S.rmpAct2 || '119.100', RMP_F[c.rmpK2], COL.o, COL.o);
+    }
+    /* overhead windows: battery volts (read straight off the batteries, so they show with everything switched off) and the ADIRS ON BAT light */
+    function ovhWin() {
+      if (!ovW) ovW = [[0.088, 0.026, 0, -0.032], [0.052, 0.02, -0.405, 0.258]].map(([w, h, x, y]) => { const t = canvasTex(Math.round(w * 5000), Math.round(h * 5000)), m = new T.Mesh(K(new T.PlaneGeometry(w, h)), scrM(t.t)); m.position.set(x, y, 0.0016); m.userData.noSh = 1; P.ovh.g.add(m); return t; });
+      const v = [0, 1].map((i) => batV(S, i).toFixed(1)), ob = (dcOn(S) && !acOn(S) && [1, 2, 3].some((i) => S.c['ir' + i] > 0)) || (S.c.annLt === 0 && dcOn(S)), key = v.join() + ob; if (key === ovKey) return; ovKey = key;
+      { const g = ovW[0].g; g.fillStyle = '#121519'; g.fillRect(0, 0, 440, 130); [6, 224].forEach((x, i) => { g.fillStyle = '#06080A'; g.fillRect(x, 8, 210, 114); T2(g, v[i], x + 90, 68, 78, COL.g); T2(g, 'V', x + 188, 82, 40, COL.w); }); ovW[0].t.needsUpdate = true; }
+      { const g = ovW[1].g; g.fillStyle = '#0A0C0F'; g.fillRect(0, 0, 260, 100); g.strokeStyle = '#3A4049'; g.lineWidth = 4; g.strokeRect(2, 2, 256, 96); T2(g, 'ON BAT', 130, 52, 56, ob ? COL.a : '#5D6774'); ovW[1].t.needsUpdate = true; }
     }
     /* display units on the main panel: PFD 1 · ND 1 · E/WD · SD · ND 2 · PFD 2 (ND at 512 px so its text stays sharp).
        Each sits in a deep rounded bezel behind a glass face: the picture is the emissive map, a clear coat adds a faint reflection. */
@@ -2020,15 +2123,16 @@
     const scrM = (t) => K(new T.MeshPhysicalMaterial({ color: 0x000000, emissive: 0xFFFFFF, emissiveMap: t, roughness: 0.3, metalness: 0, clearcoat: 1, clearcoatRoughness: 0.06, toneMapped: false }));
     DU_AT.forEach(([x, y], i) => {
       rboxM(0.236, 0.236, 0.03, 0.014, M.bez, x, y, 0.012, MP.g, 0.004);
-      const ct = canvasTex(i === 1 || i === 4 ? 512 : 256, i === 1 || i === 4 ? 512 : 256);
+      /* drawn in 256 (ND: 512) units on a finer canvas, so the text stays sharp on high-density screens */
+      const W0 = i === 1 || i === 4 ? 512 : 256, px = small ? 512 : 1024, ct = canvasTex(px, px); ct.W = W0; ct.g.scale(px / W0, px / W0);
       const scr = new T.Mesh(K(new T.PlaneGeometry(0.2, 0.2)), scrM(ct.t)); scr.position.set(x, y, 0.0275); scr.userData.noSh = 1; MP.g.add(scr);
       scr.userData.id = 'du' + i; clickables.push(scr);   // tap a screen to see it large
       du.push(ct);
     });
-    const isis = canvasTex(128, 128);
+    const isis = canvasTex(384, 384); isis.g.scale(3, 3);
     { rboxM(0.11, 0.11, 0.024, 0.01, M.bez, -0.29, 0.1, 0.01, MP.g, 0.003); const sc2 = new T.Mesh(K(new T.PlaneGeometry(0.09, 0.09)), scrM(isis.t)); sc2.position.set(-0.29, 0.1, 0.0225); sc2.userData.noSh = 1; MP.g.add(sc2); }
     /* clock: UTC on top, chrono (CHRONO button on the glareshield: start · stop · reset) and elapsed time below */
-    const clk = canvasTex(128, 128);
+    const clk = canvasTex(384, 384); clk.g.scale(3, 3);
     { const m = new T.Mesh(K(new T.CircleGeometry(0.036, 40)), scrM(clk.t)); m.position.set(-0.29, -0.12, 0.0135); m.userData.noSh = 1; MP.g.add(m); }
     { const g = MP.ct.g;
       PT(MP, 'LDG GEAR', 0.29, 0.03, 0.015); [-0.03, 0, 0.03].forEach((dx) => { g.fillStyle = '#0C0F12'; g.fillRect(MP.X(0.29 + dx - 0.013), MP.Y(-0.004), MP.S(0.026), MP.S(0.022)); });
@@ -2053,7 +2157,7 @@
       dirty(p);
     }
     paintFCU();
-    ['ovh', 'ped', 'ped3', 'mip', 'gwl', 'gwr'].forEach((k) => dirty(P[k]));
+    ['ovh', 'ovh2', 'ped', 'ped3', 'mip', 'gwl', 'gwr'].forEach((k) => dirty(P[k]));
     /* everything in the deck casts and receives the sun's shadow (rings, screens and glass excluded) */
     pit.traverse((o) => { if (o.isMesh && !o.userData.noSh) { o.castShadow = !o.userData.floor; o.receiveShadow = true; } });
 
@@ -2134,12 +2238,61 @@
       g.globalAlpha = 1;
       m.scr.t.needsUpdate = true;
     }
+    /* ---------- iPad (EFB) on an arm by the captain's side window; it runs on its own battery, so it is always on ---------- */
+    const IPB = { fill: [36, 470, 528, 124], ready: [36, 616, 528, 124] };   // buttons on the 600 × 800 screen
+    const ipad = (() => {
+      const g = new T.Group(), P = VIEWS.ipad.a; g.position.set(P[0], P[1], P[2]); pit.add(g); g.lookAt(-0.5, 1.3, 0.32);
+      const body = rboxM(0.172, 0.226, 0.008, 0.012, M.bez, 0, 0, -0.0045, g, 0.002);
+      rboxM(0.182, 0.05, 0.014, 0.008, M.knob, 0, -0.06, -0.012, g, 0.002);          // clamp behind it
+      const c = canvasTex(small ? 600 : 1200, small ? 800 : 1600); c.g.scale(small ? 1 : 2, small ? 1 : 2);
+      const s = new T.Mesh(K(new T.PlaneGeometry(0.156, 0.208)), scrM(c.t)); s.position.z = 0.0006; s.userData.noSh = 1; g.add(s);
+      [body, s].forEach((m) => { m.userData.id = 'ipad'; clickables.push(m); }); s.userData.scr = 1;
+      const back = g.localToWorld(new T.Vector3(0, -0.06, -0.02));
+      bar(back, new T.Vector3(-1.12, 1.075, -0.5), 0.016, 0.016, M.metal);             // arm to the window sill
+      return { g, c };
+    })();
+    const ip = { msg: '' };
+    function drawIpad() {
+      const g = ipad.c.g, f = S.fms, W = 600, rr = (x, y, w, h, r, col) => { g.fillStyle = col; g.beginPath(); g.roundRect(x, y, w, h, r); g.fill(); };
+      const tx = (t, x, y, sz, col, al, wt) => { g.font = (wt || 600) + ' ' + sz + 'px "IBM Plex Sans Thai", Tahoma, sans-serif'; g.textAlign = al || 'left'; g.textBaseline = 'middle'; g.fillStyle = col; g.fillText(t, x, y); };
+      g.fillStyle = '#0E1626'; g.fillRect(0, 0, W, 800);
+      rr(0, 0, W, 78, 0, '#17233B'); tx('EFB', 36, 41, 32, '#FFFFFF', 'left', 700); tx('MORNING STAR', W - 36, 41, 22, '#9FB4D6', 'right');
+      tx(f.from ? f.from + '  →  ' + f.to : 'ยังไม่ได้กรอก INIT', 36, 120, 34, f.from ? '#FFFFFF' : '#FFC24D', 'left', 700);
+      const fc = fuelCalc(f), rows = [['CRZ', f.crz != null ? 'FL' + f.crz : '—'], ['CI', f.ci != null ? f.ci : '—'], ['ZFW', f.zfw != null ? f.zfw.toFixed(1) + ' t' : '—'], ['BLOCK', f.block != null ? f.block.toFixed(1) + ' t' : '—'], ['TOW', fc ? fc.tow.toFixed(1) + ' t' : '—'], ['FLEX', f.flex != null ? f.flex + '°' : '—'], ['V1', f.v1 || '—'], ['VR', f.vr || '—'], ['V2', f.v2 || '—']];
+      rows.forEach(([k, v], i) => { const x = 36 + (i % 3) * 180, y = 160 + Math.floor(i / 3) * 92; rr(x, y, 168, 80, 12, '#1A2740'); tx(k, x + 16, y + 23, 19, '#8FA5C8'); tx(String(v), x + 16, y + 54, 29, v === '—' ? '#5E7194' : '#6FE3A1', 'left', 700); });
+      const btn = (B, col, a, b) => { rr(B[0], B[1], B[2], B[3], 22, col); tx(a, B[0] + B[2] / 2, B[1] + 46, 35, '#FFFFFF', 'center', 700); tx(b, B[0] + B[2] / 2, B[1] + 90, 22, 'rgba(255,255,255,.88)', 'center', 500); };
+      const full = fmsFull(S);
+      btn(IPB.fill, full ? '#1F7A4C' : '#2563D9', full ? 'กรอกครบแล้ว ✓' : 'AUTO FILL INIT', full ? 'INIT + PERF พร้อมใช้' : 'กรอก INIT + PERF ให้ครบ');
+      btn(IPB.ready, '#B4530A', 'พร้อมวิ่งขึ้น', 'จัดเครื่องให้ครบถึงก่อนดัน TOGA');
+      tx(ip.msg || 'แตะปุ่มเพื่อเริ่ม', W / 2, 770, 21, '#9FB4D6', 'center', 500);
+      ipad.c.t.needsUpdate = true;
+    }
+    function ipadTap() {
+      const h = st.hit, uv = h && h.object.userData.scr && h.uv, y = uv ? (1 - uv.y) * 800 : 0;
+      snd('latch');
+      if (y >= IPB.ready[1] - 8 && y <= IPB.ready[1] + IPB.ready[3] + 8) readyTO(); else autoFill();
+    }
+    function autoFill() {
+      const had = fmsFull(S); fmsFill(S);
+      if (!had) { S.mcdu[0].page = 'init'; S.mcdu[0].sub = 0; S.mcdu[0].sp = ''; }
+      ip.msg = acOn(S) ? 'ส่งข้อมูลเข้า MCDU แล้ว' : 'กรอกแล้ว · MCDU จะแสดงเมื่อมีไฟ AC';
+      mcduKey0 = ''; showStep(); kick();
+    }
+    /* fresh aircraft, whole flow done up to (not including) TOGA; what was typed into the FMS stays */
+    function readyTO() {
+      const fms = S.fms, n = STEPS.findIndex((s) => s.need.some((x) => x[0] === 'thr'));
+      S = freshState(); hook.state = S; Object.assign(S.fms, fms); fmsFill(S);
+      for (let i = 1; i < n; i++) complete(i);
+      ip.msg = 'พร้อมวิ่งขึ้น · ดันคันเร่งไป TOGA';
+      mcduKey0 = ''; updAll(true); goStep(n); if (st.mode !== 'learn') view('home');
+      kick();
+    }
     let mcduT = 0, mcduKey0 = '';
     function mcduTick(dt) {
-      const key = JSON.stringify([S.fms, S.mcdu, acOn(S), S.c.ir1, S.c.ir2, S.c.ir3, S.align.map((a) => a >= ALIGN_T)]);
+      const key = JSON.stringify([S.fms, S.mcdu, acOn(S), S.c.ir1, S.c.ir2, S.c.ir3, S.align.map((a) => a >= ALIGN_T), ip.msg]);
       mcduT += dt;
       const live = S.mcdu.some((u) => u.page === 'prog');
-      if (key !== mcduKey0 || (live && mcduT > 0.5)) { mcduKey0 = key; mcduT = 0; drawMCDU(0); drawMCDU(1); }
+      if (key !== mcduKey0 || (live && mcduT > 0.5)) { mcduKey0 = key; mcduT = 0; drawMCDU(0); drawMCDU(1); drawIpad(); }
     }
     function mcduPress(i, k, quiet) {
       if (!k || !acOn(S)) return;
@@ -2168,9 +2321,12 @@
 
     /* ---------- camera: eye at the captain's seat, look around + zoom (FOV) ---------- */
     const EYE = new T.Vector3(-0.5, 1.3, 0.32);
-    const aimAt = (p) => { const v = new T.Vector3(p[0], p[1], p[2]).sub(EYE); return { yaw: Math.atan2(v.x, -v.z), pitch: Math.atan2(v.y, Math.hypot(v.x, v.z)) }; };
-    const st = { yaw: 0, pitch: 0, zoom: 1, goal: null, w: 0, h: 0, mode: 'learn', si: 0, seenDone: false, adv: 0, show: null, showT: 0, raf: 0, last: 0, seen: false, force: false, drawT: 0, statT: 0, dead: false, nd: false, ndHi: 0 };
-    function view(k) { const V = VIEWS[k] || VIEWS.home, a = aimAt(V.a); st.goal = { yaw: a.yaw, pitch: a.pitch, zoom: V.z }; }
+    const eye = EYE.clone(), eyeG = EYE.clone();   // eye = where the camera is, eyeG = where it glides to
+    const aimAt = (p, e) => { eyeG.copy(e ? new T.Vector3(e[0], e[1], e[2]) : EYE); const v = new T.Vector3(p[0], p[1], p[2]).sub(eyeG); return { yaw: Math.atan2(v.x, -v.z), pitch: Math.atan2(v.y, Math.hypot(v.x, v.z)) }; };
+    const st = { yaw: 0, pitch: 0, zoom: 1, goal: null, w: 0, h: 0, mode: 'learn', si: 0, seenDone: false, adv: 0, show: null, showT: 0, raf: 0, last: 0, q: 1, r: 0, slow: 0, seen: false, force: false, drawT: 0, statT: 0, dead: false, nd: false, ndHi: 0 };
+    /* zoom that shows a whole panel (width, height in m) from its own eye point, whatever the shape of the picture */
+    function fitZoom(V) { const d = Math.hypot(V.a[0] - V.e[0], V.a[1] - V.e[1], V.a[2] - V.e[2]), t = Math.max(V.fit[1], V.fit[0] / (st.w / st.h || 1.67)) / 2 / d; return clamp(66 / (2 * Math.atan(t) / D2R), 0.6, 6); }
+    function view(k) { const V = VIEWS[k] || VIEWS.home, a = aimAt(V.a, V.e); st.goal = { yaw: a.yaw, pitch: a.pitch, zoom: V.fit ? fitZoom(V) : V.z }; }
     { const a = aimAt(VIEWS.home.a); st.yaw = a.yaw; st.pitch = a.pitch; }
     const dir = new T.Vector3();
     function applyCam(dt) {
@@ -2179,9 +2335,10 @@
         st.yaw += (st.goal.yaw - st.yaw) * k; st.pitch += (st.goal.pitch - st.pitch) * k; st.zoom += (st.goal.zoom - st.zoom) * k;
         if (Math.abs(st.goal.yaw - st.yaw) + Math.abs(st.goal.pitch - st.pitch) + Math.abs(st.goal.zoom - st.zoom) < 0.002) st.goal = null;
       }
+      eye.lerp(eyeG, 1 - Math.exp(-dt * 4)); if (eye.distanceToSquared(eyeG) < 1e-7) eye.copy(eyeG);
       cam.fov = 66 / st.zoom; cam.updateProjectionMatrix();
       const shake = !S.air && S.v > 1 ? Math.min(1, S.v / 50) : 0;
-      cam.position.copy(EYE); cam.position.y += shake * (0.0016 * Math.sin(S.t * 41) + 0.001 * Math.sin(S.t * 23));
+      cam.position.copy(eye); cam.position.y += shake * (0.0016 * Math.sin(S.t * 41) + 0.001 * Math.sin(S.t * 23));
       dir.set(Math.sin(st.yaw) * Math.cos(st.pitch), Math.sin(st.pitch), -Math.cos(st.yaw) * Math.cos(st.pitch));
       cam.lookAt(cam.position.x + dir.x, cam.position.y + dir.y, cam.position.z + dir.z);
     }
@@ -2205,7 +2362,7 @@
     function aimCtl(id) {
       pit.updateMatrixWorld(true);
       if (SP && !SP.classList.contains('shut')) setSteps(false);   // the list folds while the camera flies to a control
-      const w = ctlPos(id), a = aimAt([w.x, w.y, w.z]), o = CT[id] || { d: { p: 'mcdu' } };
+      const w = ctlPos(id), o = CT[id] || { d: { p: 'mcdu' } }, a = aimAt([w.x, w.y, w.z], (VIEWS[o.d.p] || {}).e && o.d.p === 'ovh2' ? VIEWS.ovh2.e : null);
       let z = PZ[o.d.p] || 1.5; if (id === 'thr') z = 1.9; if (isTask(id)) z = 3; if (st.w && st.w < 560) z *= 0.82;
       st.goal = { yaw: a.yaw, pitch: a.pitch, zoom: z };
     }
@@ -2333,16 +2490,18 @@
       const pbAll = () => Object.values(CT).forEach((x) => { if (x.d.k === 'pb') pbFace(x); });
       if (d.mom && nv) {
         /* momentary push buttons spring back; FIRE TEST lights FIRE / SQUIB / SMOKE while held */
-        if (id === 'fTest') { S.fireT = 1; pbAll(); }
+        if (/^fTest/.test(id)) { S.fireT = id.slice(5); pbAll(); }
         if (id === 'rmpXfr') { const a = S.rmpAct || '121.800'; S.rmpAct = RMP_F[c.rmpK]; const k = RMP_F.indexOf(a); if (k >= 0) c.rmpK = k; updCtl(CT.rmpK); }
         if (id === 'rmpXfr2') { const a = S.rmpAct2 || '119.100'; S.rmpAct2 = RMP_F[c.rmpK2]; const k = RMP_F.indexOf(a); if (k >= 0) c.rmpK2 = k; updCtl(CT.rmpK2); }
+        if (id === 'rmpXfr3') { const a = S.rmpAct3 || '121.500'; S.rmpAct3 = RMP_F[c.rmpK3]; const k = RMP_F.indexOf(a); if (k >= 0) c.rmpK3 = k; updCtl(CT.rmpK3); }
         if (/^chr[LR]$/.test(id)) { S.chrSt = ((S.chrSt || 0) + 1) % 3; if (S.chrSt === 1) S.chrT = 0; }
         if (d.sd) { const i0 = SD_PAGES.indexOf(S.sdSel); S.sdSel = d.sd === '-' ? null : d.sd === '*' ? SD_PAGES[(i0 + 1) % SD_PAGES.length] : S.sdSel === d.sd ? null : d.sd; pbAll(); }
         if (id === 'mwL' || id === 'mwR') S.mwAck = true;
         if (id === 'mcL' || id === 'mcR') S.mcAck = true;
         if (id === 'alL' || id === 'alR') { S.fireT = 1; pbAll(); setTimeout(() => { S.fireT = 0; pbAll(); }, 1500); }
-        setTimeout(() => { if (st.dead || !S.c[id]) return; S.c[id] = 0; if (id === 'fTest') { S.fireT = 0; pbAll(); } updCtl(o); kick(); }, id === 'fTest' ? 1500 : 300);
+        setTimeout(() => { if (st.dead || !S.c[id]) return; S.c[id] = 0; if (/^fTest/.test(id)) { S.fireT = 0; pbAll(); } updCtl(o); kick(); }, /^fTest/.test(id) ? 1500 : 300);
       }
+      if (/^fire[1A2]$/.test(id)) pbAll();   // PUSHED arms the squibs
       if (id === 'annLt' && (nv === 0 || was === 0)) pbAll();
       if (/^ab(LO|MED|MAX)$/.test(id) && nv) ['abLO', 'abMED', 'abMAX'].forEach((k) => { if (k !== id && c[k]) { c[k] = 0; updCtl(CT[k]); } });
       updCtl(o);
@@ -2355,13 +2514,13 @@
     const stage = host.querySelector('.ck-stage'), tip = host.querySelector('.ck-tip');
     /* zoom: tap a display to see it large; × closes at once, a tap outside or Esc asks first */
     const zm = document.createElement('div'); zm.className = 'ck-zoom'; zm.hidden = true;
-    zm.innerHTML = '<div class="ck-zb" role="dialog" aria-modal="true"><div class="ck-zh"><b></b><button type="button" class="ck-zx" aria-label="ปิด">×</button></div><canvas width="512" height="512"></canvas></div>';
+    zm.innerHTML = '<div class="ck-zb" role="dialog" aria-modal="true"><div class="ck-zh"><b></b><button type="button" class="ck-zx" aria-label="ปิด">×</button></div><canvas width="1024" height="1024"></canvas></div>';
     stage.appendChild(zm);
     const zc = zm.querySelector('canvas'), zg = zc.getContext('2d'); let zoomI = null;
     function openZoom(i) { zoomI = i; zm.querySelector('b').textContent = DU_N[i]; zm.hidden = false; zoomCopy(); }
     function closeZoom() { zoomI = null; zm.hidden = true; }
     const askClose = () => { if (window.confirm('ออกจากหน้านี้?')) closeZoom(); };
-    function zoomCopy() { if (zoomI == null) return; zg.drawImage(du[zoomI].c, 0, 0, 512, 512); }
+    function zoomCopy() { if (zoomI == null) return; zg.drawImage(du[zoomI].c, 0, 0, 1024, 1024); }
     zm.querySelector('.ck-zx').addEventListener('click', (e) => { e.stopPropagation(); closeZoom(); });
     zm.addEventListener('pointerdown', (e) => { e.stopPropagation(); });
     zm.addEventListener('click', (e) => { if (e.target === zm) askClose(); });
@@ -2490,7 +2649,7 @@
         if (pinch && pts.size === 2) { st.goal = null; st.zoom = clamp(pinch.z * gap() / (pinch.d || 1), 0.8, 6); kick(); return; }
         if (drag) {
           const dx = e.clientX - drag.x, dy = e.clientY - drag.y; drag.moved = Math.max(drag.moved, Math.abs(dx) + Math.abs(dy));
-          if (drag.moved > 5) { st.goal = null; st.free = true; st.yaw = clamp(drag.yaw - dx * 0.0045 / st.zoom, -1.6, 1.9); st.pitch = clamp(drag.pitch + dy * 0.0045 / st.zoom, -1.1, 1.35); tip.hidden = true; kick(); }
+          if (drag.moved > 5) { st.goal = null; st.free = true; st.yaw = clamp(drag.yaw - dx * 0.0045 / st.zoom, -1.6, 1.9); st.pitch = clamp(drag.pitch + dy * 0.0045 / st.zoom, -1.1, 1.52); tip.hidden = true; kick(); }
         }
         return;
       }
@@ -2508,6 +2667,7 @@
         const id = pick(e); if (!id) return;
         if (/^du\d$/.test(id) && !st.nd) { openZoom(+id[2]); return; }
         if (id.startsWith('mcdu')) { const k = mcduHitKey(); mcduPress(st.hit.object.userData.mcdu, k); if (e.pointerType === 'mouse') tipAt(id, e); return; }
+        if (id === 'ipad') { ipadTap(); if (e.pointerType === 'mouse') tip.hidden = true; return; }
         if (id.startsWith('oxy')) { S[id] = S[id] ? 0 : 1; snd('latch'); kick(); } else if (id !== 'compass') userAct(id);
         if (e.pointerType === 'mouse') tipAt(id, e);
       }
@@ -2605,7 +2765,7 @@
         b.textContent = 'เสียง: ' + (on ? 'เปิด' : 'ปิด'); b.classList.toggle('on', on); b.setAttribute('aria-pressed', String(on));
         audioState();
       }
-      if (b.dataset.a === 'reset') { S = freshState(); hook.state = S; updAll(true); goStep(0); }
+      if (b.dataset.a === 'reset') { S = freshState(); hook.state = S; ip.msg = ''; updAll(true); goStep(0); }
     });
     /* step list: tap a row to go there (forward rows complete the steps in between); the header folds the list */
     SL.addEventListener('click', (e) => { const li = e.target.closest('li'); if (!li) return; const k = +li.dataset.i; if (st.nd) setND(false); if (st.mode !== 'learn') host.querySelector('.ck-seg [data-m="learn"]').click(); goStep(k, k > st.si); if (st.w < 560) setSteps(false); kick(); });
@@ -2619,20 +2779,24 @@
       if (b.dataset.g === 'next') { if (st.si > 0 && !stepDone(st.si)) complete(st.si); goStep(st.si + 1); }
       if (b.dataset.g === 'show') { st.free = false; showMe(); }
       if (b.dataset.g === 'go') { st.free = false; st.tgt = null; aimStep(st.si); }
-      if (b.dataset.g === 'reset') { S = freshState(); hook.state = S; updAll(true); goStep(0); }
+      if (b.dataset.g === 'reset') { S = freshState(); hook.state = S; ip.msg = ''; updAll(true); goStep(0); }
       kick();
     });
 
     /* ---------- loop ---------- */
     function size() {
       const w = Math.max(260, Math.floor(box.clientWidth)), h = Math.round(w * (w < 560 ? 0.95 : 0.6));
-      if (w === st.w && h === st.h) return;
-      st.w = w; st.h = h; rd.setSize(w, h); cam.aspect = w / h; cam.updateProjectionMatrix();
+      /* render resolution: screen density × the lesson's own zoom, plus some supersampling so small lettering stays crisp;
+         at least 2 on a computer, bounded by a pixel budget, and stepped down (st.q) if frames get slow, but never below the screen's own density (up to 2) */
+      const pz = cv.clientWidth ? cv.getBoundingClientRect().width / cv.clientWidth : 1, dpr = (window.devicePixelRatio || 1) * (pz || 1);
+      const r = small ? Math.min(dpr, 2) * st.q : Math.max(1, Math.min(dpr, 2), Math.min(Math.max(2, dpr * 1.25), Math.max(2, Math.sqrt(5.5e6 / (w * h)))) * st.q);
+      if (w === st.w && h === st.h && Math.abs(r - st.r) < 0.02) return;
+      st.w = w; st.h = h; st.r = r; rd.setPixelRatio(r); rd.setSize(w, h); cam.aspect = w / h; cam.updateProjectionMatrix();
     }
     function screens() {
       const draws = [(g) => drawPFD(g, S, 0), (g) => drawND(g, S, 0, st.nd ? st.ndHi : 0), (g) => drawEWD(g, S), (g) => drawSD(g, S), (g) => drawND(g, S, 1, 0), (g) => drawPFD(g, S, 1)];
       du.forEach((ct, i) => {
-        const g = ct.g, W = ct.c.width;
+        const g = ct.g, W = ct.W;
         if (!S.duOn[i]) { g.fillStyle = '#050607'; g.fillRect(0, 0, W, W); g.fillStyle = 'rgba(255,255,255,.04)'; g.fillRect(0, 0, W, W * 0.23); const u = W / 256; g.font = '700 ' + (11 * u) + 'px Arial, sans-serif'; g.textAlign = 'center'; g.fillStyle = 'rgba(200,210,225,.32)'; g.fillText('NO POWER', W / 2, W / 2 - 6 * u); g.font = (10 * u) + 'px Tahoma, sans-serif'; g.fillText(i === 2 ? 'เปิด BAT 1+2' : 'ต้องมีไฟ AC (APU GEN / ENG)', W / 2, W / 2 + 10 * u); }
         else if (S.du[i] > 0) selfTest(g, S.du[i], W);
         else draws[i](g);
@@ -2646,7 +2810,7 @@
       const g = isis.g; g.fillStyle = '#000'; g.fillRect(0, 0, 128, 128);
       if (dcOn(S)) { const cy = 64 + S.pitch * 2; g.fillStyle = '#2E8BD6'; g.fillRect(0, 0, 128, cy); g.fillStyle = '#8A5A2B'; g.fillRect(0, cy, 128, 128); L2(g, 0, cy, 128, cy, COL.w, 1.2); L2(g, 44, 64, 84, 64, COL.y, 3); T2(g, String(Math.round(ktOf(S))), 16, 64, 13, COL.w); T2(g, String(Math.round(S.alt * 3.281 / 10) * 10), 110, 64, 12, COL.w); }
       isis.t.needsUpdate = true;
-      rmpDraw();
+      rmpDraw(); ovhWin();
       zoomCopy();
       { const g = clk.g, dc = dcOn(S), hm = (s) => pad(Math.floor(s / 60) % 100, 2) + ':' + pad(Math.floor(s % 60), 2); g.fillStyle = '#06080A'; g.fillRect(0, 0, 128, 128);
         if (dc) { const u = 10 * 3600 + 42 * 60 + S.t; T2(g, 'UTC', 64, 22, 12, COL.w); T2(g, pad(Math.floor(u / 3600) % 24, 2) + ':' + pad(Math.floor(u / 60) % 60, 2) + ':' + pad(Math.floor(u % 60), 2), 64, 42, 19, COL.g);
@@ -2658,7 +2822,7 @@
       if (key !== lampKey) { lampKey = key; Object.values(CT).forEach((o) => { if (o.d.k === 'pb') pbFace(o); }); paintFCU(); }
       const gl = !dc || S.gearUp ? 0x14171C : S.c.gear ? 0xE0362E : 0x2ED16B;
       gearLights.forEach((m) => m.material.color.setHex(gl));
-      const li = dc ? 0.95 : 0.5; if (litMats[0].emissiveIntensity !== li) litMats.forEach((m) => { m.emissiveIntensity = li; });
+      const li = dc ? 0.95 : 0.5; litMats.forEach((m) => { const v = /^ovh/.test(m.userData.key) && dc ? [0.12, 0.45, li][S.c.ovInt] : li; if (m.emissiveIntensity !== v) m.emissiveIntensity = v; });
     }
     /* levers that move continuously: thrust levers on their arc, latches, gate lifts, trim wheels, rudder trim, sidesticks */
     let rudTxt = '';
@@ -2745,6 +2909,8 @@
       st.raf = 0;
       if (!host.isConnected) { dispose(); return; }
       const dt = Math.min(0.1, st.last ? (now - st.last) / 1000 : 1 / 60); st.last = now;
+      /* about 1.5 s of frames slower than ~28 fps: render fewer pixels */
+      st.slow = dt > 0.036 ? st.slow + dt : Math.max(0, st.slow - dt * 2); if (st.slow > 1.5 && st.q > 0.6) { st.q *= 0.8; st.slow = 0; }
       frame(dt);
       kick();
     }
@@ -2775,12 +2941,12 @@
       rd.shadowMap.needsUpdate = true; cc.update(rd, sc); const pm = new T.PMREMGenerator(rd), rt = pm.fromCubemap(cube.texture); pm.dispose(); cube.dispose(); K(rt); sc.environment = rt.texture; rd.shadowMap.needsUpdate = true; }
     rd.render(sc, cam);
     /* hooks for tests / other scripts */
-    const hook = { zoom: (i) => openZoom(i),
+    const hook = { fill: () => autoFill(), ready: () => readyTO(), zoom: (i) => openZoom(i),
       /* test aid: for every step, where its current target lands on screen after the camera move (NDC, OUT = off screen) */
       aimCheck: () => { const out = []; for (let k = 1; k < STEPS.length; k++) { goStep(k, false); st.free = false; aimStep(k); hook.snapCam(); cam.aspect = st.w / st.h || cam.aspect; frame(1 / 60); const id = st.tgt || ((STEPS[k].need || [])[0] || [])[0]; if (!id) { out.push(k + ' (wait)'); continue; } pit.updateMatrixWorld(true); const p = ctlPos(id).clone().project(cam); out.push(k + ' ' + id + ' ' + p.x.toFixed(2) + ',' + p.y.toFixed(2) + (Math.abs(p.x) > 0.92 || Math.abs(p.y) > 0.92 || p.z > 1 ? ' OUT' : '')); } return out.join('\n'); },
       state: S, act: (id, v) => act(id, v), step: (n) => goStep(n, true), view: (k) => view(k), nd: (on, k) => { setND(on); if (k) hiND(k); },
       look: (y, p, z) => { st.goal = null; st.yaw = y; st.pitch = p; st.zoom = z || 1; frame(1 / 60); frame(1 / 60); },
-      snapCam: () => { if (st.goal) { st.yaw = st.goal.yaw; st.pitch = st.goal.pitch; st.zoom = st.goal.zoom; st.goal = null; } },
+      snapCam: () => { eye.copy(eyeG); if (st.goal) { st.yaw = st.goal.yaw; st.pitch = st.goal.pitch; st.zoom = st.goal.zoom; st.goal = null; } },
       run: (sec) => { for (let t = 0; t < sec; t += 0.05) { sim(S, 0.05); animLevers(0.05); } updAll(true); },
       force: (on) => { st.force = on; kick(); }, frame: (dt) => frame(dt || 1 / 60), st,
       sound: () => { if (!st.snd) st.snd = makeSound(); if (st.snd) st.snd.on = true; return st.snd; }, sndMap, sndKey: (id, v) => sndKey(CTL_BY[id], v),

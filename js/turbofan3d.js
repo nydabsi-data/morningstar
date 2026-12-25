@@ -394,8 +394,10 @@
 
     function size() {
       const w = Math.max(260, Math.floor(el.clientWidth)), h = Math.round(w * (w < 520 ? 0.8 : 0.56));
-      if (w === st.w && h === st.h) return;
-      st.w = w; st.h = h; rd.setSize(w, h); cam.aspect = w / h; cam.updateProjectionMatrix();
+      const cz = rd.domElement.clientWidth ? rd.domElement.getBoundingClientRect().width / rd.domElement.clientWidth : 1;   // the lesson's own zoom
+      const pr = Math.min(2.5, Math.max(2, (window.devicePixelRatio || 1) * (cz || 1) * 1.25));   // supersampled a little so edges and lettering stay crisp
+      if (w === st.w && h === st.h && pr === st.pr) return;
+      st.w = w; st.h = h; st.pr = pr; rd.setPixelRatio(pr); rd.setSize(w, h); cam.aspect = w / h; cam.updateProjectionMatrix();
     }
 
     /* ---------- labels: tag + leader line for each part, placed away from the engine centre ---------- */

@@ -10,7 +10,7 @@
   'use strict';
 
   /* ---------- Content (loaded once, the first time a subject is opened) ---------- */
-  const CONTENT_V = '28';                       // bump after every edit of a file in data/
+  const CONTENT_V = '29';                       // bump after every edit of a file in data/
   const DATA_SUBJECTS = ['physics', 'math', 'aviation'];   // subjects with a data/<id>/ folder
   let content = null;
   const loaded = {}, loading = {};
@@ -298,15 +298,15 @@
     photos(root);
     root.querySelectorAll(".nt-photo[data-file]").forEach(commonsFill);
     if (root.querySelector('.nt-plane3d')) {
-      if (!planeP) planeP = lazy('js/plane3d.js?v=14', () => { planeP = null; });
+      if (!planeP) planeP = lazy('js/plane3d.js?v=16', () => { planeP = null; });
       planeP.then(() => window.MSPlane3D && window.MSPlane3D.mount(root)).catch(() => { /* offline */ });
     }
     if (root.querySelector('.nt-turbofan')) {
-      if (!fanP) fanP = lazy('js/turbofan.js?v=4', () => { fanP = null; });
+      if (!fanP) fanP = lazy('js/turbofan.js?v=5', () => { fanP = null; });
       fanP.then(() => window.MSTurbofan && window.MSTurbofan.mount(root)).catch(() => { /* offline */ });
     }
     if (root.querySelector('.nt-cockpit')) {
-      if (!ckP) ckP = lazy('js/cockpit.js?v=18', () => { ckP = null; });
+      if (!ckP) ckP = lazy('js/cockpit.js?v=20', () => { ckP = null; });
       ckP.then(() => window.MSCockpit && window.MSCockpit.mount(root)).catch(() => { /* offline */ });
     }
     if (!root.querySelector('.nt-globe')) return;

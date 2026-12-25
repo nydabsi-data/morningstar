@@ -21,7 +21,50 @@
         t: ['A350 ยืดยาวขึ้น 7 m · บินไกลที่สุดในตระกูล Airbus ที่ผลิตอยู่', 'ล้อหลักข้างละ 6 ล้อ (A350-900 ข้างละ 4) ใช้แยก 2 รุ่น', 'รุ่น ULR / Project Sunrise ของ Qantas บินซิดนีย์–ลอนดอนตรง'] },
       { id: 'a380', n: 'A380-800', ph: 'File:A6-EDY A380 Emirates 31 jan 2013 jfk (8442269364) (cropped).jpg', liv: 'house', L: 72.7, b: 79.75, d: 7.14, h: 1.18, e: 4, ed: 3.0, tip: 'fence', fin: 1.3, sw: 33, deck: 1, spec: 'บินครั้งแรก 2005 · 8,000 nm · สูงสุด 853 คน',
         t: ['2 ชั้นเต็มลำ + 4 เครื่องยนต์ = A380 แน่นอน (747 มี “หนอก” 2 ชั้นแค่ช่วงหน้า)', 'ปีกกว้างเกือบ 80 m ใหญ่จนสนามบินต้องปรับทางขับและงวง 2 ชั้น', 'ผู้ใช้มากที่สุด Emirates · เลิกผลิตปี 2021'] }
-    ]
+    ],
+    /* Boeing: every variant in the lesson tables; a family shares its cross-section, engines and wingtip */
+    boeing: (() => {
+      const fam = {
+        '737c': { d: 3.76, e: 2, ed: 1.75, tip: 'none', fin: 1.65, sw: 25, b: 28.9 },
+        '737n': { d: 3.76, e: 2, ed: 1.8, tip: 'sharklet', fin: 1.75, sw: 25, b: 35.8 },
+        '737m': { d: 3.76, e: 2, ed: 2.05, tip: 'split', fin: 1.75, sw: 25, b: 35.9 },
+        '757': { d: 3.76, e: 2, ed: 2.15, tip: 'none', fin: 1.8, sw: 25, b: 38.1 },
+        '767': { d: 5.03, e: 2, ed: 2.55, tip: 'none', fin: 1.55, sw: 31.5, b: 47.6 },
+        '747': { d: 6.5, e: 4, ed: 2.7, tip: 'sharklet', fin: 1.55, sw: 37.5, b: 64.4, hump: 0.36, gear4: 1 },
+        '777': { d: 6.2, e: 2, ed: 3.45, tip: 'none', fin: 1.45, sw: 31.6, b: 60.9, six: 1 },
+        '787': { d: 5.77, e: 2, ed: 3.0, tip: 'rake', fin: 1.45, sw: 32, b: 60.1 }
+      };
+      const T7 = ['จมูกแหลมกว่า Airbus · ปลายหางแบนเหมือนใบมีด', '737 = ลำตัวแคบ ขาล้อสั้น ท้องเครื่องยนต์ดูแบนด้านล่าง'];
+      const T75 = ['ลำตัวแคบแต่ยาวและขาสูง จนได้ฉายา “ดินสอ”', 'ห้องนักบินใช้ type rating ร่วมกับ 767'];
+      const T76 = ['ลำตัวกว้างขนาดกลาง 2 ทางเดิน · ที่นั่ง 2-3-2', 'รุ่นพี่ที่ 787 เข้ามาแทน'];
+      const T74 = ['“หนอก” ชั้นสองด้านหน้า + 4 เครื่องยนต์ = 747', 'ฉายา Queen of the Skies'];
+      const T77 = ['เครื่องยนต์ใหญ่มาก · ล้อหลักข้างละ 6 ล้อ', 'ลำตัวหน้าตัดกลมเกือบสมบูรณ์'];
+      const T78 = ['ปลายปีกเรียวลู่ไปด้านหลัง (raked wingtip) ปีกโค้งงอมาก', 'ลำตัวคอมโพสิต · หน้าต่างบานใหญ่'];
+      /* id, name, family, length m, spec, variant note, overrides */
+      return [
+        ['b734', '737-400', '737c', 36.4, 'บินครั้งแรก 1988 · 2,600 nm · สูงสุด 188 คน', 'รุ่น Classic · ไม่มี winglet จากโรงงาน', {}, T7],
+        ['b735', '737-500', '737c', 31.0, 'บินครั้งแรก 1989 · 2,375 nm · สูงสุด 132 คน', 'Classic ลำสั้นสุด', {}, T7],
+        ['b738', '737-800', '737n', 39.5, 'บินครั้งแรก 1997 · 3,115 nm · สูงสุด 189 คน', 'รุ่น NG ยอดนิยม · winglet ตั้งขึ้นแผ่นเดียว', {}, T7],
+        ['b739', '737-900', '737n', 42.1, 'บินครั้งแรก 2000 · 2,950 nm · สูงสุด 193 คน', 'NG ลำยาว', {}, T7],
+        ['max8', '737 MAX 8', '737m', 39.5, 'บินครั้งแรก 2016 · 3,550 nm · สูงสุด 178 คน', 'MAX: winglet แยกขึ้น-ลง · เครื่องยนต์ LEAP-1B', {}, T7],
+        ['max9', '737 MAX 9', '737m', 42.2, 'บินครั้งแรก 2017 · 3,550 nm · สูงสุด 193 คน', 'MAX 8 ยืดลำตัว', {}, T7],
+        ['max10', '737 MAX 10', '737m', 43.8, 'บินครั้งแรก 2021 · 3,300 nm · สูงสุด 204 คน', 'MAX ลำยาวสุด', {}, T7],
+        ['b752', '757-200', '757', 47.3, 'บินครั้งแรก 1982 · 3,900 nm · สูงสุด 239 คน', 'รุ่นมาตรฐาน', {}, T75],
+        ['b753', '757-300', '757', 54.4, 'บินครั้งแรก 1998 · 3,395 nm · สูงสุด 280 คน', 'ลำตัวแคบที่ยาวมาก', {}, T75],
+        ['b762', '767-200', '767', 48.5, 'บินครั้งแรก 1981 · 6,590 nm · สูงสุด 255 คน', 'รุ่นแรกของตระกูล', {}, T76],
+        ['b763', '767-300', '767', 54.9, 'บินครั้งแรก 1986 · 5,990 nm · สูงสุด 290 คน', 'ใช้ทำเครื่องขนส่งสินค้ามาก', {}, T76],
+        ['b764', '767-400', '767', 61.4, 'บินครั้งแรก 1999 · 5,625 nm · สูงสุด 304 คน', 'ปลายปีกลู่หลัง (raked)', { b: 51.9, tip: 'rake' }, T76],
+        ['b744', '747-400', '747', 70.7, 'บินครั้งแรก 1988 · 7,260 nm · สูงสุด 416 คน', 'มี winglet ปลายปีก', {}, T74],
+        ['b748', '747-8', '747', 76.3, 'บินครั้งแรก 2010 · 8,000 nm · สูงสุด 467 คน', 'รุ่นสุดท้าย · ปลายปีกลู่หลัง · เลิกผลิต 2023', { b: 68.4, tip: 'rake', ed: 2.9 }, T74],
+        ['b772', '777-200', '777', 63.7, 'บินครั้งแรก 1994 · 5,240 nm · สูงสุด 301 คน', 'รุ่นแรกของตระกูล', {}, T77],
+        ['b773', '777-300', '777', 73.9, 'บินครั้งแรก 1997 · 6,005 nm · สูงสุด 365 คน', '777-200 ยืดลำตัว', {}, T77],
+        ['b77l', '777-200LR', '777', 63.7, 'บินครั้งแรก 2005 · 9,420 nm · สูงสุด 301 คน', 'บินไกลมาก · ปลายปีกลู่หลัง', { b: 64.8, tip: 'rake' }, T77],
+        ['b77w', '777-300ER', '777', 73.9, 'บินครั้งแรก 2003 · 7,370 nm · สูงสุด 396 คน', 'การบินไทยใช้ · ปลายปีกลู่หลัง', { b: 64.8, tip: 'rake', liv: 'thai' }, T77],
+        ['b788', '787-8', '787', 56.7, 'บินครั้งแรก 2009 · 7,355 nm · สูงสุด 242 คน', 'รุ่นแรก · การบินไทยใช้', { liv: 'thai' }, T78],
+        ['b789', '787-9', '787', 62.8, 'บินครั้งแรก 2013 · 7,635 nm · สูงสุด 296 คน', 'รุ่นขายดีสุดของ 787 · การบินไทยใช้', { liv: 'thai' }, T78],
+        ['b78x', '787-10', '787', 68.3, 'บินครั้งแรก 2017 · 6,430 nm · สูงสุด 330 คน', 'ลำยาวสุด บินใกล้กว่า 787-9', {}, T78]
+      ].map(([id, n, f, L, spec, note, over, tips]) => Object.assign({ id, n, L, spec, liv: 'boeing', t: [note].concat(tips) }, fam[f], over));
+    })()
   };
 
   /* ---------- mesh ---------- */
@@ -171,7 +214,8 @@
   const loadThree = () => threeP || (threeP = import(THREE_URL).catch((e) => { threeP = null; throw e; }));
   const LIV = {
     house: { tail: ['#0A2A6B', '#2A6FCC'], band: '#FFFFFF', s1: '#14408F', s2: '#6FA8E8', word: 'AIRBUS', wc: '#0A2A6B' },
-    thai: { tail: ['#3E1764', '#7B3FA8'], band: '#C9A227', s1: '#5B2A86', s2: '#C9A227', word: '', wc: '#5B2A86' }
+    thai: { tail: ['#3E1764', '#7B3FA8'], band: '#C9A227', s1: '#5B2A86', s2: '#C9A227', word: '', wc: '#5B2A86' },
+    boeing: { tail: ['#0B3A6E', '#1F6FB5'], band: '#FFFFFF', s1: '#0B3A6E', s2: '#5B9BD5', word: 'BOEING', wc: '#0B3A6E' }
   };
   /* NACA-style airfoil ring: TE upper -> LE -> TE lower; [x along chord, camber, half thickness sign] */
   const AF = (() => {
@@ -262,15 +306,18 @@
        over the radome and the sloping windscreen, so the top line and bottom line differ. */
     const NP = NOSE[m.deck ? 'deck' : m.d > 5 ? 'wide' : 'narrow'];
     const nTop = spline(NP.t), nBot = spline(NP.b), nWid = spline(NP.w);
+    /* 747: the upper deck raises the crown from the windscreen back to about 40 % of the length */
+    const sm = (a, b, x) => { const q = Math.max(0, Math.min(1, (x - a) / (b - a))); return q * q * (3 - 2 * q); };
+    const hump = (s) => (m.hump || 0) * sm(nose * 0.08, nose * 0.7, s) * (1 - sm(L * 0.3, L * 0.48, s));
     const prof = (s) => {
       if (s <= 0) return [NP.t[0][1] * H, 0, 0];
       if (s < nose) {
-        const x = s / m.d, top = nTop(x) * H, bot = nBot(x) * H;
+        const x = s / m.d, top = (nTop(x) + hump(s)) * H, bot = nBot(x) * H;
         return [(top + bot) / 2, (top - bot) / 2, R * nWid(x)];
       }
       if (s >= L) return [H * 0.84, 0, 0];
       if (s > L - tail) { const u = (s - (L - tail)) / tail, k = 1 - 0.9 * Math.pow(u, 1.25); return [H * (1 - k) * 0.84, H * k, R * k]; }
-      return [0, H, R];
+      return [H * hump(s) / 2, H * (1 + hump(s) / 2), R];
     };
     const ss = [];
     for (let i = 0; i <= 36; i++) ss.push(nose * (1 - Math.cos(i / 36 * Math.PI / 2)));
@@ -288,7 +335,8 @@
     const half = m.b / 2, z0 = R * 0.55, rc = m.b * 0.17, tc = rc * 0.25;
     const sw = Math.tan(m.sw * Math.PI / 180), dih = Math.tan(5.5 * Math.PI / 180);
     const xr = L / 2 - L * 0.37, yr = -H * 0.42;
-    const z1 = half - (m.tip === 'curve' ? 1.9 : m.tip === 'sharklet' ? 0.45 : m.tip === 'none' ? 0.9 : 0);
+    const rake = m.tip === 'rake' ? 3.6 * m.b / 62 : 0;
+    const z1 = half - (rake || (m.tip === 'curve' ? 1.9 : m.tip === 'sharklet' || m.tip === 'split' ? 0.45 : m.tip === 'none' ? 0.9 : 0));
     const zk = z0 + (z1 - z0) * 0.32;
     const le = (z) => xr - (z - z0) * sw, yw = (z) => yr + (z - z0) * dih;
     const teIn = (z) => xr - rc - (z - z0) * 0.07, ck = le(zk) - teIn(zk);
@@ -297,7 +345,9 @@
     const ws = [];
     for (let k = 0; k <= 16; k++) { const z = z0 + (z1 - z0) * k / 16; ws.push(sect(le(z), chord(z), thk(z), yw(z), z, 0, 1)); }
     const xt = le(z1), yt = yw(z1);
-    if (m.tip === 'sharklet') {
+    if (rake) {
+      [0.4, 0.75, 1].forEach((q) => ws.push(sect(xt - rake * 1.25 * Math.pow(q, 1.3), tc * (1 - 0.72 * q), 0.09, yt + rake * 0.1 * q, z1 + rake * q, 0, 0)));
+    } else if (m.tip === 'sharklet' || m.tip === 'split') {
       const rr = 0.55 * m.b / 36, hg = 2.4 * m.b / 36;
       [20, 40, 60, 75].forEach((d) => { const th = d * Math.PI / 180, p = d / 90; ws.push(sect(xt - tc * 0.45 * p, tc * (1 - 0.3 * p), 0.1, yt + rr * (1 - Math.cos(th)), z1 + rr * Math.sin(th), th, 0)); });
       [0.45, 1].forEach((h) => ws.push(sect(xt - tc * (0.35 + 0.75 * h), tc * (0.7 - 0.35 * h), 0.09, yt + rr + (hg - rr) * h, z1 + rr + 0.12 * h, 86 * Math.PI / 180, 0)));
@@ -311,6 +361,10 @@
     ws.push(lst.map((p) => [cx + (p[0] - cx) * 0.05, cy0 + (p[1] - cy0) * 0.05, cz0 + (p[2] - cz0) * 0.05]));
     const wingM = mat({ color: 0xCDD3DB, roughness: 0.42, metalness: 0.32 });
     add(loft(ws), wingM); add(loft(mirror(ws), true), wingM);
+    if (m.tip === 'split') [1, -1].forEach((s) => {   // the 737 MAX lower blade under the upturned winglet
+      const dn = [0, 0.5, 1].map((q) => sect(xt - tc * (0.15 + 0.85 * q), tc * (0.8 - 0.55 * q), 0.09, yt - 1.15 * q, s * (z1 + 0.55 * q), 1.15 * s, 0));
+      dn.push(shrink(dn[dn.length - 1], 0.05)); add(loft(dn, s < 0), wingM); add(loft(dn, s > 0), wingM);
+    });
     if (m.tip === 'fence') [1, -1].forEach((s) => {
       const fs = [-0.75, -0.2, 0.4, 1.05].map((y) => sect(xt + 0.3, tc * 0.85, 0.08, yt + y, s * (z1 + 0.05), Math.PI / 2, 0));
       fs.unshift(shrink(fs[0], 0.05)); fs.push(shrink(fs[fs.length - 1], 0.05)); add(loft(fs, s < 0), mat({ color: 0xE8ECF1, roughness: 0.35 }));
@@ -456,7 +510,7 @@
     };
     const leg = (x, z, top) => { const l = new T.Mesh(new T.CylinderGeometry(0.13, 0.13, top - (g0 + rw), 12), legM); l.position.set(x, (top + g0 + rw) / 2, z); l.castShadow = true; G.add(l); };
     const xn = L / 2 - m.d * 1.25; leg(xn, 0, -H * kAt(m.d * 1.25) * 0.8); wheel(xn, 0.32); wheel(xn, -0.32);
-    const zm = R + 0.39 * m.d, xm = le(zm) - chord(zm) * 0.62, six = m.id === 'a35k';
+    const zm = R + 0.39 * m.d, xm = le(zm) - chord(zm) * 0.62, six = m.id === 'a35k' || m.six;
     [1, -1].forEach((s) => {
       leg(xm, s * zm, yw(zm));
       if (m.d > 5) (six ? [-1.45, 0, 1.45] : [-0.75, 0.75]).forEach((dx) => { wheel(xm + dx, s * (zm + 0.55)); wheel(xm + dx, s * (zm - 0.55)); });
@@ -520,12 +574,14 @@
     });
     row(aw, nose + 2.2, L - tail * 0.55);
     if (m.deck) row(0.62, nose + 2.4, L - tail * 0.75);
+    if (m.hump) row(0.62, nose * 0.8, L * 0.34);   // upper-deck windows
     /* cockpit, painted texel by texel from a side-view layout of the real windows (from photos of the A320 / A350 / A380):
        x in fuselage diameters d from the nose tip, y as a fraction of the half height. 3 windows a side, each
        [front, back, lean of front edge, lean of back edge] - the windscreen rakes back, the rear window's aft edge leans forward;
        bottom edges line up; the two windscreen panes meet at a centre post. A350 adds its black "raccoon mask". */
     /* nose shapes are longer and pointed, so the windows sit further back than on a blunt nose */
-    const CK = m.deck ? { yb: -0.02, yt: 0.24, w: [[0.2, 0.5, 0, 0.07], [0.53, 0.68, 0.05, 0.02], [0.705, 0.8, 0.02, -0.03]] }
+    const CK = m.hump ? { yb: 0.58, yt: 0.84, w: [[0.5, 0.74, 0, 0.07], [0.765, 0.9, 0.05, 0.02], [0.925, 1.02, 0.02, -0.04]] }
+      : m.deck ? { yb: -0.02, yt: 0.24, w: [[0.2, 0.5, 0, 0.07], [0.53, 0.68, 0.05, 0.02], [0.705, 0.8, 0.02, -0.03]] }
       : m.d > 5 ? { yb: 0.32, yt: 0.6, w: [[0.48, 0.77, 0, 0.07], [0.795, 0.94, 0.05, 0.02], [0.965, 1.07, 0.02, -0.04]] }
       : { yb: 0.3, yt: 0.6, w: [[0.48, 0.78, 0, 0.08], [0.805, 0.98, 0.06, 0.03], [1.005, 1.12, 0.03, -0.04]] };
     const MK = m.mask ? [0.82, 0.46, 0.38, 0.19] : null;    // A350 mask: centre x, centre y, half length, half height (rounded box)

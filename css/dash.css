@@ -768,3 +768,61 @@ svg tspan.arw-t { font-weight: 700; opacity: .75; }
 .p3-tag em { display: block; font-style: normal; font-size: 10.5px; color: var(--ink2); margin-top: 1px; }
 .p3-tag i { margin-top: 4px; align-self: flex-start; }
 @media (max-width: 640px) { .p3-tag { font-size: 10.5px; padding: 2px 7px 2px 6px; } .p3-tag small, .p3-tag em { display: none; } }
+/* The living turbofan (js/turbofan.js): engine section view, thrust lever, ECAM-style read-outs */
+.nt-turbofan { display: grid; gap: 10px; margin: 6px 0 14px; }
+.tf-top { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.tf-top .gb-b { font-size: 12.5px; }
+.tf-master { display: inline-flex; align-items: center; gap: 7px; height: 34px; padding: 0 14px 0 10px; border-radius: 10px; border: 1px solid #2B3446; background: linear-gradient(#2A3346, #1B2232); color: #DDE4EE; font: inherit; font-size: 12.5px; font-weight: 700; letter-spacing: .04em; cursor: pointer; box-shadow: inset 0 1px 0 rgba(255,255,255,.08); }
+.tf-master i { width: 10px; height: 10px; border-radius: 50%; background: #4A5263; box-shadow: inset 0 1px 2px rgba(0,0,0,.5); }
+.tf-master.on i { background: #5FD6A8; box-shadow: 0 0 8px #5FD6A8; }
+.tf-master b { color: #8E98A8; font-weight: 700; }
+.tf-master.on b { color: #5FD6A8; }
+.tf-volw { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; color: var(--ink2); }
+.tf-vol { width: 90px; accent-color: var(--a4); }
+.tf-main { display: grid; grid-template-columns: minmax(0, 1fr) 122px; gap: 10px; align-items: stretch; }
+.tf-stage { min-width: 0; border-radius: 16px; overflow: hidden; background: #0F1828; border: 1.5px solid color-mix(in srgb, var(--pen) 14%, transparent); line-height: 0; }
+.tf-cv { display: block; max-width: 100%; }
+.tf-lever { display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 10px 6px 8px; border-radius: 16px; background: linear-gradient(#232B3A, #161C28); border: 1.5px solid color-mix(in srgb, var(--pen) 14%, transparent); }
+.tf-rail { position: relative; flex: 1; width: 100%; min-height: 200px; outline: none; touch-action: none; cursor: grab; border-radius: 10px; }
+.tf-rail:focus-visible { box-shadow: 0 0 0 2px var(--a4); }
+.tf-slot { position: absolute; left: 70%; top: 6px; bottom: 6px; width: 10px; margin-left: -5px; border-radius: 6px; background: #070A10; box-shadow: inset 0 1px 3px rgba(0,0,0,.8), 0 0 0 1px #3A4458; }
+.tf-det { position: absolute; right: calc(30% + 27px); bottom: calc(var(--p) * (100% - 26px) + 13px); transform: translateY(50%); padding: 1px 4px; border: 0; background: none; color: #AEB8C7; font: inherit; font-size: 10px; font-weight: 700; letter-spacing: .03em; cursor: pointer; white-space: nowrap; }
+.tf-det::after { content: ''; position: absolute; left: calc(100% + 2px); top: 50%; width: 20px; height: 2px; background: #5D6A80; }
+.tf-det:hover { color: #fff; }
+.tf-handle { position: absolute; left: 70%; bottom: calc(var(--p) * (100% - 26px)); width: 46px; height: 26px; margin-left: -23px; border-radius: 8px; background: linear-gradient(#F3F5F8, #B9C2CE); box-shadow: 0 3px 8px rgba(0,0,0,.55), inset 0 -2px 0 rgba(0,0,0,.18); pointer-events: none; }
+.tf-handle i { position: absolute; left: 6px; right: 6px; top: 11px; height: 4px; border-radius: 2px; background: #2B3446; }
+.tf-rail:active { cursor: grabbing; }
+.tf-lv { font-size: 11px; color: #7FE0FF; letter-spacing: .04em; white-space: nowrap; }
+.tf-ecam { display: grid; grid-template-columns: repeat(2, minmax(0, 1.25fr)) repeat(3, minmax(0, 1fr)); gap: 8px; padding: 10px; border-radius: 16px; background: #0F1828; border: 1.5px solid color-mix(in srgb, var(--pen) 14%, transparent); color: #E6ECF5; }
+.tf-g { position: relative; text-align: center; }
+.tf-g svg { display: block; width: 100%; max-width: 150px; height: auto; aspect-ratio: 100 / 74; margin: 0 auto; }
+.tf-a0 { fill: none; stroke: #2E3A4F; stroke-width: 6; stroke-linecap: round; }
+.tf-a1 { fill: none; stroke: #5FD6A8; stroke-width: 6; stroke-linecap: round; }
+.tf-red { fill: none; stroke: #FF5A5A; stroke-width: 6; }
+.tf-ndl { stroke: #F4F7FB; stroke-width: 2.2; stroke-linecap: round; }
+.tf-tla { stroke: #5CC8FF; stroke-width: 3.5; stroke-linecap: round; }
+.tf-gv { position: absolute; left: 0; right: 0; bottom: 2px; line-height: 1.1; }
+.tf-gv b, .tf-d b { display: block; font-size: 19px; font-variant-numeric: tabular-nums; color: #5FD6A8; }
+.tf-gv small, .tf-d small { font-size: 10.5px; color: #9AA6B8; letter-spacing: .04em; }
+.tf-d { display: flex; flex-direction: column; justify-content: center; align-items: center; gap: 2px; padding: 6px 4px; border-radius: 10px; background: #152036; line-height: 1.15; }
+.tf-d span { font-size: 10.5px; color: #9AA6B8; }
+.tf-bar { display: block; width: 80%; height: 5px; margin-top: 4px; border-radius: 3px; background: #2E3A4F; overflow: hidden; }
+.tf-bar i { display: block; height: 100%; width: 0; border-radius: 3px; background: linear-gradient(90deg, #7DB3FF, #FFA970); }
+.tf-phase { margin: 0; padding: 9px 12px; border-radius: 12px; background: color-mix(in srgb, var(--a4) 10%, var(--paper)); border: 1px solid color-mix(in srgb, var(--a4) 30%, transparent); font-size: 13.5px; line-height: 1.55; }
+.tf-phase b { display: inline-block; margin-right: 6px; padding: 0 7px; border-radius: 6px; background: #1B2232; color: #7FE0FF; font-size: 11.5px; letter-spacing: .05em; }
+.tf-src { font-size: 11.5px; color: var(--ink2); }
+@media (max-width: 600px) {
+  .tf-main { grid-template-columns: minmax(0, 1fr); }
+  .tf-lever { flex-direction: row; padding: 8px 12px; }
+  .tf-rail { min-height: 64px; height: 64px; }
+  .tf-slot { left: 6px; right: 6px; top: 46px; bottom: auto; width: auto; height: 10px; margin: 0; }
+  .tf-handle { left: calc(var(--p) * (100% - 26px)); bottom: auto; top: 38px; width: 26px; height: 26px; margin: 0; }
+  .tf-handle i { left: 11px; right: auto; top: 5px; width: 4px; height: 16px; }
+  .tf-det { right: auto; bottom: auto; top: 0; left: calc(var(--p) * (100% - 26px) + 13px); transform: translateX(-50%); font-size: 9.5px; }
+  .tf-det::after { left: 50%; top: calc(100% + 2px); width: 2px; height: 9px; }
+  .tf-lv { width: 62px; text-align: center; white-space: normal; }
+  .tf-ecam { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+  .tf-g { grid-column: span 3; }
+  .tf-d { grid-column: span 2; }
+  .tf-gv b, .tf-d b { font-size: 16px; }
+}

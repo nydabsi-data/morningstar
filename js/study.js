@@ -10,7 +10,7 @@
   'use strict';
 
   /* ---------- Content (loaded once, the first time a subject is opened) ---------- */
-  const CONTENT_V = '20';                       // bump after every edit of data/content.js
+  const CONTENT_V = '21';                       // bump after every edit of data/content.js
   let content = null, loadingP = null;
   function loadContent() {
     if (content) return Promise.resolve();
@@ -138,8 +138,9 @@
     key: (s) => '<div class="nt-keys">' + s.split(/\s*[·|]\s*/).filter(Boolean).map((x) => '<span>' + esc(x) + '</span>').join('') + '</div>',
     globe: (s) => '<div class="nt-globe" data-set="' + esc(s.trim() || 'geo') + '"></div>',     // 'globe: geo' / 'globe: war' = 3D globe (js/globe.js)
     plane3d: (s) => '<div class="nt-plane3d" data-set="' + esc(s.trim() || 'airbus') + '"></div>',   // 'plane3d: airbus' = 3D aircraft viewer (js/plane3d.js)
+    turbofan: () => '<div class="nt-turbofan"></div>',     // 'turbofan: leap' = running turbofan with thrust lever + sound (js/turbofan.js)
   };
-  const KIND_RE = /^(tbl|step|card|vs|qa|tip|key|ppl|photo|globe|plane3d):\s*/i;
+  const KIND_RE = /^(tbl|step|card|vs|qa|tip|key|ppl|photo|globe|plane3d|turbofan):\s*/i;
   function bodyHtml(lines) {
     let html = '', list = false, open = false, n = 0, grp = null, rows = [];
     const flush = () => { if (grp) { html += GROUPS[grp](rows); grp = null; rows = []; } };
@@ -161,7 +162,7 @@
       if (!open && t.trim()) sec('');
       if (kind) {
         const s = t.replace(KIND_RE, '');
-        if (kind === 'globe' || kind === 'plane3d' || kind === 'photo') wide();
+        if (kind === 'globe' || kind === 'plane3d' || kind === 'turbofan' || kind === 'photo') wide();
         if (GROUPS[kind]) { grp = kind; rows.push(s); return; }
         html += SINGLE[kind](s);
         return;
@@ -252,7 +253,7 @@
     });
   }
   window.MSWiki = { photos };
-  let globeP = null, planeP = null;
+  let globeP = null, planeP = null, fanP = null;
   const lazy = (src, done) => new Promise((ok, bad) => { const s = document.createElement('script'); s.src = src; s.onload = ok; s.onerror = () => { done(); bad(); }; document.head.appendChild(s); });
   /* Wikimedia Commons photo + credit (artist · licence), cached a week */
   const CKEY = 'ms_cm_v2';
@@ -286,8 +287,12 @@
     photos(root);
     root.querySelectorAll(".nt-photo[data-file]").forEach(commonsFill);
     if (root.querySelector('.nt-plane3d')) {
-      if (!planeP) planeP = lazy('js/plane3d.js?v=11', () => { planeP = null; });
+      if (!planeP) planeP = lazy('js/plane3d.js?v=12', () => { planeP = null; });
       planeP.then(() => window.MSPlane3D && window.MSPlane3D.mount(root)).catch(() => { /* offline */ });
+    }
+    if (root.querySelector('.nt-turbofan')) {
+      if (!fanP) fanP = lazy('js/turbofan.js?v=1', () => { fanP = null; });
+      fanP.then(() => window.MSTurbofan && window.MSTurbofan.mount(root)).catch(() => { /* offline */ });
     }
     if (!root.querySelector('.nt-globe')) return;
     if (!globeP) globeP = lazy('js/globe.js?v=4', () => { globeP = null; });

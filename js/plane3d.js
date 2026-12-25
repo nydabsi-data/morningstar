@@ -222,6 +222,19 @@
     };
   }
 
+  /* parts of the aircraft shown by the "ส่วนประกอบ" button: colour, English name, Thai name, what it does */
+  const PART = {
+    slat: { c: '#2F7FD8', en: 'Slats', th: 'แสลต', d: 'แผ่นขอบหน้าปีก เลื่อนยื่นออกตอนขึ้นและลง ให้อากาศไหลเกาะปีกได้แม้มุมปะทะสูง จึงบินช้าได้โดยไม่ stall' },
+    flap: { c: '#22A06B', en: 'Flaps', th: 'แฟลป', d: 'ขอบหลังปีกช่วงใน เลื่อนออกและกดลง เพิ่มพื้นที่และความโค้งของปีก แรงยกมากขึ้นที่ความเร็วต่ำ (แรงต้านก็เพิ่ม) ใช้ตอนขึ้นและลงจอด' },
+    ail: { c: '#E8871E', en: 'Ailerons', th: 'เอเลอรอน', d: 'ขอบหลังช่วงปลายปีก ขยับสวนกัน ข้างหนึ่งขึ้น อีกข้างลง ทำให้เครื่องเอียง (Roll) รอบแกนตามยาว' },
+    spoil: { c: '#8E5BD0', en: 'Spoilers', th: 'สปอยเลอร์', d: 'แผ่นบนปีกที่ยกตั้งขึ้น ลดแรงยกและเพิ่มแรงต้าน ใช้เป็น speed brake ช่วยเอเลอรอนเอียงเครื่อง และกดล้อติดพื้นหลังแตะ (ground spoiler)' },
+    vstab: { c: '#138D90', en: 'Vertical stabilizer', th: 'แพนหางดิ่ง', d: 'ส่วนตายตัวของหางตั้ง ทำให้หัวเครื่องไม่ส่ายซ้ายขวาเอง (เสถียรภาพทางทิศ)' },
+    rud: { c: '#D4A20F', en: 'Rudder', th: 'หางเสือ', d: 'ส่วนที่ขยับได้ท้ายแพนหางดิ่ง เหยียบ pedal เพื่อหันหัวซ้ายขวา (Yaw) รอบแกนตั้ง ใช้มากตอนลมขวางและตอนเครื่องยนต์ดับข้างเดียว' },
+    hstab: { c: '#5B6B82', en: 'Horizontal stabilizer · Trim', th: 'แพนหางระดับ (THS)', d: 'ทำให้หัวไม่กระดกขึ้นลงเอง Airbus ปรับมุมได้ทั้งแผ่น เรียกว่า THS ใช้ทำ Pitch Trim คือตั้งให้เครื่องบินนิ่งเองโดยไม่ต้องดันหรือดึง sidestick ค้างไว้' },
+    elev: { c: '#D9487A', en: 'Elevator', th: 'แพนลิฟต์', d: 'ขอบหลังแพนหางระดับ ดึง sidestick แพนยกขึ้น หัวเงย ดันแพนลง หัวก้ม (Pitch) รอบแกนขวาง' }
+  };
+  const PART_TIP = 'ทริคจำ: Aileron = Roll · Elevator = Pitch · Rudder = Yaw ส่วน Trim คือการตั้งให้เครื่องทรงตัวเองโดยไม่ต้องออกแรงค้าง Airbus ไม่มี trim tab แต่ใช้ THS ทั้งแผ่นสำหรับ Pitch trim และมี Rudder trim สำหรับ Yaw';
+
   function buildGL(T, m, lv) {
     const L = m.L, R = m.d / 2, H = R * (m.h || 1);
     const nose = m.d * NOSE[m.deck ? 'deck' : m.d > 5 ? 'wide' : 'narrow'].len, tail = m.d * (m.deck ? 2.6 : 3.05);
@@ -319,6 +332,41 @@
     finS.push(shrink(finS[finS.length - 1], 0.05));
     const ttex = tailTex(T, lv); keep.push(ttex);
     add(loft(finS), mat({ map: ttex, roughness: 0.3, metalness: 0.05 }));
+
+    /* ---- control surfaces: hinge / panel lines always; coloured fills + labels in "parts" mode.
+       A point on the skin = (span fraction f, chord fraction p) of the wing, tailplane or fin, same maths as sect(). */
+    const yt5 = (x) => 5 * (0.2969 * Math.sqrt(x) - 0.126 * x - 0.3516 * x * x + 0.2843 * x * x * x - 0.1036 * x * x * x * x);
+    const wingP = (f, p, s) => { const z = z0 + (z1 - z0) * f, c = chord(z); return [le(z) - p * c, yw(z) + (0.08 * p * (1 - p) + yt5(p) * thk(z)) * c + 0.03, s * z]; };
+    const hsP = (f, p, s) => { const z = 0.1 + (hs - 0.1) * f, c = hc * (1 - 0.65 * f); return [xh - (z - 0.1) * hsw - p * c, yh + (z - 0.1) * hd + yt5(p) * (0.11 - 0.02 * f) * c + 0.025, s * z]; };
+    const finP = (f, p, s) => { const y = yf0 + (H + fh - yf0) * f, c = fc * (1 - 0.62 * f); return [xf - (y - yf0) * fsw - p * c, y, s * (yt5(p) * (0.11 - 0.02 * f) * c + 0.025)]; };
+    const ovl = new T.Group(); ovl.visible = false; G.add(ovl);
+    const lineM = new T.LineBasicMaterial({ color: 0x4A5361, transparent: true, opacity: 0.8 }); keep.push(lineM);
+    const fillM = {};
+    const patch = (P, f0, f1, p0, p1, k) => {
+      const fm = fillM[k] || (fillM[k] = new T.MeshBasicMaterial({ color: PART[k].c, transparent: true, opacity: 0.6, side: T.DoubleSide, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 }));
+      if (keep.indexOf(fm) < 0) keep.push(fm);
+      [1, -1].forEach((s) => {
+        const NF = 10, NQ = 4, pos = [], idx = [], ring = [];
+        const at = (i, j) => P(f0 + (f1 - f0) * i / NF, p0 + (p1 - p0) * j / NQ, s);
+        for (let i = 0; i <= NF; i++) for (let j = 0; j <= NQ; j++) pos.push.apply(pos, at(i, j));
+        for (let i = 0; i < NF; i++) for (let j = 0; j < NQ; j++) { const a = i * (NQ + 1) + j; idx.push(a, a + 1, a + NQ + 1, a + 1, a + NQ + 2, a + NQ + 1); }
+        const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(pos, 3)); g.setIndex(idx); ovl.add(new T.Mesh(g, fm));
+        for (let i = 0; i <= NF; i++) ring.push(at(i, 0));
+        for (let j = 1; j <= NQ; j++) ring.push(at(NF, j));
+        for (let i = NF - 1; i >= 0; i--) ring.push(at(i, NQ));
+        for (let j = NQ - 1; j >= 1; j--) ring.push(at(0, j));
+        G.add(new T.LineLoop(new T.BufferGeometry().setFromPoints(ring.map((q) => new T.Vector3(q[0], q[1], q[2]))), lineM));
+      });
+    };
+    const parts = [], part = (k, P, f, p) => parts.push({ k, a: P(f, p, 1), b: P(f, p, -1) });
+    const fk = (zk - z0) / (z1 - z0);
+    patch(wingP, 0.1, 0.97, 0.005, 0.1, 'slat'); part('slat', wingP, 0.62, 0.04);
+    patch(wingP, 0.02, fk, 0.74, 1, 'flap'); patch(wingP, fk + 0.01, 0.7, 0.74, 1, 'flap'); part('flap', wingP, 0.42, 0.88);
+    patch(wingP, 0.72, 0.95, 0.76, 1, 'ail'); part('ail', wingP, 0.84, 0.9);
+    [[0.08, 0.2], [0.21, 0.31], [0.34, 0.45], [0.46, 0.57], [0.58, 0.69]].forEach((q) => patch(wingP, q[0], q[1], 0.6, 0.73, 'spoil')); part('spoil', wingP, 0.52, 0.66);
+    patch(hsP, 0.04, 0.95, 0.68, 1, 'elev'); part('elev', hsP, 0.55, 0.85); part('hstab', hsP, 0.42, 0.3);
+    patch(finP, 0.04, 0.93, 0.66, 1, 'rud'); part('rud', finP, 0.5, 0.84); part('vstab', finP, 0.6, 0.3);
+    G.userData.parts = parts; G.userData.ovl = ovl;
 
     /* ---- engines ---- */
     const r = m.ed / 2 * 1.06, el = m.ed * 2.25;
@@ -464,9 +512,9 @@
     const list = SETS[(host.dataset.set || 'airbus').trim()] || SETS.airbus;
     host.innerHTML = '<div class="p3-chips">' + list.map((m, i) => '<button type="button" class="gb-chip' + (i ? '' : ' on') + '" data-i="' + i + '">' + esc(m.n) + '</button>').join('') + '</div>' +
       '<div class="p3-stage"><div class="p3-gl"></div>' +
-      '<div class="p3-tools"><button type="button" class="gb-b on" data-act="real">ขนาดเทียบกันจริง</button><button type="button" class="gb-b on" data-act="spin">หมุนเอง</button><button type="button" class="gb-b" data-act="in" aria-label="ซูมเข้า">+</button><button type="button" class="gb-b" data-act="out" aria-label="ซูมออก">−</button></div></div>' +
+      '<div class="p3-lab" hidden><svg></svg></div><div class="p3-tools"><button type="button" class="gb-b" data-act="parts">ส่วนประกอบ</button><button type="button" class="gb-b on" data-act="real">ขนาดเทียบกันจริง</button><button type="button" class="gb-b on" data-act="spin">หมุนเอง</button><button type="button" class="gb-b" data-act="in" aria-label="ซูมเข้า">+</button><button type="button" class="gb-b" data-act="out" aria-label="ซูมออก">−</button></div></div>' +
       '<div class="p3-info" aria-live="polite"></div>' +
-      '<small class="p3-src">ลากเพื่อหมุน · ลูกกลิ้งเมาส์ / ถ่างนิ้ว / ปุ่ม + − เพื่อซูม · สร้างจากขนาดจริงของแต่ละรุ่น (ความยาว ปีก ลำตัว เครื่องยนต์) ลายสีเป็นแบบจำลอง · คนสีส้มสูง 1.75 m ไว้เทียบขนาด</small>';
+      '<small class="p3-src">ลากเพื่อหมุน · ลูกกลิ้งเมาส์ / ถ่างนิ้ว / ปุ่ม + − เพื่อซูม · สร้างจากขนาดจริงของแต่ละรุ่น (ความยาว ปีก ลำตัว เครื่องยนต์) ลายสีเป็นแบบจำลอง · กด “ส่วนประกอบ” ดูชื่อพื้นผิวควบคุม · นักบินสูงราว 1.8 m ไว้เทียบขนาด</small>';
     const box = host.querySelector('.p3-gl'), info = host.querySelector('.p3-info'), stage = host.querySelector('.p3-stage');
     const rd = new T.WebGLRenderer({ antialias: true, alpha: true });
     rd.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2)); rd.outputColorSpace = T.SRGBColorSpace;
@@ -484,10 +532,10 @@
     const fill = new T.DirectionalLight(0xBFD6FF, 0.5); fill.position.set(-40, 20, -50); sc.add(fill);
     const gnd = new T.Mesh(new T.PlaneGeometry(600, 600), new T.ShadowMaterial({ opacity: 0.22 })); gnd.rotation.x = -Math.PI / 2; gnd.receiveShadow = true; sc.add(gnd);
     const maxSize = Math.max.apply(null, list.map((m) => Math.max(m.b, m.L)));
-    const st = { i: 0, yaw: 0.75, pitch: 0.3, zoom: 1, spin: true, real: true, cur: null, dirty: true, seen: true, w: 0, h: 0 };
+    const st = { i: 0, yaw: 0.75, pitch: 0.3, zoom: 1, spin: true, real: true, parts: false, cur: null, dirty: true, seen: true, w: 0, h: 0 };
     function load(i) {
       if (st.cur) { sc.remove(st.cur.G); st.cur.G.traverse((o) => { if (o.geometry) o.geometry.dispose(); }); st.cur.keep.forEach((x) => x.dispose()); }
-      const m = list[i]; st.cur = buildGL(T, m, LIV[m.liv] || LIV.house); sc.add(st.cur.G);
+      const m = list[i]; st.cur = buildGL(T, m, LIV[m.liv] || LIV.house); sc.add(st.cur.G); st.cur.G.userData.ovl.visible = st.parts;
       gnd.position.y = st.cur.ground;
       const s = st.cur.size * 0.75; Object.assign(sun.shadow.camera, { left: -s, right: s, top: s, bottom: -s, near: 1, far: 400 }); sun.shadow.camera.updateProjectionMatrix(); sun.shadow.bias = -0.0004; sun.shadow.normalBias = 0.04;
       sun.position.set(40, 90, 30); sun.target.position.set(0, st.cur.ground, 0);
@@ -498,17 +546,54 @@
       info.innerHTML = '<div class="gb-card"><div class="gb-head"><b>' + esc(m.n) + '</b><small>ยาว ' + m.L + ' m · ปีกกว้าง ' + m.b + ' m · ' + (m.e === 4 ? '4' : '2') + ' เครื่องยนต์</small></div><p>' + esc(m.spec) + '</p>' +
         '<p class="p3-trick"><b>ทริคจำ</b></p><ul>' + m.t.map((x) => '<li>' + esc(x) + '</li>').join('') + '</ul>' +
         (m.ph ? '<figure class="nt-photo p3-photo" data-file="' + esc(m.ph) + '"><div class="pimg"></div><figcaption>ภาพเครื่องจริง: ' + esc(m.n) + (m.liv === 'thai' && m.id === 'a321' ? ' ของการบินไทย' : '') + '</figcaption></figure>' : '') + '</div>';
+      if (st.parts) info.insertAdjacentHTML('afterbegin', '<div class="gb-card p3-parts"><div class="gb-head"><b>ส่วนประกอบและพื้นผิวควบคุม</b><small>สีบนโมเดลตรงกับสีในรายการ</small></div><ul>' +
+        Object.keys(PART).map((k) => '<li><i style="background:' + PART[k].c + '"></i><b>' + esc(PART[k].en) + '</b> <span>' + esc(PART[k].th) + '</span> · ' + esc(PART[k].d) + '</li>').join('') +
+        '</ul><p class="p3-trick">' + esc(PART_TIP) + '</p></div>');
       const f = info.querySelector('.p3-photo'); if (f && window.MSCommons) window.MSCommons.fill(f);
+    }
+    /* part labels: an HTML tag per part, pushed outward from the model centre, with a leader line to the part on the near side */
+    const lab = host.querySelector('.p3-lab'), svg = lab.querySelector('svg'), v3 = new T.Vector3();
+    const tags = Object.keys(PART).map((k) => {
+      const el = document.createElement('div'); el.className = 'p3-tag';
+      el.innerHTML = '<i style="background:' + PART[k].c + '"></i><b>' + esc(PART[k].en) + '</b><small>' + esc(PART[k].th) + '</small>';
+      lab.appendChild(el); return { k, el };
+    });
+    const scr = (p) => { v3.set(p[0], p[1], p[2]).project(cam); return [(v3.x + 1) / 2 * st.w, (1 - v3.y) / 2 * st.h]; };
+    function labels() {
+      lab.hidden = !st.parts; if (!st.parts || !st.cur) return;
+      const cv0 = rd.domElement; lab.style.left = cv0.offsetLeft + 'px'; lab.style.top = cv0.offsetTop + 'px'; lab.style.width = st.w + 'px'; lab.style.height = st.h + 'px';
+      const near = cam.position.z >= 0, c0 = scr([0, st.cur.ground * 0.2, 0]), P = st.cur.G.userData.parts;
+      const L2 = tags.map((t) => {
+        const q = P.find((x) => x.k === t.k), a = scr(near ? q.a : q.b);
+        let dx = a[0] - c0[0], dy = a[1] - c0[1]; const n = Math.hypot(dx, dy) || 1; dx /= n; dy /= n;
+        const w = t.el.offsetWidth, h = t.el.offsetHeight, gx = a[0] + dx * 84, gy = a[1] + dy * 60;
+        return { t, a, w, h, x: dx >= 0 ? gx : gx - w, y: gy - h / 2 };
+      });
+      for (let it = 0; it < 40; it++) {   // push overlapping tags apart vertically, keep them inside the view
+        let moved = false;
+        for (let i = 0; i < L2.length; i++) for (let j = i + 1; j < L2.length; j++) {
+          const A = L2[i], B = L2[j], ox = Math.min(A.x + A.w, B.x + B.w) - Math.max(A.x, B.x), oy = Math.min(A.y + A.h, B.y + B.h) - Math.max(A.y, B.y);
+          if (ox > -4 && oy > -3) { const s = (oy + 4) / 2, up = A.y + A.h / 2 <= B.y + B.h / 2; A.y += up ? -s : s; B.y += up ? s : -s; moved = true; }
+        }
+        L2.forEach((o) => { o.x = Math.max(4, Math.min(st.w - o.w - 4, o.x)); o.y = Math.max(4, Math.min(st.h - o.h - 4, o.y)); });
+        if (!moved) break;
+      }
+      svg.innerHTML = L2.map((o) => {
+        const ex = Math.max(o.x, Math.min(o.x + o.w, o.a[0])), ey = Math.max(o.y, Math.min(o.y + o.h, o.a[1])), c = PART[o.t.k].c;
+        o.t.el.style.left = o.x + 'px'; o.t.el.style.top = o.y + 'px';
+        return '<line x1="' + o.a[0].toFixed(1) + '" y1="' + o.a[1].toFixed(1) + '" x2="' + ex.toFixed(1) + '" y2="' + ey.toFixed(1) + '" stroke="' + c + '" stroke-width="1.6"/>' +
+          '<circle cx="' + o.a[0].toFixed(1) + '" cy="' + o.a[1].toFixed(1) + '" r="3.6" fill="' + c + '" stroke="#fff" stroke-width="1.5"/>';
+      }).join('');
     }
     function size() {
       const w = Math.min(stage.clientWidth || 360, 900), h = Math.round(w * 0.6);
       rd.setSize(w, h); cam.aspect = w / h; cam.updateProjectionMatrix(); st.w = w; st.h = h; st.dirty = true;
     }
     function draw() {
-      const fit = (st.real ? maxSize : st.cur.size) * 1.36, a = Math.min(cam.aspect, 1.7);
+      const fit = (st.real && !st.parts ? maxSize : st.cur.size) * (st.parts ? 1.42 : 1.36), a = Math.min(cam.aspect, 1.7);   // parts mode: fill the frame so the labels have room
       const d = fit / (2 * Math.tan(cam.fov * Math.PI / 360) * a) / st.zoom, ty = st.cur.ground * 0.35;
       cam.position.set(d * Math.cos(st.pitch) * Math.cos(st.yaw), ty + d * Math.sin(st.pitch), d * Math.cos(st.pitch) * Math.sin(st.yaw));
-      cam.lookAt(0, ty, 0); rd.render(sc, cam);
+      cam.lookAt(0, ty, 0); rd.render(sc, cam); labels();
     }
     let last = 0, drag = null, raf = 0;
     function tick(t) {
@@ -524,6 +609,12 @@
       const act = b.dataset.act;
       if (act === 'real') { st.real = !st.real; b.classList.toggle('on', st.real); st.dirty = true; }
       if (act === 'spin') { st.spin = !st.spin; b.classList.toggle('on', st.spin); }
+      if (act === 'parts') {
+        st.parts = !st.parts; b.classList.toggle('on', st.parts); if (st.cur) st.cur.G.userData.ovl.visible = st.parts;
+        if (st.parts) st.pitch = Math.max(st.pitch, 0.5);
+        if (st.parts && st.spin) { st.spin = false; const sb = host.querySelector('[data-act="spin"]'); if (sb) sb.classList.remove('on'); }   // hold still so the labels can be read
+        show(); st.dirty = true;
+      }
       if (act === 'in' || act === 'out') { st.zoom = Math.max(0.6, Math.min(5, st.zoom * (act === 'in' ? 1.25 : 0.8))); st.dirty = true; }
     });
     const cv = rd.domElement;

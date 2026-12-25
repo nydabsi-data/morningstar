@@ -10,7 +10,7 @@
   'use strict';
 
   /* ---------- Content (loaded once, the first time a subject is opened) ---------- */
-  const CONTENT_V = '18';                       // bump after every edit of data/content.js
+  const CONTENT_V = '19';                       // bump after every edit of data/content.js
   let content = null, loadingP = null;
   function loadContent() {
     if (content) return Promise.resolve();
@@ -286,7 +286,7 @@
     photos(root);
     root.querySelectorAll(".nt-photo[data-file]").forEach(commonsFill);
     if (root.querySelector('.nt-plane3d')) {
-      if (!planeP) planeP = lazy('js/plane3d.js?v=5', () => { planeP = null; });
+      if (!planeP) planeP = lazy('js/plane3d.js?v=6', () => { planeP = null; });
       planeP.then(() => window.MSPlane3D && window.MSPlane3D.mount(root)).catch(() => { /* offline */ });
     }
     if (!root.querySelector('.nt-globe')) return;

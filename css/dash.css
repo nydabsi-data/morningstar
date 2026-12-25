@@ -346,7 +346,7 @@ nav { flex: 1 1 auto; min-height: 120px; display: flex; flex-direction: column; 
 .subj-act .btn-p { color: var(--on-pri); }
 .subj-act .btn-g { border: 1px solid #C9CCD3; background: #DCDEE3; color: var(--ink); }
 .subj-act .btn-g:hover { background: #CFD2D8; }
-.subj-act .btn-p { border: 1px solid #C9CCD3; background: #FFFFFF; color: #17181C; box-shadow: 0 4px 12px rgba(20, 20, 25, .10); }
+#view .subj-act a.btn-p, .subj-act .btn-p { border: 1px solid #C9CCD3; background: #FFFFFF; color: #17181C; box-shadow: 0 4px 12px rgba(20, 20, 25, .10); }
 .subj-act .btn-p:hover { filter: none; background: #F6F7FA; }
 :root.dark .subj-act .btn-g { border-color: #4A4C55; background: #3A3C45; color: #F2F2F5; }
 :root.dark .subj-act .btn-g:hover { background: #454750; }

@@ -204,7 +204,7 @@
     el.innerHTML = back('#subject/' + s.id, H.nm(s)) +
       '<section class="card st-topic"><small class="st-kick">' + esc(H.nm(s)) + ' · ' + L('บทเรียน ', 'Lesson ') + (i + 1) + ' / ' + c.learn.length + '</small><h2>' + esc(tName(l)) + '</h2>' +
       (l.note ? '<p class="st-topic-note">' + esc(l.note) + '</p>' : '') +
-      '<div class="st-topic-cards">' + l.cards.map((x) => '<a class="card st-tcard" href="' + href(x) + '"><b>' + esc(tName(x)) + '</b><small>' + esc(x.note || '') + '</small>' +
+      '<div class="st-topic-cards">' + l.cards.map((x) => '<a class="card st-tcard" data-id="' + esc(x.id || '') + '" href="' + href(x) + '"><b>' + esc(tName(x)) + '</b><small>' + esc(x.note || '') + '</small>' +
         '<i>' + ((x.body || []).length ? L('อ่านบทเรียน', 'Read') : L('ยังไม่มีเนื้อหา', 'Coming soon')) + ' →</i></a>').join('') + '</div></section>';
     dropFab();
   }

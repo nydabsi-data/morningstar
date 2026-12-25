@@ -1335,7 +1335,7 @@
     const small = Math.min(window.innerWidth || 1024, (window.screen && window.screen.width) || 1024) < 760;
     rd.setPixelRatio(Math.min(window.devicePixelRatio || 1, small ? 1.5 : 2));
     rd.outputColorSpace = T.SRGBColorSpace;
-    rd.toneMapping = T.ACESFilmicToneMapping; rd.toneMappingExposure = 1.08;
+    rd.toneMapping = T.ACESFilmicToneMapping; rd.toneMappingExposure = 1.35;
     rd.shadowMap.enabled = true; rd.shadowMap.type = T.PCFSoftShadowMap; rd.shadowMap.autoUpdate = false; rd.shadowMap.needsUpdate = true;
     const AN = Math.min(16, rd.capabilities.getMaxAnisotropy());
     const cv = rd.domElement; cv.className = 'ck-cv'; box.appendChild(cv);
@@ -1390,16 +1390,30 @@
     }
 
     /* ---------- surfaces: procedural roughness grain, carpet ---------- */
+    /* small bumps in the surface: a height pattern turned into a normal map (moulded plastic grain, leather cells) */
+    const normalTex = (size, cell, depth, rep) => {
+      const h = document.createElement('canvas'); h.width = h.height = size; const hg = h.getContext('2d'); hg.fillStyle = '#808080'; hg.fillRect(0, 0, size, size);
+      for (let i = 0; i < size * size / (cell * cell) * 2.2; i++) { const x = Math.random() * size, y = Math.random() * size, r = cell * (0.35 + Math.random() * 0.6); hg.fillStyle = Math.random() < 0.5 ? 'rgba(255,255,255,.45)' : 'rgba(0,0,0,.45)';
+        [0, size, -size].forEach((ox) => [0, size, -size].forEach((oy) => { hg.beginPath(); hg.arc(x + ox, y + oy, r, 0, 7); hg.fill(); })); }
+      const src = hg.getImageData(0, 0, size, size).data, out = canvasTex(size, size, true), im = out.g.createImageData(size, size), H = (x, y) => src[(((y + size) % size) * size + ((x + size) % size)) * 4] / 255;
+      for (let y = 0; y < size; y++) for (let x = 0; x < size; x++) { const nx = (H(x - 1, y) - H(x + 1, y)) * depth, ny = (H(x, y + 1) - H(x, y - 1)) * depth, l = Math.hypot(nx, ny, 1), i = (y * size + x) * 4;
+        im.data[i] = 128 + 127 * nx / l; im.data[i + 1] = 128 + 127 * ny / l; im.data[i + 2] = 128 + 127 / l; im.data[i + 3] = 255; }
+      out.g.putImageData(im, 0, 0); out.t.wrapS = out.t.wrapT = T.RepeatWrapping; out.t.repeat.set(rep, rep); return out.t;
+    };
+    const plasticN = normalTex(256, 2, 1.1, 8), leatherN = normalTex(256, 7, 2.2, 10);
     const grain = canvasTex(256, 256, true);
     { const g = grain.g, im = g.createImageData(256, 256), d = im.data; for (let i = 0; i < d.length; i += 4) { const v = 168 + Math.random() * 46 | 0; d[i] = d[i + 1] = d[i + 2] = v; d[i + 3] = 255; } g.putImageData(im, 0, 0); }
+    /* wear on the roughness map: finger smudges (glossier patches) and hair-line scratches */
+    { const g = grain.g; for (let i = 0; i < 26; i++) { const x = Math.random() * 256, y = Math.random() * 256, r = 8 + Math.random() * 22, gr = g.createRadialGradient(x, y, 0, x, y, r); gr.addColorStop(0, 'rgba(132,132,132,.22)'); gr.addColorStop(1, 'rgba(132,132,132,0)'); g.fillStyle = gr; g.fillRect(x - r, y - r, r * 2, r * 2); }
+      g.lineWidth = 0.8; for (let i = 0; i < 70; i++) { const x = Math.random() * 256, y = Math.random() * 256, a = Math.random() * 6.3, l = 6 + Math.random() * 26; g.strokeStyle = 'rgba(245,245,245,.55)'; g.beginPath(); g.moveTo(x, y); g.lineTo(x + Math.cos(a) * l, y + Math.sin(a) * l); g.stroke(); } grain.t.needsUpdate = true; }
     grain.t.wrapS = grain.t.wrapT = T.RepeatWrapping; grain.t.repeat.set(4, 4);
     const carpet = canvasTex(128, 128);
     { const g = carpet.g; g.fillStyle = '#2B3038'; g.fillRect(0, 0, 128, 128); for (let i = 0; i < 2400; i++) { g.fillStyle = Math.random() < 0.5 ? 'rgba(18,20,24,.5)' : 'rgba(70,76,86,.35)'; g.fillRect(Math.random() * 128, Math.random() * 128, 1.5, 1.5); } }
     carpet.t.wrapS = carpet.t.wrapT = T.RepeatWrapping; carpet.t.repeat.set(6, 6);
-    const std = (col, r, m, extra) => K(new T.MeshStandardMaterial(Object.assign({ color: col, roughness: r == null ? 0.8 : r, metalness: m || 0.05, roughnessMap: grain.t }, extra || {})));
+    const std = (col, r, m, extra) => K(new T.MeshStandardMaterial(Object.assign({ color: col, roughness: r == null ? 0.8 : r, metalness: m || 0.05, roughnessMap: grain.t, normalMap: plasticN, normalScale: new T.Vector2(0.35, 0.35) }, extra || {})));
     const M = {
-      dark: std(0x2C3036, 0.75), shell: std(0xA3AAB2, 0.85), post: std(0x9EA6AF, 0.7, 0.05), liner: std(0xB4BBC4, 0.9), floor: std(0xFFFFFF, 1, 0, { map: carpet.t }),
-      knob: std(0x1B1E23, 0.55, 0.15), metal: std(0xB4BCC6, 0.32, 0.75), seat: std(0x3A4049, 0.95), leather: std(0x3A3F48, 0.6),
+      dark: std(0x2C3036, 0.75), shell: std(0xA3AAB2, 0.85), post: std(0x9EA6AF, 0.7, 0.05), liner: std(0xB4BBC4, 0.9), floor: std(0xFFFFFF, 1, 0, { map: carpet.t, normalMap: null, roughnessMap: null }),
+      knob: std(0x1B1E23, 0.55, 0.15), metal: std(0xB4BCC6, 0.32, 0.75), seat: std(0x3A4049, 0.95, 0, { normalMap: leatherN, normalScale: new T.Vector2(0.6, 0.6) }), leather: std(0x3A3F48, 0.55, 0, { normalMap: leatherN, normalScale: new T.Vector2(0.8, 0.8) }),
       tog: std(0xF7F8FA, 0.35, 0.05, { emissive: 0x3A3C40 }), bez: std(0x15181C, 0.45, 0.2), panel: std(0x6A747F, 0.8), frame: std(0x8E98A4, 0.6, 0.1), white: std(0xE6EAEE, 0.5), red: std(0x9E2A2A, 0.5)
     };
     const hit = K(new T.MeshBasicMaterial({ visible: false }));
@@ -1478,7 +1492,7 @@
       envSc.add(new T.Mesh(K(new T.SphereGeometry(50, 32, 16)), K(new T.MeshBasicMaterial({ map: sky.t, side: T.BackSide, color: 0x968F86 }))));
       const disc = new T.Mesh(K(new T.SphereGeometry(3.2, 16, 8)), K(new T.MeshBasicMaterial({ color: new T.Color(9, 8.2, 7) }))); disc.position.set(-14, 26, -36); envSc.add(disc);
       const pm = new T.PMREMGenerator(rd), rt = pm.fromScene(envSc, 0.035); pm.dispose(); K(rt); sc.environment = rt.texture; }
-    sc.add(new T.HemisphereLight(0xEDEFF2, 0x55585C, 0.6));
+    sc.add(new T.HemisphereLight(0xEDEFF2, 0x6A6E74, 1.0));
     const sun = new T.DirectionalLight(0xFFEBD2, 2.6); sun.position.set(-1.8, 5.2, -5.2); sun.target.position.set(0, 0.9, -0.4); sc.add(sun); sc.add(sun.target);
     sun.castShadow = true; sun.shadow.mapSize.set(small ? 1024 : 2048, small ? 1024 : 2048);
     Object.assign(sun.shadow.camera, { left: -1.9, right: 1.9, top: 1.9, bottom: -1.9, near: 2, far: 12 }); sun.shadow.camera.updateProjectionMatrix();
@@ -1623,7 +1637,7 @@
       const g = new T.Group(); g.position.set(pos[0], pos[1], pos[2]); g.rotation.x = rx; pit.add(g);
       const ct = canvasTex(Math.round(w * ppm), Math.round(h * ppm)), lt = canvasTex(Math.round(w * ppm / 2), Math.round(h * ppm / 2));
       lt.g.setTransform(0.5, 0, 0, 0.5, 0, 0);
-      const mat = K(new T.MeshStandardMaterial({ map: ct.t, roughness: 1, roughnessMap: grain.t, metalness: 0.04, emissive: 0xFFF2DE, emissiveMap: lt.t, emissiveIntensity: 0 }));
+      const mat = K(new T.MeshStandardMaterial({ map: ct.t, roughness: 1, roughnessMap: grain.t, metalness: 0.04, emissive: 0xFFF2DE, emissiveMap: lt.t, emissiveIntensity: 0.5 }));   // lettering stays readable with the power off
       litMats.push(mat);
       const face = new T.Mesh(K(new T.PlaneGeometry(w, h)), mat); face.position.z = 0.0006; g.add(face);
       const back = new T.Mesh(rbox(w + 0.016, h + 0.016, depth, 0.012, 0.006), M.dark); back.position.z = -depth / 2; g.add(back);
@@ -1693,13 +1707,14 @@
       if (d.leg === 'off') Lw = { t: 'OFF', c: COL.w, on: v === 0 };
       else if (d.leg === 'on') Lw = { t: 'ON', c: COL.b, on: v === 1 };
       else if (d.leg === 'start') { U = { t: 'AVAIL', c: COL.g, on: S.apuAv }; Lw = { t: 'ON', c: COL.b, on: v === 1 && !S.apuAv }; }
-      else if (d.lg) { const L = (q) => q && q[0] ? { t: q[0], c: COL[q[1]], on: q[2] === 'cap' ? true : q[2] === 'av' ? S.apuAv : q[2] === 'test' ? !!S.fireT : q[2] === 'mw' ? S.cfgWarn && !S.mwAck && S.t % 0.8 < 0.5 : q[2] === 'mc' ? S.mcOn && !S.mcAck : q[2] === 'decel' ? !S.air && S.v > 3 && v === 1 && Math.max(S.tla[0], S.tla[1]) <= TLA_DET[0] + 1 : String(q[2]).startsWith('sd:') ? S.sdSel === q[2].slice(3) : q[2] != null && v === q[2] } : null; U = L(d.lg[0]); Lw = L(d.lg[1]); }
+      else if (d.lg) { const L = (q) => q && q[0] ? { t: q[0], c: COL[q[1]], cap: q[2] === 'cap', on: q[2] === 'cap' ? true : q[2] === 'av' ? S.apuAv : q[2] === 'test' ? !!S.fireT : q[2] === 'mw' ? S.cfgWarn && !S.mwAck && S.t % 0.8 < 0.5 : q[2] === 'mc' ? S.mcOn && !S.mcAck : q[2] === 'decel' ? !S.air && S.v > 3 && v === 1 && Math.max(S.tla[0], S.tla[1]) <= TLA_DET[0] + 1 : String(q[2]).startsWith('sd:') ? S.sdSel === q[2].slice(3) : q[2] != null && v === q[2] } : null; U = L(d.lg[0]); Lw = L(d.lg[1]); }
       const lampT = S.c.annLt === 0;   // ANN LT TEST: every legend lights
       [[U, 36], [Lw, 94]].forEach(([q, y]) => {
         if (!q) return;
         g.font = '700 32px Arial, sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle';
         const lit = (q.on || lampT) && pw;
-        if (lit) { g.shadowColor = q.c; g.shadowBlur = 18; g.fillStyle = q.c; } else { g.shadowBlur = 0; g.fillStyle = '#30353D'; }
+        if (q.cap) g.font = '800 46px Arial, sans-serif';                  // the key's own name: big, always readable
+        if (lit) { g.shadowColor = q.c; g.shadowBlur = 18; g.fillStyle = q.c; } else { g.shadowBlur = 0; g.fillStyle = q.cap ? '#EEF2F7' : '#7C8593'; }
         g.fillText(q.t, 64, y, 108);
         if (lit && q.t === 'OFF') { g.strokeStyle = q.c; g.lineWidth = 3; g.strokeRect(24, y - 19, 80, 38); }
         g.shadowBlur = 0;
@@ -1881,6 +1896,9 @@
       }
       const ring = new T.Mesh(ringG, ringM); ring.scale.set(o.fp[0] * 1.5, o.fp[1] * 1.5, 1); ring.position.z = o.top + 0.004; ring.renderOrder = 10; ring.visible = false; ring.userData.noSh = 1;
       (o.mov || root).add(ring); o.ring = ring;
+      /* contact shadow on the panel face under each control (cheap ambient occlusion) */
+      if (d.k !== 'lv' && d.k !== 'vx' && p.ct) { const g = p.ct.g, r = p.S(Math.min(0.03, Math.max(o.fp[0], o.fp[1]) * 0.55)), cx = p.X(d.x), cy = p.Y(d.y - 0.003);
+        const sh = g.createRadialGradient(cx, cy, r * 0.25, cx, cy, r); sh.addColorStop(0, 'rgba(4,6,10,.55)'); sh.addColorStop(1, 'rgba(4,6,10,0)'); g.fillStyle = sh; g.beginPath(); g.arc(cx, cy, r, 0, 7); g.fill(); p.ct.t.needsUpdate = true; }
       CT[d.id] = o;
     }
     ['ovh', 'ped', 'fcu', 'mip', 'efl', 'efr', 'gwl', 'gwr'].forEach((k) => paintBase(P[k]));
@@ -2492,7 +2510,7 @@
       if (key !== lampKey) { lampKey = key; Object.values(CT).forEach((o) => { if (o.d.k === 'pb') pbFace(o); }); paintFCU(); }
       const gl = !dc || S.gearUp ? 0x14171C : S.c.gear ? 0xE0362E : 0x2ED16B;
       gearLights.forEach((m) => m.material.color.setHex(gl));
-      const li = dc ? 0.75 : 0; if (litMats[0].emissiveIntensity !== li) litMats.forEach((m) => { m.emissiveIntensity = li; });
+      const li = dc ? 0.95 : 0.5; if (litMats[0].emissiveIntensity !== li) litMats.forEach((m) => { m.emissiveIntensity = li; });
     }
     /* levers that move continuously: thrust levers on their arc, latches, gate lifts, trim wheels, rudder trim, sidesticks */
     let rudTxt = '';
@@ -2583,7 +2601,12 @@
     else st.seen = true;
     document.addEventListener('visibilitychange', () => { st.last = 0; audioState(); kick(); });
     load.hidden = true;
-    size(); screens(); goStep(0); applyCam(0); rd.render(sc, cam);
+    size(); screens(); goStep(0); applyCam(0);
+    /* bounce light: photograph the finished cockpit from the pilot's seat once and light every surface with it, so the panels,
+       windows and lining tint each other (a one-off stand-in for ray tracing that costs nothing per frame) */
+    { const cube = new T.WebGLCubeRenderTarget(small ? 128 : 256, { type: T.HalfFloatType }), cc = new T.CubeCamera(0.03, 9000, cube); cc.position.set(0, 1.15, -0.1);
+      rd.shadowMap.needsUpdate = true; cc.update(rd, sc); const pm = new T.PMREMGenerator(rd), rt = pm.fromCubemap(cube.texture); pm.dispose(); cube.dispose(); K(rt); sc.environment = rt.texture; rd.shadowMap.needsUpdate = true; }
+    rd.render(sc, cam);
     /* hooks for tests / other scripts */
     const hook = { zoom: (i) => openZoom(i),
       /* test aid: for every step, where its current target lands on screen after the camera move (NDC, OUT = off screen) */

@@ -224,14 +224,14 @@
 
   /* parts of the aircraft shown by the "ส่วนประกอบ" button: colour, English name, Thai name, what it does */
   const PART = {
-    slat: { c: '#2F7FD8', en: 'Slats', th: 'แสลต', d: 'แผ่นขอบหน้าปีก เลื่อนยื่นออกตอนขึ้นและลง ให้อากาศไหลเกาะปีกได้แม้มุมปะทะสูง จึงบินช้าได้โดยไม่ stall' },
-    flap: { c: '#22A06B', en: 'Flaps', th: 'แฟลป', d: 'ขอบหลังปีกช่วงใน เลื่อนออกและกดลง เพิ่มพื้นที่และความโค้งของปีก แรงยกมากขึ้นที่ความเร็วต่ำ (แรงต้านก็เพิ่ม) ใช้ตอนขึ้นและลงจอด' },
-    ail: { c: '#E8871E', en: 'Ailerons', th: 'เอเลอรอน', d: 'ขอบหลังช่วงปลายปีก ขยับสวนกัน ข้างหนึ่งขึ้น อีกข้างลง ทำให้เครื่องเอียง (Roll) รอบแกนตามยาว' },
-    spoil: { c: '#8E5BD0', en: 'Spoilers', th: 'สปอยเลอร์', d: 'แผ่นบนปีกที่ยกตั้งขึ้น ลดแรงยกและเพิ่มแรงต้าน ใช้เป็น speed brake ช่วยเอเลอรอนเอียงเครื่อง และกดล้อติดพื้นหลังแตะ (ground spoiler)' },
-    vstab: { c: '#138D90', en: 'Vertical stabilizer', th: 'แพนหางดิ่ง', d: 'ส่วนตายตัวของหางตั้ง ทำให้หัวเครื่องไม่ส่ายซ้ายขวาเอง (เสถียรภาพทางทิศ)' },
-    rud: { c: '#D4A20F', en: 'Rudder', th: 'หางเสือ', d: 'ส่วนที่ขยับได้ท้ายแพนหางดิ่ง เหยียบ pedal เพื่อหันหัวซ้ายขวา (Yaw) รอบแกนตั้ง ใช้มากตอนลมขวางและตอนเครื่องยนต์ดับข้างเดียว' },
-    hstab: { c: '#5B6B82', en: 'Horizontal stabilizer · Trim', th: 'แพนหางระดับ (THS)', d: 'ทำให้หัวไม่กระดกขึ้นลงเอง Airbus ปรับมุมได้ทั้งแผ่น เรียกว่า THS ใช้ทำ Pitch Trim คือตั้งให้เครื่องบินนิ่งเองโดยไม่ต้องดันหรือดึง sidestick ค้างไว้' },
-    elev: { c: '#D9487A', en: 'Elevator', th: 'แพนลิฟต์', d: 'ขอบหลังแพนหางระดับ ดึง sidestick แพนยกขึ้น หัวเงย ดันแพนลง หัวก้ม (Pitch) รอบแกนขวาง' }
+    slat: { c: '#2F7FD8', en: 'Slats', th: 'แสลต', s: 'ขอบหน้าปีก · เพิ่มแรงยกตอนบินช้า', d: 'แผ่นขอบหน้าปีก เลื่อนยื่นออกตอนขึ้นและลง ให้อากาศไหลเกาะปีกได้แม้มุมปะทะสูง จึงบินช้าได้โดยไม่ stall' },
+    flap: { c: '#22A06B', en: 'Flaps', th: 'แฟลป', s: 'ยื่นออกตอนขึ้น-ลง · แรงยกมากขึ้น', d: 'ขอบหลังปีกช่วงใน เลื่อนออกและกดลง เพิ่มพื้นที่และความโค้งของปีก แรงยกมากขึ้นที่ความเร็วต่ำ (แรงต้านก็เพิ่ม) ใช้ตอนขึ้นและลงจอด' },
+    ail: { c: '#E8871E', en: 'Ailerons', th: 'เอเลอรอน', s: 'ปลายปีก · เอียงซ้าย-ขวา (Roll)', d: 'ขอบหลังช่วงปลายปีก ขยับสวนกัน ข้างหนึ่งขึ้น อีกข้างลง ทำให้เครื่องเอียง (Roll) รอบแกนตามยาว' },
+    spoil: { c: '#8E5BD0', en: 'Spoilers', th: 'สปอยเลอร์', s: 'ยกขึ้น · ลดแรงยก เบรกอากาศ', d: 'แผ่นบนปีกที่ยกตั้งขึ้น ลดแรงยกและเพิ่มแรงต้าน ใช้เป็น speed brake ช่วยเอเลอรอนเอียงเครื่อง และกดล้อติดพื้นหลังแตะ (ground spoiler)' },
+    vstab: { c: '#138D90', en: 'Vertical stabilizer', th: 'แพนหางดิ่ง', s: 'ตายตัว · กันหัวส่าย', d: 'ส่วนตายตัวของหางตั้ง ทำให้หัวเครื่องไม่ส่ายซ้ายขวาเอง (เสถียรภาพทางทิศ)' },
+    rud: { c: '#D4A20F', en: 'Rudder', th: 'หางเสือ', s: 'pedal · หันหัว (Yaw)', d: 'ส่วนที่ขยับได้ท้ายแพนหางดิ่ง เหยียบ pedal เพื่อหันหัวซ้ายขวา (Yaw) รอบแกนตั้ง ใช้มากตอนลมขวางและตอนเครื่องยนต์ดับข้างเดียว' },
+    hstab: { c: '#5B6B82', en: 'Horizontal stabilizer · Trim', th: 'แพนหางระดับ (THS)', s: 'กันหัวกระดก · ปรับมุมทั้งแผ่น = Trim', d: 'ทำให้หัวไม่กระดกขึ้นลงเอง Airbus ปรับมุมได้ทั้งแผ่น เรียกว่า THS ใช้ทำ Pitch Trim คือตั้งให้เครื่องบินนิ่งเองโดยไม่ต้องดันหรือดึง sidestick ค้างไว้' },
+    elev: { c: '#D9487A', en: 'Elevator', th: 'แพนลิฟต์', s: 'sidestick · เงย-ก้ม (Pitch)', d: 'ขอบหลังแพนหางระดับ ดึง sidestick แพนยกขึ้น หัวเงย ดันแพนลง หัวก้ม (Pitch) รอบแกนขวาง' }
   };
   const PART_TIP = 'ทริคจำ: Aileron = Roll · Elevator = Pitch · Rudder = Yaw ส่วน Trim คือการตั้งให้เครื่องทรงตัวเองโดยไม่ต้องออกแรงค้าง Airbus ไม่มี trim tab แต่ใช้ THS ทั้งแผ่นสำหรับ Pitch trim และมี Rudder trim สำหรับ Yaw';
 
@@ -340,33 +340,53 @@
     const hsP = (f, p, s) => { const z = 0.1 + (hs - 0.1) * f, c = hc * (1 - 0.65 * f); return [xh - (z - 0.1) * hsw - p * c, yh + (z - 0.1) * hd + yt5(p) * (0.11 - 0.02 * f) * c + 0.025, s * z]; };
     const finP = (f, p, s) => { const y = yf0 + (H + fh - yf0) * f, c = fc * (1 - 0.62 * f); return [xf - (y - yf0) * fsw - p * c, y, s * (yt5(p) * (0.11 - 0.02 * f) * c + 0.025)]; };
     const ovl = new T.Group(); ovl.visible = false; G.add(ovl);
-    const lineM = new T.LineBasicMaterial({ color: 0x4A5361, transparent: true, opacity: 0.8 }); keep.push(lineM);
-    const fillM = {};
-    const patch = (P, f0, f1, p0, p1, k) => {
-      const fm = fillM[k] || (fillM[k] = new T.MeshBasicMaterial({ color: PART[k].c, transparent: true, opacity: 0.6, side: T.DoubleSide, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 }));
-      if (keep.indexOf(fm) < 0) keep.push(fm);
+    /* like the real thing: each moving panel is a slightly different grey with a thin dark gap round it
+       (a ribbon on the skin, so it stays smooth at any zoom, unlike 1-pixel GL lines) */
+    const ovM = (o) => { const x = new T.MeshBasicMaterial(Object.assign({ transparent: true, side: T.DoubleSide, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 }, o)); keep.push(x); return x; };
+    const seamM = ovM({ color: 0x59626F, opacity: 0.75, polygonOffsetFactor: -3, polygonOffsetUnits: -3 }), tintM = ovM({ color: 0x8A95A3, opacity: 0.16 });
+    const fillM = {}, sw2 = Math.max(0.035, m.d * 0.011);
+    const ribbon = (ring, nrm) => {   // closed strip of width sw2 along a ring of points lying on a surface with normal nrm
+      const n = ring.length, pos = [], idx = [];
+      ring.forEach((q, i) => {
+        const a = ring[(i + n - 1) % n], b = ring[(i + 1) % n], t = [b[0] - a[0], b[1] - a[1], b[2] - a[2]];
+        let sx = t[1] * nrm[2] - t[2] * nrm[1], sy = t[2] * nrm[0] - t[0] * nrm[2], sz = t[0] * nrm[1] - t[1] * nrm[0]; const l = Math.hypot(sx, sy, sz) || 1;
+        sx *= sw2 / 2 / l; sy *= sw2 / 2 / l; sz *= sw2 / 2 / l;
+        pos.push(q[0] - sx, q[1] - sy, q[2] - sz, q[0] + sx, q[1] + sy, q[2] + sz);
+      });
+      for (let i = 0; i < n; i++) { const a = i * 2, c = ((i + 1) % n) * 2; idx.push(a, c, a + 1, a + 1, c, c + 1); }
+      const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(pos, 3)); g.setIndex(idx); return g;
+    };
+    const patch = (P, f0, f1, p0, p1, k, nrm) => {
+      const fm = fillM[k] || (fillM[k] = ovM({ color: PART[k].c, opacity: 0.62 }));
       [1, -1].forEach((s) => {
-        const NF = 10, NQ = 4, pos = [], idx = [], ring = [];
+        const NF = 12, NQ = 4, pos = [], idx = [], ring = [];
         const at = (i, j) => P(f0 + (f1 - f0) * i / NF, p0 + (p1 - p0) * j / NQ, s);
         for (let i = 0; i <= NF; i++) for (let j = 0; j <= NQ; j++) pos.push.apply(pos, at(i, j));
         for (let i = 0; i < NF; i++) for (let j = 0; j < NQ; j++) { const a = i * (NQ + 1) + j; idx.push(a, a + 1, a + NQ + 1, a + 1, a + NQ + 2, a + NQ + 1); }
-        const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(pos, 3)); g.setIndex(idx); ovl.add(new T.Mesh(g, fm));
+        const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(pos, 3)); g.setIndex(idx);
+        G.add(new T.Mesh(g, tintM)); ovl.add(new T.Mesh(g, fm));
         for (let i = 0; i <= NF; i++) ring.push(at(i, 0));
         for (let j = 1; j <= NQ; j++) ring.push(at(NF, j));
         for (let i = NF - 1; i >= 0; i--) ring.push(at(i, NQ));
         for (let j = NQ - 1; j >= 1; j--) ring.push(at(0, j));
-        G.add(new T.LineLoop(new T.BufferGeometry().setFromPoints(ring.map((q) => new T.Vector3(q[0], q[1], q[2]))), lineM));
+        G.add(new T.Mesh(ribbon(ring, nrm ? [nrm[0], nrm[1], nrm[2] * s] : [0, 1, 0]), seamM));
       });
     };
     const parts = [], part = (k, P, f, p) => parts.push({ k, a: P(f, p, 1), b: P(f, p, -1) });
     const fk = (zk - z0) / (z1 - z0);
-    patch(wingP, 0.1, 0.97, 0.005, 0.1, 'slat'); part('slat', wingP, 0.62, 0.04);
+    [[0.1, 0.27], [0.28, 0.45], [0.46, 0.63], [0.64, 0.8], [0.81, 0.97]].forEach((q) => patch(wingP, q[0], q[1], 0.005, 0.1, 'slat')); part('slat', wingP, 0.62, 0.04);   // slats come in sections, like the real wing
     patch(wingP, 0.02, fk, 0.74, 1, 'flap'); patch(wingP, fk + 0.01, 0.7, 0.74, 1, 'flap'); part('flap', wingP, 0.42, 0.88);
     patch(wingP, 0.72, 0.95, 0.76, 1, 'ail'); part('ail', wingP, 0.84, 0.9);
     [[0.08, 0.2], [0.21, 0.31], [0.34, 0.45], [0.46, 0.57], [0.58, 0.69]].forEach((q) => patch(wingP, q[0], q[1], 0.6, 0.73, 'spoil')); part('spoil', wingP, 0.52, 0.66);
     patch(hsP, 0.04, 0.95, 0.68, 1, 'elev'); part('elev', hsP, 0.55, 0.85); part('hstab', hsP, 0.42, 0.3);
-    patch(finP, 0.04, 0.93, 0.66, 1, 'rud'); part('rud', finP, 0.5, 0.84); part('vstab', finP, 0.6, 0.3);
+    patch(finP, 0.04, 0.93, 0.66, 1, 'rud', [0, 0, 1]); part('rud', finP, 0.5, 0.84); part('vstab', finP, 0.6, 0.3);
     G.userData.parts = parts; G.userData.ovl = ovl;
+    /* flap track fairings: the canoe-shaped pods under the trailing edge that hold the flap rails (an easy Airbus spotting feature) */
+    const ftfG = new T.SphereGeometry(1, 20, 12); keep.push(ftfG);
+    (m.d > 5 ? [0.13, 0.28, 0.44, 0.6] : [0.16, 0.36, 0.55]).forEach((f) => [1, -1].forEach((s) => {
+      const z = z0 + (z1 - z0) * f, c = chord(z), ft = new T.Mesh(ftfG, wingM);
+      ft.scale.set(c * 0.24, c * 0.032, c * 0.026); ft.position.set(le(z) - c * 0.97, yw(z) - c * 0.03, s * z); ft.castShadow = true; G.add(ft);
+    }));
 
     /* ---- engines ---- */
     const r = m.ed / 2 * 1.06, el = m.ed * 2.25;
@@ -387,6 +407,15 @@
     })();
     const nacG = new T.LatheGeometry([[0.84, el - 0.22], [0.9, el - 0.04], [0.97, el], [1.02, el - 0.3], [1.04, el * 0.62], [0.98, el * 0.32], [0.84, el * 0.1], [0.74, 0]].map((p) => new T.Vector2(p[0] * r, p[1])), 40);
     nacG.rotateZ(-Math.PI / 2);
+    /* the back of the engine is not one sharp cone: behind the fan nozzle the core cowl narrows, ends at the
+       core nozzle lip, and the exhaust plug sticks out of it. GTF / LEAP (A220, A320neo, A321neo): long tapered plug;
+       Rolls-Royce Trent (A330neo, A350, A380): longer core cowl, short blunt plug. Profiles as (radius / r, x / el) backwards from the nacelle exit. */
+    const trent = m.ed > 2.5;
+    const AFT = trent ? { cc: 0.3, c1: 0.4, p0: 0.31, pl: 0.15, tip: 0.13 } : { cc: 0.22, c1: 0.42, p0: 0.33, pl: 0.27, tip: 0.06 };
+    const lathe = (P) => { const g = new T.LatheGeometry(P.map((p) => new T.Vector2(p[0] * r, -p[1] * el)), 32); g.rotateZ(-Math.PI / 2); return g; };
+    const cowlG = lathe([[0.001, -0.06], [0.6, -0.06], [0.6, 0], [0.56, AFT.cc * 0.35], [AFT.c1 + 0.02, AFT.cc * 0.85], [AFT.c1, AFT.cc], [AFT.p0 + 0.02, AFT.cc], [AFT.p0 + 0.02, AFT.cc - 0.03]]);
+    const plugG = lathe([[AFT.p0, AFT.cc - 0.04], [AFT.p0, AFT.cc], [AFT.p0 * 0.82, AFT.cc + AFT.pl * 0.35], [AFT.tip + 0.04, AFT.cc + AFT.pl * 0.92], [AFT.tip, AFT.cc + AFT.pl], [0.001, AFT.cc + AFT.pl + 0.012]]);
+    const cowlM = mat({ color: 0xB4BAC3, roughness: 0.32, metalness: 0.55, side: T.DoubleSide });
     (m.e === 4 ? [0.3, 0.62] : [0.33]).forEach((f) => [1, -1].forEach((s) => {
       const z = (z0 + (z1 - z0) * f) * s, za = Math.abs(z), front = le(za) + el * 0.5, cy = yw(za) - r * 1.08 - chord(za) * 0.05;
       const n = new T.Mesh(nacG, engM); n.material.side = T.DoubleSide; n.position.set(front - el, cy, z); n.castShadow = true; G.add(n);
@@ -396,7 +425,8 @@
       const nb = m.ed > 2.5 ? 18 : 22;
       for (let k = 0; k < nb; k++) { const bl = new T.Mesh(bladeG, bladeM); bl.rotation.x = k / nb * Math.PI * 2; fan.add(bl); }
       const spn = new T.Mesh(new T.ConeGeometry(r * 0.24, r * 0.55, 24), spM); spn.rotation.z = -Math.PI / 2; spn.position.set(front - 0.32 + r * 0.27, cy, z); G.add(spn);
-      const core = new T.Mesh(new T.ConeGeometry(r * 0.52, el * 0.32, 24), coreM); core.rotation.z = Math.PI / 2; core.position.set(front - el - el * 0.14, cy, z); core.castShadow = true; G.add(core);
+      const aft = [new T.Mesh(cowlG, cowlM), new T.Mesh(plugG, coreM)];
+      aft.forEach((a) => { a.position.set(front - el, cy, z); a.castShadow = true; G.add(a); });
       const gap = yw(za) - (cy + r * 0.85);
       const py = new T.Mesh(new T.BoxGeometry(el * 0.78, gap + 0.4, r * 0.28), pyM); py.position.set(front - el * 0.58, cy + r * 0.85 + gap / 2, z); py.castShadow = true; G.add(py);
       low = Math.min(low, cy - r * 1.04);
@@ -555,7 +585,7 @@
     const lab = host.querySelector('.p3-lab'), svg = lab.querySelector('svg'), v3 = new T.Vector3();
     const tags = Object.keys(PART).map((k) => {
       const el = document.createElement('div'); el.className = 'p3-tag';
-      el.innerHTML = '<i style="background:' + PART[k].c + '"></i><b>' + esc(PART[k].en) + '</b><small>' + esc(PART[k].th) + '</small>';
+      el.innerHTML = '<i style="background:' + PART[k].c + '"></i><span><b>' + esc(PART[k].en) + '</b> <small>' + esc(PART[k].th) + '</small><em>' + esc(PART[k].s) + '</em></span>';
       lab.appendChild(el); return { k, el };
     });
     const scr = (p) => { v3.set(p[0], p[1], p[2]).project(cam); return [(v3.x + 1) / 2 * st.w, (1 - v3.y) / 2 * st.h]; };

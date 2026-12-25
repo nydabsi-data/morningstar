@@ -25,9 +25,9 @@
   const ov = (k, id, x, y, n, e) => Object.assign({ id, p: 'ovh', k, x, y, n, pos: k === 'kn' ? ['OFF', 'ON'] : ['OFF', 'ON'] }, k === 'pb' && !(e && (e.leg || e.lg)) ? { lg: OFFL, v: 1 } : {}, e || {});
   const OVH = [
     /* left column: ADIRS · FLT CTL · EVAC · EMER ELEC · GPWS · RCDR · OXYGEN · CALLS · WIPER */
-    ov('pb', 'irp1', -0.70, 0.41, 'IR 1', { th: 'ปุ่ม IR 1: ปกติไม่มีไฟ · OFF = ตัด IR ออกจากระบบ (ปุ่มหมุนด้านล่างยังเป็นตัวเปิดหลัก)' }),
-    ov('pb', 'irp2', -0.58, 0.41, 'IR 2', { th: 'ปุ่ม IR 2 (ดูปุ่ม IR 1)' }),
-    ov('pb', 'irp3', -0.46, 0.41, 'IR 3', { th: 'ปุ่ม IR 3 (สำรอง)' }),
+    ov('pb', 'irp1', -0.70, 0.402, 'IR 1', { th: 'ปุ่ม IR 1: ปกติไม่มีไฟ · OFF = ตัด IR ออกจากระบบ (ปุ่มหมุนด้านล่างยังเป็นตัวเปิดหลัก)' }),
+    ov('pb', 'irp2', -0.58, 0.402, 'IR 2', { th: 'ปุ่ม IR 2 (ดูปุ่ม IR 1)' }),
+    ov('pb', 'irp3', -0.46, 0.402, 'IR 3', { th: 'ปุ่ม IR 3 (สำรอง)' }),
     { id: 'ir1', p: 'ovh', k: 'kn', x: -0.70, y: 0.315, n: 'ADIRS IR 1', pos: ['OFF', 'NAV'], ang: [0.7, 0], th: 'ปุ่มหมุน IR 1: NAV = เปิดระบบนำร่องเฉื่อย ต้อง align นิ่ง ๆ ก่อนใช้' },
     { id: 'ir2', p: 'ovh', k: 'kn', x: -0.58, y: 0.315, n: 'ADIRS IR 2', pos: ['OFF', 'NAV'], ang: [0.7, 0], th: 'ปุ่มหมุน IR 2' },
     { id: 'ir3', p: 'ovh', k: 'kn', x: -0.46, y: 0.315, n: 'ADIRS IR 3', pos: ['OFF', 'NAV'], ang: [0.7, 0], th: 'ปุ่มหมุน IR 3 (สำรอง)' },
@@ -124,13 +124,13 @@
     { id: 'logo', p: 'ovh', k: 'tg', x: 0.65, y: -0.425, n: 'LOGO', pos: ['OFF', 'ON'], th: 'ไฟส่องโลโก้ที่หาง (บางลำแยกสวิตช์)' }
   ];
   const OVH_SECT = [
-    ['ovh', -0.79, 0.27, -0.37, 0.47, 'ADIRS'], ['ovh', -0.79, 0.155, -0.37, 0.255, 'FLT CTL'],
+    ['ovh', -0.79, 0.27, -0.37, 0.461, 'ADIRS'], ['ovh', -0.79, 0.155, -0.37, 0.255, 'FLT CTL'],
     ['ovh', -0.79, 0.035, -0.62, 0.14, 'EVAC', 0.012], ['ovh', -0.6, 0.035, -0.37, 0.14, 'EMER ELEC', 0.013],
     ['ovh', -0.79, -0.085, -0.37, 0.02, 'GPWS'], ['ovh', -0.79, -0.205, -0.62, -0.1, 'RCDR', 0.012], ['ovh', -0.6, -0.205, -0.37, -0.1, 'OXYGEN', 0.013],
     ['ovh', -0.79, -0.345, -0.6, -0.22, 'CALLS', 0.012], ['ovh', -0.58, -0.345, -0.37, -0.22, 'WIPER', 0.013],
-    ['ovh', -0.35, 0.295, 0.37, 0.47, 'FIRE'], ['ovh', -0.35, 0.18, 0.35, 0.285, 'HYD'], ['ovh', -0.35, 0.025, 0.35, 0.17, 'FUEL'],
+    ['ovh', -0.35, 0.295, 0.37, 0.461, 'FIRE'], ['ovh', -0.35, 0.18, 0.35, 0.285, 'HYD'], ['ovh', -0.35, 0.025, 0.35, 0.17, 'FUEL'],
     ['ovh', -0.35, -0.15, 0.35, 0.015, 'ELEC'], ['ovh', -0.35, -0.285, 0.35, -0.16, 'AIR COND'],
-    ['ovh', 0.39, 0.37, 0.79, 0.47, 'FLT CTL'], ['ovh', 0.39, 0.255, 0.79, 0.36, 'APU'], ['ovh', 0.39, 0.14, 0.79, 0.245, 'ANTI ICE'],
+    ['ovh', 0.39, 0.37, 0.79, 0.461, 'FLT CTL'], ['ovh', 0.39, 0.255, 0.79, 0.36, 'APU'], ['ovh', 0.39, 0.14, 0.79, 0.245, 'ANTI ICE'],
     ['ovh', 0.39, 0.02, 0.79, 0.13, 'CABIN PRESS'], ['ovh', 0.39, -0.095, 0.79, 0.015, 'SIGNS'], ['ovh', 0.39, -0.215, 0.79, -0.105, 'INT LT'],
     ['ovh', 0.39, -0.345, 0.49, -0.225, 'CARGO SMOKE', 0.0095], ['ovh', 0.505, -0.345, 0.645, -0.225, 'VENT', 0.012], ['ovh', 0.655, -0.345, 0.79, -0.225, 'ENG MAN START', 0.0095],
     ['ovh', -0.79, -0.47, 0.79, -0.36, 'EXT LT']
@@ -1337,7 +1337,7 @@
     rd.outputColorSpace = T.SRGBColorSpace;
     rd.toneMapping = T.ACESFilmicToneMapping; rd.toneMappingExposure = 1.08;
     rd.shadowMap.enabled = true; rd.shadowMap.type = T.PCFSoftShadowMap; rd.shadowMap.autoUpdate = false; rd.shadowMap.needsUpdate = true;
-    const AN = Math.min(8, rd.capabilities.getMaxAnisotropy());
+    const AN = Math.min(16, rd.capabilities.getMaxAnisotropy());
     const cv = rd.domElement; cv.className = 'ck-cv'; box.appendChild(cv);
     const sc = new T.Scene();
     const HAZE = 0xD5E1EC;
@@ -1589,9 +1589,17 @@
       const boot = []; for (let i = 0; i <= 8; i++) boot.push(new T.Vector2(0.024 - i * 0.0012 + (i % 2 ? 0.003 : 0), i * 0.0035));
       stick.add(new T.Mesh(K(new T.LatheGeometry(boot, 20)), M.knob));
       const sh = new T.Mesh(K(new T.CylinderGeometry(0.007, 0.009, 0.05, 12)), M.metal); sh.position.y = 0.05; stick.add(sh);
-      const gp = [[0, 0], [0.017, 0.004], [0.019, 0.03], [0.022, 0.065], [0.021, 0.095], [0.016, 0.115], [0.008, 0.124], [0, 0.126]].map((p) => new T.Vector2(p[0], p[1]));
-      const grip = new T.Mesh(K(new T.LatheGeometry(gp, 24)), M.leather); grip.position.y = 0.07; grip.rotation.x = 0.22; grip.rotation.z = -s * 0.08; grip.scale.set(1, 1, 1.18); stick.add(grip);
-      const btn = new T.Mesh(K(new T.CylinderGeometry(0.006, 0.006, 0.006, 12)), M.red); btn.position.set(0, 0.125, 0.03); btn.rotation.x = 0.6; grip.add(btn);
+      const grip = new T.Group(); grip.position.y = 0.068; grip.rotation.x = 0.16; grip.rotation.z = -s * 0.06; grip.scale.setScalar(1.12); stick.add(grip);
+      const gm = std(0x17191D, 0.42, 0.2), part = (geo, mat, x, y, z) => { const m = new T.Mesh(geo, mat); m.position.set(x, y, z); grip.add(m); return m; };
+      const round = (r, len, mat, x, y, z) => { const m = part(K(new T.CylinderGeometry(r, r, len, 20)), mat, x, y, z); m.rotation.x = Math.PI / 2; return m; };
+      part(rbox(0.07, 0.013, 0.062, 0.014, 0.004), gm, 0, 0.004, 0);                       // square hand-rest flange
+      const gp = [[0, 0.006], [0.019, 0.008], [0.015, 0.024], [0.0135, 0.05], [0.015, 0.075], [0.021, 0.095], [0.029, 0.114], [0.03, 0.13], [0.025, 0.145], [0.012, 0.153], [0, 0.154]].map((p) => new T.Vector2(p[0], p[1]));
+      part(K(new T.LatheGeometry(gp, 32)), gm, 0, 0, 0).scale.set(1, 1, 0.8);              // neck and flared head
+      part(rbox(0.031, 0.04, 0.008, 0.012, 0.0025), M.bez, 0, 0.122, 0.022);               // face plate
+      round(0.0095, 0.004, M.knob, 0, 0.127, 0.028); round(0.0065, 0.007, gm, 0, 0.127, 0.031); round(0.004, 0.004, M.knob, 0, 0.127, 0.036);   // hat switch
+      [0.107, 0.141].forEach((y) => round(0.0022, 0.002, M.metal, 0, y, 0.027));          // plate screws
+      round(0.0085, 0.006, M.metal, -s * 0.02, 0.134, 0.019); round(0.0065, 0.012, std(0xD11F1F, 0.35), -s * 0.02, 0.134, 0.023);   // red take-over button
+      round(0.0055, 0.008, M.knob, s * 0.022, 0.129, 0.018);                              // side button
       sticks.push({ g: stick, grip, id: s < 0 ? 'stkL' : 'stkR', x: 0, y: 0 });
       /* seats: cushion, curved back, headrest, arm rests */
       const seat = new T.Group(); seat.position.set(s * 0.55, 0, 0.5); pit.add(seat);
@@ -1623,9 +1631,9 @@
       return P[key];
     }
     const dirty = (p) => { p.ct.t.needsUpdate = true; p.lt.t.needsUpdate = true; };
-    panel('ovh', 1.6, 0.95, [0, 1.784, -0.129], 1.25, 1500, 0.08);   // forward edge where it always was, the extra length runs aft over the seats
+    panel('ovh', 1.6, 0.95, [0, 1.784, -0.129], 1.25, small ? 1600 : 2400, 0.08);   // forward edge where it always was, the extra length runs aft over the seats
     rboxM(1.74, 1.07, 0.1, 0.04, M.liner, 0, 0, -0.07, P.ovh.g, 0.02);            // overhead housing in the roof
-    panel('ped', 0.5, 1.1, [0, 0.484, -0.262], -1.32, 1500, 0.03);   // sits just proud of the sloped body (its bevel adds ~12 mm)
+    panel('ped', 0.5, 1.1, [0, 0.484, -0.262], -1.32, small ? 1500 : 2200, 0.03);   // sits just proud of the sloped body (its bevel adds ~12 mm)
     panel('mip', 2.1, 0.48, [0, 0.77, -0.87], -0.12, 800, 0.05);
     panel('fcu', 0.9, 0.11, [0, 1.06, -0.786], 0, 1700, 0.02, '#3A424C');
     panel('efl', 0.28, 0.11, [-0.72, 1.06, -0.786], 0, 1200, 0.02, '#3A424C');
@@ -1657,8 +1665,10 @@
       SECT.filter((s) => s[0] === p.key).forEach((s) => {
         g.strokeStyle = 'rgba(242,245,248,.85)'; g.lineWidth = p.S(0.0018);
         const x0 = p.X(s[1]), x1 = p.X(s[3]), y0 = p.Y(s[4]), y1 = p.Y(s[2]);
-        g.strokeRect(x0, y0, x1 - x0, y1 - y0);
-        if (s[5]) { const z = s[6] || 0.017; g.font = '700 ' + Math.round(p.S(z)) + 'px Arial, sans-serif'; const w2 = g.measureText(s[5]).width + p.S(0.014); g.fillStyle = p.col; g.fillRect((x0 + x1) / 2 - w2 / 2, y0 - p.S(z * 0.7), w2, p.S(z * 1.4)); PT(p, s[5], (s[1] + s[3]) / 2, s[4], z); }
+        /* frame with a gap in the top edge for the title (no filled plate behind it) */
+        const z = s[6] || 0.017; g.font = '700 ' + Math.round(p.S(z)) + 'px Arial, sans-serif'; const half = s[5] ? (g.measureText(s[5]).width + p.S(0.014)) / 2 : 0, mx = (x0 + x1) / 2;
+        g.beginPath(); g.moveTo(mx - half, y0); g.lineTo(x0, y0); g.lineTo(x0, y1); g.lineTo(x1, y1); g.lineTo(x1, y0); g.lineTo(mx + half, y0); g.stroke();
+        if (s[5]) PT(p, s[5], (s[1] + s[3]) / 2, s[4], z);
       });
     }
 
@@ -1766,16 +1776,27 @@
         o.lev = [-0.05, 0.05].map((x, j) => {
           const g = new T.Group(); g.position.set(x, QY, QZ); p.g.add(g);
           const arm = new T.Mesh(armG, M.metal); arm.position.z = QR - 0.006; g.add(mark(arm)); arm.userData.ix = j;
-          const grip = new T.Mesh(rbox(0.05, 0.03, 0.03, 0.011, 0.006), M.knob); grip.position.set(0, -0.012, QR + 0.076); g.add(mark(grip)); grip.userData.ix = j;
-          const pad2 = new T.Mesh(rbox(0.036, 0.016, 0.004, 0.006, 0.0015), M.metal); pad2.position.set(0, -0.012, QR + 0.0925); g.add(pad2);
-          const ath = new T.Mesh(K(new T.CylinderGeometry(0.0045, 0.0045, 0.005, 14)), M.red); ath.rotation.z = Math.PI / 2; ath.position.set(j ? -0.027 : 0.027, -0.012, QR + 0.078); g.add(ath);
-          /* reverse latch in front of the grip: lift it to unlock the reverse range */
-          const lt = new T.Group(); lt.position.set(0, 0.006, QR + 0.058); g.add(lt);
-          const lb = new T.Mesh(rbox(0.036, 0.008, 0.012, 0.003, 0.0015), M.metal); lb.position.set(0, 0.008, 0); lt.add(lb);
-          lb.userData.id = 'rev'; clickables.push(lb);
+          /* tall flat black stem (narrow neck, rounded paddle, neck again) with a white barrel grip pointing outwards */
+          const sx = j ? 1 : -1, stx = -0.03 * sx, z0 = QR - 0.008;
+          const ss = new T.Shape();
+          ss.moveTo(-0.011, z0); ss.lineTo(0.011, z0); ss.lineTo(0.012, z0 + 0.016); ss.quadraticCurveTo(0.026, (z0 + 0.022 + 0.028), 0.025, (z0 + 0.036 + 0.028));
+          ss.lineTo(0.022, (z0 + 0.058 + 0.028)); ss.quadraticCurveTo(0.02, (z0 + 0.07 + 0.028), 0.008, (z0 + 0.074 + 0.028)); ss.lineTo(0.008, (z0 + 0.104 + 0.028)); ss.lineTo(-0.012, (z0 + 0.104 + 0.028));
+          ss.lineTo(-0.012, (z0 + 0.074 + 0.028)); ss.quadraticCurveTo(-0.027, (z0 + 0.068 + 0.028), -0.027, (z0 + 0.054 + 0.028)); ss.lineTo(-0.025, (z0 + 0.028 + 0.028));
+          ss.quadraticCurveTo(-0.022, z0 + 0.018, -0.011, z0 + 0.015); ss.lineTo(-0.011, z0);
+          const stm = new T.Mesh(extrudeX(ss, 0.022, LEVR, 0.003), std(0x3A3F47, 0.45, 0.25)); stm.position.x = stx; g.add(mark(stm)); stm.userData.ix = j;
+          const tube = (r, len, x, z, mat, y) => { const m = new T.Mesh(K(new T.CylinderGeometry(r, r, len, 24)), mat); m.rotation.z = Math.PI / 2; m.position.set(x, y || 0, z); g.add(m); return m; };
+          const gz = QR + 0.124;
+          const grip = tube(0.0175, 0.048, sx * 0.004, gz, M.white, -0.002); mark(grip); grip.userData.ix = j;
+          [-0.019, 0.027].forEach((dx) => tube(0.0192, 0.006, sx * dx, gz, M.white, -0.002));   // collars at both ends of the barrel
+          tube(0.009, 0.004, sx * 0.0315, gz, M.metal, -0.002); tube(0.0045, 0.004, sx * 0.0335, gz, M.knob, -0.002);   // disconnect button
+          /* reverse latch in front of the stem: lift it to unlock the reverse range */
+          const lt = new T.Group(); lt.position.set(stx, 0.03, QR + 0.08); g.add(lt);
+          const lb = new T.Mesh(rbox(0.009, 0.026, 0.007, 0.002, 0.001), M.knob); lt.add(lb);
+          const tip = new T.Mesh(K(new T.CylinderGeometry(0.0075, 0.0075, 0.018, 16)), M.white); tip.rotation.z = Math.PI / 2; tip.position.set(0, 0.016, 0); lt.add(tip);
+          [lb, tip].forEach((m) => { m.userData.id = 'rev'; clickables.push(m); });
           g.latch = lt; return g;
         });
-        o.fp = [0.17, 0.13]; o.top = QR + 0.01;
+        o.fp = [0.17, 0.13]; o.top = QR + 0.04;
         PT(p, 'THR', 0, 0.215, 0.015); PT(p, '1', -0.05, -0.115, 0.014); PT(p, '2', 0.05, -0.115, 0.014);
       } else if (d.k === 'vx') {
         o.fp = [0.12, 0.05]; o.top = 0.16;
@@ -1798,8 +1819,11 @@
         o.mov = root; root.position.y = d.ys[0];
         const lifter = new T.Group(); root.add(lifter); o.lifter = lifter;
         const stem = new T.Mesh(K(new T.CylinderGeometry(0.004, 0.005, 0.04, 10)), M.metal); stem.rotation.x = Math.PI / 2; stem.position.z = 0.02; lifter.add(mark(stem));
-        const grip = new T.Mesh(rbox(0.04, 0.016, 0.018, 0.006, 0.003), M.knob); grip.position.z = 0.045; lifter.add(mark(grip));
-        o.fp = [0.05, 0.04]; o.top = 0.06;
+        /* grey stem, white wedge head with its name */
+        stem.scale.y = 1.6; stem.position.z = 0.032;
+        const sg = new T.Shape(); sg.moveTo(-0.011, 0); sg.lineTo(0.013, 0); sg.quadraticCurveTo(0.019, 0.002, 0.017, 0.014); sg.lineTo(0.01, 0.022); sg.lineTo(-0.012, 0.014); sg.lineTo(-0.011, 0);
+        const grip = new T.Mesh(extrudeX(sg, 0.034, LEVR, 0.003), M.white); grip.position.z = 0.062; lifter.add(mark(grip));
+        o.fp = [0.05, 0.04]; o.top = 0.088;
         PT(p, 'SPEED BRAKE', d.x, d.ys[3] - 0.034, 0.0115);
         PT(p, 'RET', d.x - 0.03, d.ys[0] + 0.006, 0.0105, '#F2F5F8', 'right'); PT(p, 'ARM', d.x - 0.03, d.ys[0] - 0.014, 0.009, '#F2F5F8', 'right');
         PT(p, '1/2', d.x - 0.03, d.ys[2], 0.0105, '#F2F5F8', 'right'); PT(p, 'FULL', d.x - 0.03, d.ys[3], 0.0105, '#F2F5F8', 'right');
@@ -2245,7 +2269,7 @@
     function startCtlDrag(e, obj) {
       const id = obj.userData.id, dg = { id, x0: e.clientX, y0: e.clientY, lx: e.clientX, ly: e.clientY, moved: 0, t: performance.now(), acc: 0 };
       if (id === 'thr') {
-        const q = CT.thr, ix = obj.userData.ix || 0, R = q.QR + 0.076;
+        const q = CT.thr, ix = obj.userData.ix || 0, R = q.QR + 0.124;
         const pt = (a) => toScr(P.ped.g.localToWorld(new T.Vector3(q.lev[ix].position.x, CTL_BY.thr.y + R * Math.sin(a * D2R), q.QZ + R * Math.cos(a * D2R))));
         const p0 = pt(S.tla[ix]), p1 = pt(S.tla[ix] + 1);
         dg.dir = { x: p1.x - p0.x, y: p1.y - p0.y }; dg.a0 = S.tla.slice(); dg.ix = ix; dg.both = !(e.shiftKey || st.split); dg.det = null;
@@ -2477,7 +2501,7 @@
       const q = CT.thr;
       q.lev.forEach((g, i) => {
         const r = -S.tla[i] * D2R; if (Math.abs(g.rotation.x - r) > 1e-4) moving = true; g.rotation.x = r;
-        const lz = q.QR + 0.058 + (S.c.rev ? 0.012 : 0); g.latch.position.z += (lz - g.latch.position.z) * (1 - Math.exp(-dt * 18));
+        const lz = q.QR + 0.08 + (S.c.rev ? 0.012 : 0); g.latch.position.z += (lz - g.latch.position.z) * (1 - Math.exp(-dt * 18));
       });
       const fl = CT.flap; fl.lifter.position.z += ((fl.drag ? 0.009 : 0) - fl.lifter.position.z) * (1 - Math.exp(-dt * 20));
       const sb = CT.splr; sb.lifter.position.z += ((S.c.splr === 1 || sb.drag ? 0.01 : 0) - sb.lifter.position.z) * (1 - Math.exp(-dt * 16));

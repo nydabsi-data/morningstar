@@ -367,9 +367,13 @@
       else { wheel(xm, s * (zm + 0.45)); wheel(xm, s * (zm - 0.45)); }
       if (m.deck) { const zb = R * 0.5, xb = xm - 2.2; leg(xb, s * zb, -H * 0.8); [-1.45, 0, 1.45].forEach((dx) => { wheel(xb + dx, s * (zb + 0.5)); wheel(xb + dx, s * (zb - 0.5)); }); }
     });
-    const pm = mat({ color: 0xF28C28, roughness: 0.6 }), px = L / 2 - nose * 0.2, pz = R + 3;
-    const body = new T.Mesh(new T.CylinderGeometry(0.2, 0.16, 1.48, 14), pm); body.position.set(px, g0 + 0.74, pz); body.castShadow = true; G.add(body);
-    const head = new T.Mesh(new T.SphereGeometry(0.13, 14, 10), mat({ color: 0xE9C3A0, roughness: 0.7 })); head.position.set(px, g0 + 1.62, pz); head.castShadow = true; G.add(head);
+    /* the pilot: a flat illustration on a sprite that always faces the camera, 1.82 m tall incl. cap */
+    const px = L / 2 - nose * 0.2, pz = R + 3, ph = 1.82;
+    const ptex = new T.TextureLoader().load('img/pilot-figure.svg'); ptex.colorSpace = T.SRGBColorSpace; keep.push(ptex);
+    const pmat = new T.SpriteMaterial({ map: ptex, transparent: true, alphaTest: 0.05 }); keep.push(pmat);
+    const pilot = new T.Sprite(pmat); pilot.center.set(0.5, 0); pilot.scale.set(ph * 363 / 1046, ph, 1); pilot.position.set(px, g0, pz); G.add(pilot);
+    const pshM = new T.MeshBasicMaterial({ color: 0x000000, transparent: true, opacity: 0.18, depthWrite: false }); keep.push(pshM);
+    const psh = new T.Mesh(new T.CircleGeometry(0.34, 24), pshM); psh.rotation.x = -Math.PI / 2; psh.scale.set(1, 0.55, 1); psh.position.set(px, g0 + 0.01, pz); G.add(psh);
     return { G, keep, ground: g0, top: H + fh, size: Math.max(m.b, m.L) };
   }
 

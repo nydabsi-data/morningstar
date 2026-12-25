@@ -455,7 +455,7 @@
     $('#me-name').textContent = name;
     $('#me-handle').textContent = '@' + (handle || 'guest');
     $('#avatar').textContent = (name || '?').trim().charAt(0).toUpperCase();
-    $('#hello').textContent = L('สวัสดี ' + name + ' ยินดีต้อนรับกลับ!', 'Hello, ' + name + '. Welcome back!');
+    $('#hello').textContent = L('สวัสดี ' + name + ' ยินดีต้อนรับ!', 'Hello, ' + name + '. Welcome!');
   }
   function connect() {
     if (!window.supabase || !CFG.url) return;

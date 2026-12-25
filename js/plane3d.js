@@ -224,16 +224,16 @@
 
   /* parts of the aircraft shown by the "ส่วนประกอบ" button: colour, English name, Thai name, what it does */
   const PART = {
-    slat: { c: '#3B82F6', en: 'Slats', th: 'แสลต', s: 'ขอบหน้าปีก · เพิ่มแรงยกตอนบินช้า', d: 'แผ่นขอบหน้าปีก เลื่อนยื่นออกตอนขึ้นและลง ให้อากาศไหลเกาะปีกได้แม้มุมปะทะสูง จึงบินช้าได้โดยไม่ stall' },
-    flap: { c: '#10B981', en: 'Flaps', th: 'แฟลป', s: 'ยื่นออกตอนขึ้น-ลง · แรงยกมากขึ้น', d: 'ขอบหลังปีกช่วงใน เลื่อนออกและกดลง เพิ่มพื้นที่และความโค้งของปีก แรงยกมากขึ้นที่ความเร็วต่ำ (แรงต้านก็เพิ่ม) ใช้ตอนขึ้นและลงจอด' },
-    ail: { c: '#F97316', en: 'Ailerons', th: 'เอเลอรอน', s: 'ปลายปีก · เอียงซ้าย-ขวา (Roll)', d: 'ขอบหลังช่วงปลายปีก ขยับสวนกัน ข้างหนึ่งขึ้น อีกข้างลง ทำให้เครื่องเอียง (Roll) รอบแกนตามยาว' },
-    spoil: { c: '#8B5CF6', en: 'Spoilers', th: 'สปอยเลอร์', s: 'ยกขึ้น · ลดแรงยก เบรกอากาศ', d: 'แผ่นบนปีกที่ยกตั้งขึ้น ลดแรงยกและเพิ่มแรงต้าน ใช้เป็น speed brake ช่วยเอเลอรอนเอียงเครื่อง และกดล้อติดพื้นหลังแตะ (ground spoiler)' },
-    vstab: { c: '#14B8A6', en: 'Vertical stabilizer', th: 'แพนหางดิ่ง', s: 'ตายตัว · กันหัวส่าย', d: 'ส่วนตายตัวของหางตั้ง ทำให้หัวเครื่องไม่ส่ายซ้ายขวาเอง (เสถียรภาพทางทิศ)' },
-    rud: { c: '#FACC15', en: 'Rudder', th: 'หางเสือ', s: 'pedal · หันหัว (Yaw)', d: 'ส่วนที่ขยับได้ท้ายแพนหางดิ่ง เหยียบ pedal เพื่อหันหัวซ้ายขวา (Yaw) รอบแกนตั้ง ใช้มากตอนลมขวางและตอนเครื่องยนต์ดับข้างเดียว' },
-    hstab: { c: '#94A3B8', en: 'Horizontal stabilizer · Trim', th: 'แพนหางระดับ (THS)', s: 'กันหัวกระดก · ปรับมุมทั้งแผ่น = Trim', d: 'ทำให้หัวไม่กระดกขึ้นลงเอง Airbus ปรับมุมได้ทั้งแผ่น เรียกว่า THS ใช้ทำ Pitch Trim คือตั้งให้เครื่องบินนิ่งเองโดยไม่ต้องดันหรือดึง sidestick ค้างไว้' },
-    elev: { c: '#EC4899', en: 'Elevator', th: 'แพนลิฟต์', s: 'sidestick · เงย-ก้ม (Pitch)', d: 'ขอบหลังแพนหางระดับ ดึง sidestick แพนยกขึ้น หัวเงย ดันแพนลง หัวก้ม (Pitch) รอบแกนขวาง' }
+    slat: { c: '#7C9CBF', en: 'Slats', th: 'แสลต', s: 'ขอบหน้าปีก · เพิ่มแรงยกตอนบินช้า', d: 'แผ่นขอบหน้าปีก เลื่อนยื่นออกตอนขึ้นและลง ให้อากาศไหลเกาะปีกได้แม้มุมปะทะสูง จึงบินช้าได้โดยไม่ stall' },
+    flap: { c: '#8FB5A0', en: 'Flaps', th: 'แฟลป', s: 'ยื่นออกตอนขึ้น-ลง · แรงยกมากขึ้น', d: 'ขอบหลังปีกช่วงใน เลื่อนออกและกดลง เพิ่มพื้นที่และความโค้งของปีก แรงยกมากขึ้นที่ความเร็วต่ำ (แรงต้านก็เพิ่ม) ใช้ตอนขึ้นและลงจอด' },
+    ail: { c: '#D4A373', en: 'Ailerons', th: 'เอเลอรอน', s: 'ปลายปีก · เอียงซ้าย-ขวา (Roll)', d: 'ขอบหลังช่วงปลายปีก ขยับสวนกัน ข้างหนึ่งขึ้น อีกข้างลง ทำให้เครื่องเอียง (Roll) รอบแกนตามยาว' },
+    spoil: { c: '#A99DC6', en: 'Spoilers', th: 'สปอยเลอร์', s: 'ยกขึ้น · ลดแรงยก เบรกอากาศ', d: 'แผ่นบนปีกที่ยกตั้งขึ้น ลดแรงยกและเพิ่มแรงต้าน ใช้เป็น speed brake ช่วยเอเลอรอนเอียงเครื่อง และกดล้อติดพื้นหลังแตะ (ground spoiler)' },
+    vstab: { c: '#8DB7B3', en: 'Vertical stabilizer', th: 'แพนหางดิ่ง', s: 'ตายตัว · กันหัวส่าย', d: 'ส่วนตายตัวของหางตั้ง ทำให้หัวเครื่องไม่ส่ายซ้ายขวาเอง (เสถียรภาพทางทิศ)' },
+    rud: { c: '#DEC27F', en: 'Rudder', th: 'หางเสือ', s: 'pedal · หันหัว (Yaw)', d: 'ส่วนที่ขยับได้ท้ายแพนหางดิ่ง เหยียบ pedal เพื่อหันหัวซ้ายขวา (Yaw) รอบแกนตั้ง ใช้มากตอนลมขวางและตอนเครื่องยนต์ดับข้างเดียว' },
+    hstab: { c: '#A9B1BB', en: 'Horizontal stabilizer · Trim', th: 'แพนหางระดับ (THS)', s: 'กันหัวกระดก · ปรับมุมทั้งแผ่น = Trim', d: 'ทำให้หัวไม่กระดกขึ้นลงเอง Airbus ปรับมุมได้ทั้งแผ่น เรียกว่า THS ใช้ทำ Pitch Trim คือตั้งให้เครื่องบินนิ่งเองโดยไม่ต้องดันหรือดึง sidestick ค้างไว้' },
+    elev: { c: '#D3A3A8', en: 'Elevator', th: 'แพนลิฟต์', s: 'sidestick · เงย-ก้ม (Pitch)', d: 'ขอบหลังแพนหางระดับ ดึง sidestick แพนยกขึ้น หัวเงย ดันแพนลง หัวก้ม (Pitch) รอบแกนขวาง' }
   };
-  const grad = (c) => 'background:linear-gradient(135deg,color-mix(in srgb,' + c + ' 45%,#fff),' + c + ' 60%,color-mix(in srgb,' + c + ' 80%,#000))';
+  const grad = (c) => 'background:' + c;   // minimal: flat colour dots
   const PART_TIP = 'ทริคจำ: Aileron = Roll · Elevator = Pitch · Rudder = Yaw ส่วน Trim คือการตั้งให้เครื่องทรงตัวเองโดยไม่ต้องออกแรงค้าง Airbus ไม่มี trim tab แต่ใช้ THS ทั้งแผ่นสำหรับ Pitch trim และมี Rudder trim สำหรับ Yaw';
 
   function buildGL(T, m, lv) {
@@ -358,8 +358,8 @@
       const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(pos, 3)); g.setIndex(idx); return g;
     };
     const patch = (P, f0, f1, p0, p1, k, nrm, area) => {   // area = fixed surface: soft fill in parts mode only, no seam
-      const fm = fillM[k] || (fillM[k] = ovM({ vertexColors: true, opacity: area ? 0.32 : 0.86 }));
-      const cD = new T.Color(PART[k].c), cL = cD.clone().lerp(new T.Color(0xFFFFFF), 0.5), cE = cD.clone().multiplyScalar(0.82);   // gradient: light at the hinge side, deep at the edge
+      const fm = fillM[k] || (fillM[k] = ovM({ vertexColors: true, opacity: area ? 0.28 : 0.8 }));
+      const cD = new T.Color(PART[k].c), cL = cD.clone().lerp(new T.Color(0xFFFFFF), 0.18), cE = cD.clone().multiplyScalar(0.94);   // minimal: only a hint of shading across the panel
       [1, -1].forEach((s) => {
         const NF = 12, NQ = 4, pos = [], idx = [], ring = [];
         const at = (i, j) => P(f0 + (f1 - f0) * i / NF, p0 + (p1 - p0) * j / NQ, s);

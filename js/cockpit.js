@@ -354,7 +354,7 @@
 
   /* ---------- the flow: need = [control, value] pairs, wait = extra condition (systems spooling) ---------- */
   const STEPS = [
-    { t: 'Cold & Dark', d: 'เครื่องจอดอยู่โดยไม่มีไฟฟ้าเลย จอทุกจอดับ ห้องนักบินแบบนี้เรียกว่า cold & dark เราจะเตรียมเครื่องตามลำดับ (flow) จนถึงวิ่งขึ้น กด “ถัดไป” เพื่อเริ่ม', need: [], cam: 'home' },
+    { t: 'Cold & Dark', d: 'เครื่องจอดอยู่โดยไม่มีไฟฟ้าเลย จอทุกจอดับ ห้องนักบินแบบนี้เรียกว่า cold & dark เราจะเตรียมเครื่องตามลำดับ (flow) จนถึงวิ่งขึ้น กด “ถัดไป” เพื่อเริ่ม', need: [], cam: 'room' },
     { t: 'BAT 1 + BAT 2 → ON', d: 'แผง ELEC บนเพดาน (overhead) ดูช่องโวลต์ระหว่างปุ่ม BAT ก่อน ต้องเกิน 25.5 V แล้วกดปุ่ม BAT 1 และ BAT 2 ให้ไฟ OFF ดับ แบตเตอรี่จ่ายไฟ DC ได้ แต่จะติดแค่จอ E/WD ตรงกลาง จออื่นต้องรอไฟ AC', need: [['bat1', 1], ['bat2', 1]] },
     { t: 'APU MASTER SW → START', d: 'แผง APU กด MASTER SW (ไฟ ON สีฟ้า) แล้วกด START รอรอบ APU ขึ้นถึง ~95% จนขึ้น AVAIL สีเขียว เครื่องปั่นไฟของ APU จ่ายไฟ AC จอทั้ง 6 จอจะบูต (SELF TEST)', need: [['apuM', 1], ['apuS', 1]], wait: (S) => S.apuAv, w: 'รอ APU AVAIL…' },
     { t: 'ADIRS 1 · 2 · 3 → NAV', d: 'บิดสวิตช์ IR ทั้งสามไปที่ NAV ระบบนำร่องเฉื่อยต้องอยู่นิ่งเพื่อจัดแนว (align) ของจริงใช้ราว 7–10 นาที ที่นี่ย่อเหลือ 12 วินาที ดูการนับถอยหลังบนจอ ND', need: [['ir1', 1], ['ir2', 1], ['ir3', 1]] },
@@ -625,13 +625,15 @@
     S.mcdu.forEach((u, i) => { [u.page, u.sub] = pages[i]; });
   }
   const VIEWS = {
+    room: { a: [0, 1.0, -0.9], e: [0, 1.4, 1.0], fit: [4.3, 2.95], n: 'ทั้งห้องนักบิน (มองจากหลังเบาะ)' },
     home: { a: [-0.28, 1.06, -1.6], z: 1, n: 'ด้านหน้า' },
+    stick: { a: [-0.9, 0.8, -0.14], z: 1.9, n: 'คันบังคับ (Sidestick)' },
     mip: { a: [-0.15, 0.8, -0.88], z: 1.45, n: 'จอแสดงผล (Displays)' },
     ecam: { a: [0, 0.8, -0.88], z: 2.6, n: 'จอ ECAM (E/WD + SD)' },
     ovh: { a: [0, 1.784, -0.129], e: [0, 0.93, 0.155], fit: [1.66, 1.0], n: 'แผงเพดาน (Overhead)' },
     ovh2: { a: [0, 1.905, 0.535], e: [0, 1.313, 0.625], fit: [1.36, 0.36], n: 'แผงเพดานด้านหลัง (Aft overhead)' },
     fcu: { a: [0, 1.065, -0.8], z: 2.5, n: 'FCU (Glareshield)' },
-    side: { a: [-1.02, 0.72, -0.36], z: 1.35, n: 'ด้านข้างกัปตัน (Tiller · Oxygen)' },
+    side: { a: [-0.98, 0.74, -0.2], z: 1.3, n: 'ด้านข้างกัปตัน (Tiller · Oxygen)' },
     ipad: { a: [-0.97, 1.16, -0.44], z: 2.6, n: 'iPad (EFB) · กรอกให้อัตโนมัติ' },
     table: { a: [-0.53, 0.56, -0.68], z: 1.5, n: 'โต๊ะพับ (Table)' },
     feet: { a: [-0.5, 0.2, -0.64], z: 1.25, n: 'แป้นเหยียบ (Rudder pedals)' },
@@ -1561,7 +1563,7 @@
     const std = (col, r, m, extra) => K(new T.MeshStandardMaterial(Object.assign({ color: col, roughness: r == null ? 0.8 : r, metalness: m || 0.05, roughnessMap: grain.t, normalMap: plasticN, normalScale: new T.Vector2(0.35, 0.35) }, extra || {})));
     const M = {
       dark: std(0x2C3036, 0.75), shell: std(0xA3AAB2, 0.85), post: std(0x9EA6AF, 0.7, 0.05), liner: std(0xB4BBC4, 0.9), floor: std(0xFFFFFF, 1, 0, { map: carpet.t, normalMap: null, roughnessMap: null }),
-      knob: std(0x1B1E23, 0.55, 0.15), metal: std(0xB4BCC6, 0.32, 0.75), seat: std(0x3A4049, 0.95, 0, { normalMap: leatherN, normalScale: new T.Vector2(0.6, 0.6) }), leather: std(0x3A3F48, 0.55, 0, { normalMap: leatherN, normalScale: new T.Vector2(0.8, 0.8) }),
+      knob: std(0x1B1E23, 0.55, 0.15), metal: std(0xB4BCC6, 0.32, 0.75), seat: std(0x353C48, 0.95, 0, { normalMap: leatherN, normalScale: new T.Vector2(0.6, 0.6) }), leather: std(0x3A3F48, 0.55, 0, { normalMap: leatherN, normalScale: new T.Vector2(0.8, 0.8) }),
       tog: std(0xF7F8FA, 0.35, 0.05, { emissive: 0x3A3C40 }), bez: std(0x15181C, 0.45, 0.2), panel: std(0x6A747F, 0.8), frame: std(0x8E98A4, 0.6, 0.1), white: std(0xE6EAEE, 0.5), red: std(0x9E2A2A, 0.5)
     };
     const hit = K(new T.MeshBasicMaterial({ visible: false }));
@@ -1756,7 +1758,7 @@
       const boxM = std(0x8F969F, 0.55, 0.25), mask = std(0xE4E7EB, 0.4, 0.1), tab = std(0x2A2E34, 0.6);
       [-1, 1].forEach((s) => {
         const id = s < 0 ? 'L' : 'R';
-        const tg = new T.Group(); tg.position.set(s * 0.98, 0.71, -0.5); pit.add(tg);
+        const tg = new T.Group(); tg.position.set(s * 1.075, 0.71, 0.05); pit.add(tg);
         disc(0.038, 0.016, M.bez, 0, 0.008, 0, tg);
         disc(0.013, 0.03, M.metal, 0, 0.028, 0, tg);
         const wh = new T.Group(); wh.position.y = 0.046; tg.add(wh);
@@ -1764,7 +1766,7 @@
         rboxM(0.092, 0.01, 0.016, 0.004, M.metal, 0, 0, 0, wh);
         disc(0.011, 0.034, M.white, 0, 0.018, 0.042, wh);                    // spinner handle
         tag(tg, 'tiller' + id); tillers.push({ wh, id: 'tiller' + id, x: 0 });
-        const ox = new T.Group(); ox.position.set(s * 1.02, 0.71, -0.27); pit.add(ox);
+        const ox = new T.Group(); ox.position.set(s * 1.06, 0.71, -0.42); pit.add(ox);
         rboxM(0.13, 0.055, 0.15, 0.012, boxM, 0, 0.028, 0, ox);
         const lid = new T.Group(); lid.position.set(s * 0.065, 0.058, 0); ox.add(lid);      // hinge on the outboard edge
         rboxM(0.128, 0.01, 0.148, 0.006, boxM, -s * 0.065, 0, 0, lid);
@@ -1818,17 +1820,22 @@
       rboxM(0.1, 1.07, 2.36, 0.04, M.shell, s * 1.21, 0.535, -0.11, pit);         // wall under the side windows, up to the bulkhead
       rboxM(0.1, 0.4, 2.14, 0.02, M.liner, s * 1.2, 1.78, 0.02, pit);              // wall above
       rboxM(0.12, 0.08, 1.9, 0.03, M.frame, s * 1.18, 1.03, -0.05, pit);           // sill
-      rboxM(0.3, 0.1, 0.9, 0.035, M.panel, s * 1.0, 0.66, -0.2, pit, 0.01);        // side console
-      rboxM(0.26, 0.012, 0.36, 0.01, M.leather, s * 1.0, 0.716, 0.06, pit, 0.004); // arm-rest pad
-      /* sidestick: bellows boot, shaft, shaped grip leaning back, thumb button */
-      const stick = new T.Group(); stick.position.set(s * 1.0, 0.711, -0.02); pit.add(stick);
-      const boot = []; for (let i = 0; i <= 8; i++) boot.push(new T.Vector2(0.024 - i * 0.0012 + (i % 2 ? 0.003 : 0), i * 0.0035));
-      stick.add(new T.Mesh(K(new T.LatheGeometry(boot, 20)), M.knob));
-      const sh = new T.Mesh(K(new T.CylinderGeometry(0.007, 0.009, 0.05, 12)), M.metal); sh.position.y = 0.05; stick.add(sh);
-      const grip = new T.Group(); grip.position.y = 0.068; grip.rotation.x = 0.16; grip.rotation.z = -s * 0.06; grip.scale.setScalar(1.12); stick.add(grip);
+      /* side console: a full-height box beside the pilot's outboard leg, its top at forearm height */
+      rboxM(0.36, 0.1, 0.84, 0.03, M.panel, s * 0.985, 0.66, -0.17, pit, 0.01);
+      rboxM(0.33, 0.62, 0.8, 0.02, M.shell, s * 1.0, 0.31, -0.17, pit);
+      rboxM(0.16, 0.022, 0.24, 0.012, M.leather, s * 0.9, 0.718, 0.11, pit, 0.005);   // forearm pad behind the stick
+      /* sidestick: 35 cm outboard of the seat centre, a forearm ahead of the elbow; stepped rubber boot, shaft,
+         shaped grip leaning back, thumb button */
+      const base = new T.Group(); base.position.set(s * 0.9, 0.71, -0.14); pit.add(base);
+      rboxM(0.16, 0.008, 0.18, 0.012, M.dark, 0, 0.003, 0, base, 0.002);
+      const bootM = std(0x5A6673, 0.85, 0);
+      for (let i = 0; i < 5; i++) rboxM(0.142 - i * 0.021, 0.011, 0.16 - i * 0.024, 0.012, bootM, 0, 0.0125 + i * 0.0105, 0, base, 0.003);
+      const stick = new T.Group(); stick.position.set(0, 0.045, 0); base.add(stick);
+      const sh = new T.Mesh(K(new T.CylinderGeometry(0.011, 0.016, 0.03, 16)), M.knob); sh.position.y = 0.022; stick.add(sh);
+      const grip = new T.Group(); grip.position.y = 0.032; grip.rotation.x = 0.16; grip.rotation.z = -s * 0.06; grip.scale.setScalar(1.05); stick.add(grip);
       const gm = std(0x17191D, 0.42, 0.2), part = (geo, mat, x, y, z) => { const m = new T.Mesh(geo, mat); m.position.set(x, y, z); grip.add(m); return m; };
       const round = (r, len, mat, x, y, z) => { const m = part(K(new T.CylinderGeometry(r, r, len, 20)), mat, x, y, z); m.rotation.x = Math.PI / 2; return m; };
-      part(rbox(0.07, 0.013, 0.062, 0.014, 0.004), gm, 0, 0.004, 0);                       // square hand-rest flange
+      part(rbox(0.05, 0.011, 0.048, 0.016, 0.004), gm, 0, 0.004, 0);                       // hand-rest flange
       const gp = [[0, 0.006], [0.019, 0.008], [0.015, 0.024], [0.0135, 0.05], [0.015, 0.075], [0.021, 0.095], [0.029, 0.114], [0.03, 0.13], [0.025, 0.145], [0.012, 0.153], [0, 0.154]].map((p) => new T.Vector2(p[0], p[1]));
       part(K(new T.LatheGeometry(gp, 32)), gm, 0, 0, 0).scale.set(1, 1, 0.8);              // neck and flared head
       part(rbox(0.031, 0.04, 0.008, 0.012, 0.0025), M.bez, 0, 0.122, 0.022);               // face plate
@@ -1845,7 +1852,7 @@
       [-1, 1].forEach((k) => rboxM(0.06, 0.05, k === -s ? 0.26 : 0.36, 0.02, M.leather, k * 0.29, 0.69, k === -s ? 0.17 : 0.02, seat, 0.01));   // inner arm rest folded back, clear of the radios
       rboxM(0.12, 0.42, 0.12, 0.03, M.dark, 0, 0.21, 0.02, seat, 0.01);
     });
-    rboxM(2.56, 2.0, 0.05, 0.02, M.liner, 0, 0.99, 1.02, pit);                     // rear bulkhead
+    const aftWall = rboxM(2.56, 2.0, 0.05, 0.02, M.liner, 0, 0.99, 1.02, pit);     // rear bulkhead (cut away while the camera stands behind it)
     /* brow above the windscreen up to the roof, the roof liner, overhead housing */
     { const b = rboxM(2.36, 0.4, 0.04, 0.02, M.liner, 0, 1.79, -0.73, pit); b.rotation.x = 0.66; }
     rboxM(2.5, 0.04, 1.76, 0.015, M.liner, 0, 1.97, 0.19, pit);
@@ -1912,7 +1919,7 @@
 
     /* ---------- controls ---------- */
     const CT = {}, clickables = [];
-    sticks.forEach((k) => { k.grip.userData.id = k.id; clickables.push(k.grip); });
+    sticks.forEach((k) => { const m = new T.Mesh(K(new T.CylinderGeometry(0.04, 0.03, 0.17, 10)), K(new T.MeshBasicMaterial({ visible: false }))); m.position.y = 0.08; m.userData.id = k.id; k.grip.add(m); clickables.push(m); });   // the ray test does not look inside groups: one unseen cylinder around the grip takes the touch
     pit.traverse((o) => { if (o.isMesh && o.userData.ped) { o.userData.id = o.userData.ped; clickables.push(o); } });
     const ringT = canvasTex(128, 128);
     { const g = ringT.g; g.shadowColor = '#FFD54A'; g.shadowBlur = 14; g.strokeStyle = '#FFE27A'; g.lineWidth = 9; g.beginPath(); if (g.roundRect) g.roundRect(16, 16, 96, 96, 18); else g.rect(16, 16, 96, 96); g.stroke(); }
@@ -2401,7 +2408,7 @@
     /* zoom that shows a whole panel (width, height in m) from its own eye point, whatever the shape of the picture */
     function fitZoom(V) { const d = Math.hypot(V.a[0] - V.e[0], V.a[1] - V.e[1], V.a[2] - V.e[2]), t = Math.max(V.fit[1], V.fit[0] / (st.w / st.h || 1.67)) / 2 / d; return clamp(66 / (2 * Math.atan(t) / D2R), 0.6, 6); }
     function view(k) { const V = VIEWS[k] || VIEWS.home, a = aimAt(V.a, V.e); st.goal = { yaw: a.yaw, pitch: a.pitch, zoom: V.fit ? fitZoom(V) : V.z }; }
-    { const a = aimAt(VIEWS.home.a); st.yaw = a.yaw; st.pitch = a.pitch; }
+    { const V = VIEWS.room, a = aimAt(V.a, V.e); st.yaw = a.yaw; st.pitch = a.pitch; st.zoom = fitZoom(V); eye.copy(eyeG); }   // the lesson opens on the whole flight deck
     const dir = new T.Vector3();
     function applyCam(dt) {
       if (st.goal) {
@@ -2412,6 +2419,7 @@
       eye.lerp(eyeG, 1 - Math.exp(-dt * 4)); if (eye.distanceToSquared(eyeG) < 1e-7) eye.copy(eyeG);
       cam.fov = 66 / st.zoom; cam.updateProjectionMatrix();
       const shake = !S.air && S.v > 1 ? Math.min(1, S.v / 50) : 0;
+      aftWall.visible = eye.z < 0.92;
       cam.position.copy(eye); cam.position.y += shake * (0.0016 * Math.sin(S.t * 41) + 0.001 * Math.sin(S.t * 23));
       dir.set(Math.sin(st.yaw) * Math.cos(st.pitch), Math.sin(st.pitch), -Math.cos(st.yaw) * Math.cos(st.pitch));
       cam.lookAt(cam.position.x + dir.x, cam.position.y + dir.y, cam.position.z + dir.z);
@@ -2444,7 +2452,7 @@
       const s = STEPS[i], nd = i ? s.need.find((x) => !needOk(x)) : null, X = STEP_X[i] || {};
       st.tgt = nd ? nd[0] : null; st.waitAim = false;
       if (nd) { aimCtl(nd[0]); return; }
-      view(X.wcam || s.cam || 'home');
+      view(X.wcam || s.cam || (i ? 'home' : 'room'));
     }
     function showStep() {
       const i = st.si, s = STEPS[i], N = STEPS.length - 1;

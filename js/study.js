@@ -5,6 +5,7 @@
      #subject/<s>/read/<id>  -> one learn lesson   #subject/<s>/quiz/<id>  -> one exam set
      #subject/<s>/mock       -> mock exam: 20 random questions from every exam set of the subject
    A finished exam is added to the study log through host.addLog, so the dashboard charts follow.
+     #subject/aptitude/test/<id> -> aptitude test with random questions (js/aptitude.js); best score key 'apt-<id>'
      #weakness               -> "Shape my weakness": every question answered wrong, all subjects
      #weakness/<s | all>     -> practice round made of those questions (20 at most)
    Progress: localStorage ms_study_v1 = { best: { <exam set id | 'mock-<s>'>: pct },
@@ -14,8 +15,8 @@
   'use strict';
 
   /* ---------- Content (loaded once, the first time a subject is opened) ---------- */
-  const CONTENT_V = '33';                       // bump after every edit of a file in data/
-  const DATA_SUBJECTS = ['physics', 'math', 'aviation'];   // subjects with a data/<id>/ folder
+  const CONTENT_V = '35';                       // bump after every edit of a file in data/
+  const DATA_SUBJECTS = ['physics', 'math', 'aviation', 'aptitude'];   // subjects with a data/<id>/ folder
   let content = null;
   const loaded = {}, loading = {};
   function loadScript(src) {
@@ -31,7 +32,7 @@
   // core.js first, then only the files of the opened subject
   function loadContent(sid) {
     return loadScript('data/core.js').then(() => Promise.all((DATA_SUBJECTS.includes(sid) ? ['lessons', 'figures', 'quiz'] : [])
-      .map((f) => loadScript('data/' + sid + '/' + f + '.js'))))
+      .map((f) => loadScript('data/' + sid + '/' + f + '.js')).concat(sid === 'aptitude' ? [loadScript('js/aptitude.js')] : [])))
       .then(() => { content = window.MS_CONTENT; loaded[sid] = true; });
   }
   // exam sets of a subject; a subject without its own sets gets one set per chapter quiz
@@ -109,6 +110,7 @@
       return;
     }
     el.onclick = null;
+    if (view === 'test' && sid === 'aptitude') return renderApt(el, arg);
     if (view === 'read') return renderRead(el, s, arg);
     if (view === 'lquiz') return renderLessonQuiz(el, s, path, arg);
     if (view === 'quiz' || view === 'mock') return renderQuiz(el, s, path, view === 'mock' ? null : arg);
@@ -124,8 +126,23 @@
       '<a href="' + base + '/exam"' + (tab === 'exam' ? ' class="on"' : '') + '>' + ic('<path d="M9 11l3 3 8-8"/><path d="M20 12v7a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h9"/>') + L('ทำข้อสอบ', 'Take an exam') + '</a></div></div>';
   }
   const emptyBox = (t, sub) => '<section class="card st-empty">' + ic('<path d="M4 19.5V5a2 2 0 0 1 2-2h13v16H6.5A2.5 2.5 0 0 0 4 21.5"/><path d="M12 7v6M9 10h6"/>') + '<b>' + esc(t) + '</b><p>' + esc(sub) + '</p></section>';
+  /* Aptitude: the exam tab lists the tests of js/aptitude.js; a test page is drawn by window.APT */
+  const aptLesson = (id) => { const l = C('aptitude').learn.find((x) => x.test === id); return '#subject/aptitude' + (l ? '/read/' + l.id : ''); };
+  function renderApt(el, id) {
+    if (!window.APT.TESTS[id]) { location.replace('#subject/aptitude/exam'); return; }
+    dropFab();
+    window.APT.open(el, id, { lang, back: '#subject/aptitude/exam', lesson: aptLesson, best: (t) => P.best['apt-' + t],
+      finish: (t, pct, more, prac) => { if (!prac) setBest('apt-' + t, pct); H.addLog('aptitude', 'practice', Math.max(1, Math.round(more.sec / 60)), pct, more); } });
+  }
+  function aptTiles() {
+    const T = window.APT.TESTS;
+    return '<div class="st-units">' + Object.keys(T).map((id, i) => { const t = T[id], b = P.best['apt-' + id];
+      return '<a class="card st-tile' + (b != null ? (b >= 60 ? ' pass' : ' low') : '') + '" href="#subject/aptitude/test/' + id + '"><i class="st-num">' + (i + 1) + '</i><span><b>' + L(t.th, t.en) + '</b><small>' + L(t.sub[0], t.sub[1]) + '<br>' +
+        (t.n ? L(t.n + ' ข้อ · ' + t.secs / 60 + ' นาที', t.n + ' questions · ' + t.secs / 60 + ' min') : t.secs + L(' วินาที', ' seconds')) + '</small></span>' + (b != null ? '<i class="st-score">' + b + '%</i>' : '<i class="st-go">' + L('เริ่ม', 'Start') + '</i>') + '</a>'; }).join('') + '</div>';
+  }
   function renderHome(el, s, tab) {
     const c = C(s.id);
+    if (s.id === 'aptitude' && tab === 'exam') { el.innerHTML = head(s, tab) + aptTiles(); return; }
     let html = head(s, tab);
     if (tab === 'learn') {
       html += c.learn.length
@@ -264,6 +281,7 @@
     const body = Array.isArray(l.body) && l.body.length ? l.body : ['tip: ' + L('ยังไม่มีเนื้อหาในหัวข้อนี้ — เพิ่มได้ใน data/<วิชา>/lessons.js', 'Nothing here yet.')];
     el.innerHTML = back(up, upName) +
       '<section class="card st-read nt-paper' + (l.look ? ' nt-look-' + esc(l.look) : '') + '">' + zoomBar() + '<div class="nt-zoom"><small class="st-kick">' + esc(H.nm(s)) + ' · ' + (parent ? esc(tName(parent)) + ' · ' + (i + 1) + ' / ' + list.length : L('บทเรียน ', 'Lesson ') + (i + 1) + ' / ' + list.length) + '</small><h2><span>' + esc(tName(l)) + '</span></h2><div class="nt-cols">' + bodyHtml(body) + '</div></div></section>' +
+      (l.test ? '<section class="card apt-go"><div><b>' + L('ลองทำแบบทดสอบ', 'Try the test') + '</b><p>' + L('มีโหมดฝึกแบบเฉลยทันที และโหมดสอบจับเวลา', 'Practise with answers, or take it against the clock') + '</p></div><a class="btn-p" href="#subject/' + s.id + '/test/' + l.test + '">' + L('ไปทำแบบทดสอบ', 'Open the test') + '</a></section>' : '') +
       '<div class="st-pn">' + (prev ? '<a class="btn-g" href="' + href(prev, i - 1) + '"><span class="arw back" aria-hidden="true"></span> ' + esc(tName(prev)) + '</a>' : '<span></span>') +
       (next ? '<a class="btn-p" href="' + href(next, i + 1) + '">' + esc(tName(next)) + ' →</a>' : parent ? '<a class="btn-p" href="' + up + '">' + esc(upName) + ' →</a>' : '<a class="btn-p" href="#subject/' + s.id + '/exam">' + L('ไปทำข้อสอบ', 'Go to exams') + ' →</a>') + '</div>';
     dropFab(); document.body.insertAdjacentHTML('beforeend', quizFab(s, l, i));   // on body: .main has backdrop-filter, which would trap position:fixed
@@ -342,7 +360,7 @@
       fanP.then(() => window.MSTurbofan && window.MSTurbofan.mount(root)).catch(() => { /* offline */ });
     }
     if (root.querySelector('.nt-cockpit')) {
-      if (!ckP) ckP = lazy('js/cockpit.js?v=22', () => { ckP = null; });
+      if (!ckP) ckP = lazy('js/cockpit.js?v=23', () => { ckP = null; });
       ckP.then(() => window.MSCockpit && window.MSCockpit.mount(root)).catch(() => { /* offline */ });
       root.querySelectorAll('.ck-pair').forEach((w) => w.querySelector('.ck-fleet').addEventListener('click', (e) => {
         const b = e.target.closest('button'); if (!b) return;
@@ -350,7 +368,7 @@
         w.querySelectorAll('.ck-fleet button').forEach((q) => { q.classList.toggle('on', q === b); q.setAttribute('aria-pressed', q === b); });
         w.querySelector('.nt-cockpit').hidden = bo; h7.hidden = !bo;
         if (!bo) return;
-        if (!ck7P) ck7P = lazy('js/cockpit737.js?v=1', () => { ck7P = null; });
+        if (!ck7P) ck7P = lazy('js/cockpit737.js?v=2', () => { ck7P = null; });
         ck7P.then(() => window.MSCockpit737 && window.MSCockpit737.mount(w)).catch(() => { h7.textContent = L('โหลดไม่ได้ ลองต่ออินเทอร์เน็ตแล้วกดใหม่', 'Could not load. Check the connection and try again'); });
       }));
     }

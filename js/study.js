@@ -15,7 +15,7 @@
   'use strict';
 
   /* ---------- Content (loaded once, the first time a subject is opened) ---------- */
-  const CONTENT_V = '35';                       // bump after every edit of a file in data/
+  const CONTENT_V='40';                       // bump after every edit of a file in data/
   const DATA_SUBJECTS = ['physics', 'math', 'aviation', 'aptitude'];   // subjects with a data/<id>/ folder
   let content = null;
   const loaded = {}, loading = {};
@@ -135,10 +135,10 @@
       finish: (t, pct, more, prac) => { if (!prac) setBest('apt-' + t, pct); H.addLog('aptitude', 'practice', Math.max(1, Math.round(more.sec / 60)), pct, more); } });
   }
   function aptTiles() {
-    const T = window.APT.TESTS;
-    return '<div class="st-units">' + Object.keys(T).map((id, i) => { const t = T[id], b = P.best['apt-' + id];
+    const T = window.APT.TESTS; let i = -1;
+    return window.APT.CATS.map((c) => '<h3 class="apt-cat">' + L(c[0], c[1]) + ' <small>' + c[2].length + L(' ชุด', c[2].length === 1 ? ' test' : ' tests') + '</small></h3><div class="st-units">' + c[2].map((id) => { i++; const t = T[id], b = P.best['apt-' + id];
       return '<a class="card st-tile' + (b != null ? (b >= 60 ? ' pass' : ' low') : '') + '" href="#subject/aptitude/test/' + id + '"><i class="st-num">' + (i + 1) + '</i><span><b>' + L(t.th, t.en) + '</b><small>' + L(t.sub[0], t.sub[1]) + '<br>' +
-        (t.n ? L(t.n + ' ข้อ · ' + t.secs / 60 + ' นาที', t.n + ' questions · ' + t.secs / 60 + ' min') : t.secs + L(' วินาที', ' seconds')) + '</small></span>' + (b != null ? '<i class="st-score">' + b + '%</i>' : '<i class="st-go">' + L('เริ่ม', 'Start') + '</i>') + '</a>'; }).join('') + '</div>';
+        (t.n ? L(t.n + ' ข้อ · ' + t.secs / 60 + ' นาที', t.n + ' questions · ' + t.secs / 60 + ' min') : t.secs + L(' วินาที', ' seconds')) + '</small></span>' + (b != null ? '<i class="st-score">' + b + '%</i>' : '<i class="st-go">' + L('เริ่ม', 'Start') + '</i>') + '</a>'; }).join('') + '</div>').join('');
   }
   function renderHome(el, s, tab) {
     const c = C(s.id);
@@ -198,12 +198,16 @@
     key: (s) => '<div class="nt-keys">' + s.split(/\s*[·|]\s*/).filter(Boolean).map((x) => '<span>' + esc(x) + '</span>').join('') + '</div>',
     globe: (s) => '<div class="nt-globe" data-set="' + esc(s.trim() || 'geo') + '"></div>',     // 'globe: geo' / 'globe: war' = 3D globe (js/globe.js)
     plane3d: (s) => '<div class="nt-plane3d" data-set="' + esc(s.trim() || 'airbus') + '"></div>',   // 'plane3d: airbus' = 3D aircraft viewer (js/plane3d.js)
+    cube3d: (s) => '<div class="nt-cube3d" data-set="' + esc(s.trim() || 'fold') + '"></div>',   // 'cube3d: fold' / 'cube3d: fold 0' = step-by-step 3D player, all examples / only one (js/cube3d.js)
+    mypdf: () => '<div class="nt-mypdf"></div>',   // 'mypdf:' = the learner's own PDF next to the method (js/mypdf.js + data/aptitude/pdfquiz.js)
+    /* 'ex: question | step | step | answer' = exercise; the worked answer opens on a tap */
+    ex: (s) => { const p = s.split('|').map((x) => esc(x.trim())), a = p.length > 1 ? p.pop() : ''; return '<div class="nt-xq"><p><i>Q</i><span>' + p[0] + '</span></p>' + (a ? '<details><summary>' + L('ดูเฉลยวิธีคิด', 'Show the worked answer') + '</summary>' + (p.length > 1 ? '<ol>' + p.slice(1).map((x) => '<li>' + x + '</li>').join('') + '</ol>' : '') + '<b>' + L('ตอบ ', 'Answer: ') + a + '</b></details>' : '') + '</div>'; },
     turbofan: () => '<div class="nt-turbofan"></div>',     // 'turbofan: leap' = running turbofan with thrust lever + sound (js/turbofan.js)
     /* 'cockpit: a320' = 3D glass cockpit trainer (js/cockpit.js), with a switch to the Boeing 737-800 front panels (js/cockpit737.js) */
     cockpit: () => '<div class="ck-pair"><div class="ck-fleet" role="group" aria-label="' + L('เลือกเครื่องบิน', 'Choose the aircraft') + '"><button type="button" class="on" data-fl="a" aria-pressed="true">Airbus A320</button><button type="button" data-fl="b" aria-pressed="false">Boeing 737-800</button></div>' +
       '<div class="nt-cockpit"></div><div class="nt-ck737" hidden></div></div>',
   };
-  const KIND_RE = /^(tbl|step|card|vs|qa|tip|key|ppl|photo|globe|plane3d|turbofan|cockpit):\s*/i;
+  const KIND_RE = /^(tbl|step|card|vs|qa|tip|key|ppl|photo|globe|plane3d|turbofan|cockpit|cube3d|mypdf|ex):\s*/i;
   function bodyHtml(lines) {
     let html = '', list = false, open = false, n = 0, grp = null, rows = [];
     const flush = () => { if (grp) { html += GROUPS[grp](rows); grp = null; rows = []; } };
@@ -225,7 +229,7 @@
       if (!open && t.trim()) sec('');
       if (kind) {
         const s = t.replace(KIND_RE, '');
-        if (kind === 'globe' || kind === 'plane3d' || kind === 'turbofan' || kind === 'cockpit' || kind === 'photo') wide();
+        if (kind === 'globe' || kind === 'plane3d' || kind === 'turbofan' || kind === 'cockpit' || kind === 'photo' || kind === 'cube3d' || kind === 'mypdf') wide();
         if (GROUPS[kind]) { grp = kind; rows.push(s); return; }
         html += SINGLE[kind](s);
         return;
@@ -283,11 +287,21 @@
       '<section class="card st-read nt-paper' + (l.look ? ' nt-look-' + esc(l.look) : '') + '">' + zoomBar() + '<div class="nt-zoom"><small class="st-kick">' + esc(H.nm(s)) + ' · ' + (parent ? esc(tName(parent)) + ' · ' + (i + 1) + ' / ' + list.length : L('บทเรียน ', 'Lesson ') + (i + 1) + ' / ' + list.length) + '</small><h2><span>' + esc(tName(l)) + '</span></h2><div class="nt-cols">' + bodyHtml(body) + '</div></div></section>' +
       (l.test ? '<section class="card apt-go"><div><b>' + L('ลองทำแบบทดสอบ', 'Try the test') + '</b><p>' + L('มีโหมดฝึกแบบเฉลยทันที และโหมดสอบจับเวลา', 'Practise with answers, or take it against the clock') + '</p></div><a class="btn-p" href="#subject/' + s.id + '/test/' + l.test + '">' + L('ไปทำแบบทดสอบ', 'Open the test') + '</a></section>' : '') +
       '<div class="st-pn">' + (prev ? '<a class="btn-g" href="' + href(prev, i - 1) + '"><span class="arw back" aria-hidden="true"></span> ' + esc(tName(prev)) + '</a>' : '<span></span>') +
-      (next ? '<a class="btn-p" href="' + href(next, i + 1) + '">' + esc(tName(next)) + ' →</a>' : parent ? '<a class="btn-p" href="' + up + '">' + esc(upName) + ' →</a>' : '<a class="btn-p" href="#subject/' + s.id + '/exam">' + L('ไปทำข้อสอบ', 'Go to exams') + ' →</a>') + '</div>';
+      (next ? '<a class="btn-p" href="' + href(next, i + 1) + '">' + esc(tName(next)) + ' → <kbd class="qz-key">Space</kbd></a>' : parent ? '<a class="btn-p" href="' + up + '">' + esc(upName) + ' →</a>' : '<a class="btn-p" href="#subject/' + s.id + '/exam">' + L('ไปทำข้อสอบ', 'Go to exams') + ' →</a>') + '</div>';
     dropFab(); document.body.insertAdjacentHTML('beforeend', quizFab(s, l, i));   // on body: .main has backdrop-filter, which would trap position:fixed
     bindZoom(el.querySelector('.nt-paper'));
     hydrate(el);
   }
+
+  /* Space = next lesson, Shift+Space = previous (in a topic: open its first card) */
+  document.addEventListener('keydown', (e) => {
+    if (e.code !== 'Space' || e.repeat || e.ctrlKey || e.metaKey || e.altKey || !/^#subject\/[^/]+\/read\//.test(location.hash)) return;
+    const m = document.getElementById('modal');
+    if ((m && !m.classList.contains('hidden')) || (e.target.closest && e.target.closest('input, select, textarea, button, summary, [contenteditable], [role=button], [role=slider]'))) return;
+    const a = document.querySelector(e.shiftKey ? '.st-pn > a.btn-g' : '.st-pn > a.btn-p, .st-topic-cards > a');
+    if (!a) return;
+    e.preventDefault(); location.hash = a.getAttribute('href'); window.scrollTo(0, 0);
+  });
 
   /* ---------- Photos from Wikipedia (person cards) + 3D globe, filled in after a lesson renders ---------- */
   const WKEY = 'ms_wiki_v1';
@@ -318,7 +332,7 @@
     });
   }
   window.MSWiki = { photos };
-  let globeP = null, planeP = null, fanP = null, ckP = null, ck7P = null;
+  let globeP = null, planeP = null, cubeP = null, fanP = null, ckP = null, ck7P = null, pdfP = null;
   const lazy = (src, done) => new Promise((ok, bad) => { const s = document.createElement('script'); s.src = src; s.onload = ok; s.onerror = () => { done(); bad(); }; document.head.appendChild(s); });
   /* Wikimedia Commons photo + credit (artist · licence), cached a week */
   const CKEY = 'ms_cm_v2';
@@ -354,6 +368,14 @@
     if (root.querySelector('.nt-plane3d')) {
       if (!planeP) planeP = lazy('js/plane3d.js?v=17', () => { planeP = null; });
       planeP.then(() => window.MSPlane3D && window.MSPlane3D.mount(root)).catch(() => { /* offline */ });
+    }
+    if (root.querySelector('.nt-cube3d')) {
+      if (!cubeP) cubeP = lazy('js/cube3d.js?v=1', () => { cubeP = null; });
+      cubeP.then(() => window.MSCube3D && window.MSCube3D.mount(root)).catch(() => { /* offline */ });
+    }
+    if (root.querySelector('.nt-mypdf')) {
+      if (!pdfP) pdfP = Promise.all([lazy('data/aptitude/pdfquiz.js?v=' + CONTENT_V, () => { pdfP = null; }), lazy('js/mypdf.js?v=1', () => { pdfP = null; })]);
+      pdfP.then(() => window.MSMyPDF && window.MSMyPDF.mount(root)).catch(() => { /* offline */ });
     }
     if (root.querySelector('.nt-turbofan')) {
       if (!fanP) fanP = lazy('js/turbofan.js?v=5', () => { fanP = null; });

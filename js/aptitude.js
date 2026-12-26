@@ -262,7 +262,330 @@
     return { memo: list, memoSecs: 2 * n - 1, q: () => '<p class="apt-math">' + L(ask.t.th + ' ที่สั่งคือเท่าใด', 'What was the ' + ask.t.en.toLowerCase() + '?') + '</p>', opts: () => o, a: o.indexOf(ask.v), ex: () => L('คำสั่งเต็ม: ', 'Full message: ') + its.map((x) => L(x.t.th, x.t.en) + ' ' + x.v).join(' · ') };
   }
 
-  const GEN = { series: genSeries, math: genMath, rotation: genRotation, jigsaw: genJigsaw, attitude: genAttitude, memory: genMemory };
+  /* ================= More formats, from reviews of real Thai exams and the common international batteries ================= */
+  const svg = (w, h, cls, inner) => '<svg class="' + cls + '" viewBox="0 0 ' + w + ' ' + h + '" aria-hidden="true">' + inner + '</svg>';
+  const ask = (th, en) => '<p class="apt-ask">' + L(th, en) + '</p>';
+  const fig = (s) => '<div class="apt-fig">' + s + '</div>';
+
+  /* ---------- 9. Scanning: pairs that add up / two lines that differ ---------- */
+  function genScan(i) {
+    if (i % 5 === 4) {                           // compare two lines
+      const SIM = { O: '0', 0: 'O', 1: 'I', I: '1', S: '5', 5: 'S', B: '8', 8: 'B', Z: '2', 2: 'Z', D: 'O', C: 'G', G: 'C', U: 'V', V: 'U', E: 'F', F: 'E', M: 'N', N: 'M', P: 'R', R: 'P' };
+      const n = rnd(20, 24), a = Array.from({ length: n }, () => pick(Object.keys(SIM))), b = a.slice(), k = rnd(0, 6), at = shuffle(a.map((_, j) => j)).slice(0, k).sort((x, y) => x - y);
+      at.forEach((j) => { b[j] = SIM[a[j]]; });
+      const o = numOptions(k, () => k + pick([-3, -2, -1, 1, 2, 3]));
+      return { q: () => '<pre class="apt-two">' + a.join('') + '\n' + b.join('') + '</pre>' + ask('สองบรรทัดนี้ต่างกันกี่ตำแหน่ง', 'In how many places do the two lines differ?'), opts: () => o.opts.map(String), a: o.a, ans: k, lines: [a, b],
+        ex: () => k ? L('ต่างกันที่ตำแหน่ง ', 'They differ at place ') + at.map((j) => (j + 1) + ' (' + a[j] + '/' + b[j] + ')').join(', ') : L('เหมือนกันทุกตัว', 'They are the same') };
+    }
+    const sum = i < 6 ? 10 : i < 15 ? 9 : 7;
+    let d, hit;
+    do {
+      d = [rnd(1, 9)]; while (d.length < 18) { const w = sum - d[d.length - 1]; d.push(Math.random() < 0.28 && w >= 0 && w <= 9 ? w : rnd(1, 9)); }
+      hit = []; for (let j = 0; j < 17; j++) if (d[j] + d[j + 1] === sum) hit.push(d[j] + '+' + d[j + 1]);
+    } while (hit.length < 2 || hit.length > 8);
+    const o = numOptions(hit.length, () => hit.length + pick([-3, -2, -1, 1, 2, 3]));
+    return { q: () => '<div class="apt-digits">' + d.join('') + '</div>' + ask('มีเลขสองตัวที่ติดกันแล้วรวมได้ ' + sum + ' กี่คู่', 'How many neighbouring pairs add up to ' + sum + '?'), opts: () => o.opts.map(String), a: o.a, digits: d, sum, ans: hit.length,
+      ex: () => hit.length + L(' คู่: ', ' pairs: ') + hit.join(', ') + L(' (เลขตัวเดียวกันใช้ได้ทั้งคู่ซ้ายและคู่ขวา)', ' (one digit may belong to the pair on its left and on its right)') };
+  }
+
+  /* ---------- Line figures on a dot lattice; seg = 'x,y,x,y' with the smaller point first ---------- */
+  const sg = (a, b, c, d) => a < c || (a === c && b < d) ? [a, b, c, d].join() : [c, d, a, b].join();
+  const mapSeg = (l, f) => l.map((s) => { const v = s.split(',').map(Number), p = f(v[0], v[1]), q = f(v[2], v[3]); return sg(p[0], p[1], q[0], q[1]); }).sort();
+  const segRots = (l, m) => { const o = []; for (let k = 0; k < 4; k++) { o.push(l.slice().sort().join(' ')); l = mapSeg(l, (x, y) => [m - y, x]); } return o; };
+  const segFlip = (l, m) => mapSeg(l, (x, y) => [m - x, y]);
+  function walk(n, m) {                          // n joined segments on an (m+1) x (m+1) lattice
+    for (;;) {
+      const s = new Set(), pts = [[rnd(0, m), rnd(0, m)]];
+      for (let g = 0; g < 60 && s.size < n; g++) { const p = pick(pts), q = [p[0] + rnd(-1, 1), p[1] + rnd(-1, 1)]; if ((q[0] === p[0] && q[1] === p[1]) || q.some((v) => v < 0 || v > m)) continue; s.add(sg(p[0], p[1], q[0], q[1])); pts.push(q); }
+      const l = [...s].sort(), xs = l.join().split(',').map(Number), X = xs.filter((_, i) => i % 2 === 0), Y = xs.filter((_, i) => i % 2);
+      if (l.length === n && Math.min(...X) === 0 && Math.max(...X) === m && Math.min(...Y) === 0 && Math.max(...Y) === m) return l;
+    }
+  }
+  function chiral() { for (;;) { const l = walk(rnd(4, 5), 2), r = segRots(l, 2); if (new Set(r).size === 4 && !r.includes(segFlip(l, 2).join(' '))) return l; } }
+  const segPath = (l, k, o) => 'M' + l.map((s) => { const v = s.split(',').map((x) => +x * k + o); return v[0] + ' ' + v[1] + 'L' + v[2] + ' ' + v[3]; }).join('M');
+  const glyph = (l, rot, extra) => svg(80, 80, 'apt-gl', '<g transform="rotate(' + (rot || 0) + ' 40 40)"><path class="af-ln" d="' + segPath(l, 22, 18) + '"/>' + (extra || '') + '</g>');
+
+  /* ---------- 10. Picture reasoning: 3 x 3 matrix, odd one out, A is to B ---------- */
+  const SH = [(f) => '<circle class="af-' + f + '" r="9"/>', (f) => '<rect class="af-' + f + '" x="-8" y="-8" width="16" height="16"/>', (f) => '<path class="af-' + f + '" d="M0-10L10 8H-10Z"/>', (f) => '<path class="af-' + f + '" d="M0-11L9 0L0 11L-9 0Z"/>'];
+  const mcell = (s, n, f) => { const P = [[[0, 0]], [[-13, 0], [13, 0]], [[-13, 11], [13, 11], [0, -13]]][n - 1]; return P.map((p) => '<g transform="translate(' + p[0] + ' ' + p[1] + ')">' + SH[s](f) + '</g>').join(''); };
+  const picOpt = (s, n, f) => svg(70, 70, 'apt-gl', '<g transform="translate(35 35)">' + mcell(s, n, f) + '</g>');
+  const FL = ['no', 'mid', 'full'];
+  function genFigure(i) {
+    const t = i % 4;
+    if (t < 2) {
+      const sh = shuffle([0, 1, 2, 3]).slice(0, 3), ns = shuffle([1, 2, 3]), fs = shuffle([0, 1, 2]), k = pick([1, 2]), byRow = Math.random() < 0.5;
+      const at = (r, c) => [sh[(c + k * r) % 3], ns[byRow ? r : (c + (3 - k) * r) % 3], fs[byRow ? c : r]], A = at(2, 2);
+      const o = shuffle([A, [sh.find((x) => x !== A[0]), A[1], A[2]], [A[0], A[1] % 3 + 1, A[2]], [A[0], A[1], (A[2] + 1) % 3]]);
+      let g = ''; for (let r = 0; r < 3; r++) for (let c = 0; c < 3; c++) { const v = at(r, c); g += '<g transform="translate(' + (32 + c * 60) + ' ' + (32 + r * 60) + ')"><rect class="af-box" x="-30" y="-30" width="60" height="60"/>' + (r === 2 && c === 2 ? '<text y="8">?</text>' : mcell(v[0], v[1], FL[v[2]])) + '</g>'; }
+      return { q: () => fig(svg(184, 184, 'apt-mx', g)) + ask('ช่องสุดท้ายควรเป็นภาพใด', 'Which picture goes in the last box?'), opts: () => o.map((v) => picOpt(v[0], v[1], FL[v[2]])), a: o.indexOf(A), grid: true,
+        ex: () => L('ดูทีละอย่าง: รูปทรงครบสามแบบในทุกแถวและทุกหลัก ', 'Check one thing at a time: every row and column has all three shapes; ') + (byRow ? L('จำนวนเท่ากันทั้งแถว และการระบายเหมือนกันทั้งหลัก', 'the number is the same along a row and the shading is the same down a column') : L('จำนวนครบ 1–3 ในทุกแถว และการระบายเหมือนกันทั้งแถว', 'each row has 1, 2 and 3 of them and the shading is the same along a row')) };
+    }
+    if (t === 2) {                               // odd one out: three turned copies and one mirror image
+      const l = chiral(), f = segFlip(l, 2), rs = shuffle([0, 90, 180, 270, 45, 135, 225, 315]).slice(0, 4), a = rnd(0, 3);
+      return { q: () => ask('ภาพใดไม่เข้าพวก', 'Which one is the odd one out?'), opts: () => rs.map((r, k) => glyph(k === a ? f : l, r)), a, grid: true, segs: [l, f], ex: () => L('อีกสามภาพเป็นรูปเดียวกันที่ถูกหมุน ภาพนี้เป็นภาพกลับด้าน', 'The other three are the same figure turned. This one is a mirror image') };
+    }
+    const T = [[(l) => mapSeg(l, (x, y) => [2 - y, x]), 'หมุนตามเข็ม 90°', 'turn 90° clockwise'], [(l) => mapSeg(l, (x, y) => [y, 2 - x]), 'หมุนทวนเข็ม 90°', 'turn 90° anticlockwise'], [(l) => segFlip(l, 2), 'กลับซ้ายขวา', 'flip left to right'], [(l) => mapSeg(l, (x, y) => [x, 2 - y]), 'กลับบนล่าง', 'flip top to bottom']];
+    let A, C; do { A = chiral(); C = chiral(); } while (segRots(A, 2).includes(C.join(' ')));
+    const k = rnd(0, 3), o = shuffle([0, 1, 2, 3]);
+    const row = () => '<div class="apt-ana">' + glyph(A) + '<b>›</b>' + glyph(T[k][0](A)) + '<i></i>' + glyph(C) + '<b>›</b><span>?</span></div>';
+    return { q: () => row() + ask('ภาพแรกเปลี่ยนเป็นภาพที่สองอย่างไร ให้เปลี่ยนภาพที่สามแบบเดียวกัน', 'Change the third picture the way the first became the second'), opts: () => o.map((x) => glyph(T[x][0](C))), a: o.indexOf(k), grid: true, ex: () => L('กฎคือ ' + T[k][1], 'The rule: ' + T[k][2]) };
+  }
+
+  /* ---------- 11. Mirror image and paper folding ---------- */
+  function sheet(cells, w, fold) {
+    return svg(w * 20 + 8, 88, 'apt-sh', '<rect class="af-paper" x="4" y="4" width="' + w * 20 + '" height="80"/>' + cells.map((c) => '<circle class="af-dot" cx="' + (14 + c[1] * 20) + '" cy="' + (14 + c[0] * 20) + '" r="7"/>').join('') + (fold ? '<path class="af-fold" d="M' + (4 + w * 10) + ' 0V88"/>' : ''));
+  }
+  function genFold(i) {
+    if (i % 2 === 0) {
+      const l = chiral(), v = [segFlip(l, 2), l, mapSeg(l, (x, y) => [x, 2 - y]), mapSeg(l, (x, y) => [2 - x, 2 - y])], o = shuffle([0, 1, 2, 3]);
+      return { q: () => '<div class="apt-ana mir">' + glyph(l) + '<u></u><span>?</span></div>' + ask('กระจกตั้งอยู่ด้านขวาของภาพ (เส้นหนา) ภาพสะท้อนเป็นแบบใด', 'The mirror stands on the right (thick line). What is the reflection?'), opts: () => o.map((x) => glyph(v[x])), a: o.indexOf(0), grid: true, segs: v,
+        ex: () => L('กระจกตั้งข้างภาพ: ซ้ายสลับขวา บนล่างเหมือนเดิม จุดที่ใกล้กระจกยังอยู่ใกล้กระจก', 'With the mirror at the side, left and right swap; top and bottom stay. What is near the mirror stays near it') };
+    }
+    for (;;) {
+      const lf = [], rt = []; for (let r = 0; r < 4; r++) for (let c = 0; c < 2; c++) { if (Math.random() < 0.3) lf.push([r, c]); if (Math.random() < 0.3) rt.push([r, c]); }
+      if (lf.length < 2 || rt.length < 2) continue;
+      const uni = (a, b) => [...new Set(a.concat(b).map(String))].sort().map((s) => s.split(',').map(Number)), mr = rt.map((c) => [c[0], 1 - c[1]]);
+      const v = [uni(lf, mr), uni(lf, rt), uni(lf.map((c) => [c[0], 1 - c[1]]), mr), uni(lf, mr.map((c) => [3 - c[0], c[1]]))];
+      if (new Set(v.map(String)).size < 4) continue;
+      const o = shuffle([0, 1, 2, 3]), all = lf.concat(rt.map((c) => [c[0], c[1] + 2]));
+      return { q: () => fig(sheet(all, 4, true)) + ask('กระดาษใส พับครึ่งขวามาทับครึ่งซ้ายตามเส้นประ จะเห็นจุดแบบใด', 'Clear paper: fold the right half over the left along the dashed line. Which dots do you see?'), opts: () => o.map((x) => sheet(v[x], 2)), a: o.indexOf(0), grid: true, fold: [lf, rt, v[0]],
+        ex: () => L('จุดฝั่งซ้ายอยู่ที่เดิม จุดฝั่งขวากลับซ้ายขวา: จุดที่ชิดเส้นพับยังชิดเส้นพับ แล้วรวมกัน', 'The left dots stay. The right dots flip: a dot next to the fold stays next to it. Then put both together') };
+    }
+  }
+
+  /* ---------- 12. Cubes: net, rolling die, counting blocks, side view ---------- */
+  const NETS = ['.#..,####,.#..', '#...,####,...#', '.#..,####,#...', '##..,.###,.#..', '#...,####,..#.', '##..,.##.,..##', '#...,####,#...', '.##.,##..,.#..,.#..'].map((s) => { const o = []; s.split(',').forEach((r, y) => [...r].forEach((c, x) => { if (c === '#') o.push([y, x]); })); return o; });
+  const neg = (v) => v.map((x) => -x || 0);
+  function foldNet(cells) {                      // -> outward normal of each square after folding
+    const out = {}, has = new Set(cells.map(ck)), st = [[cells[0], [0, 0, 1], [1, 0, 0], [0, -1, 0]]];
+    while (st.length) {
+      const [c, n, r, d] = st.pop(); if (out[ck(c)]) continue; out[ck(c)] = n;
+      [[[c[0], c[1] + 1], r, neg(n), d], [[c[0], c[1] - 1], neg(r), n, d], [[c[0] + 1, c[1]], d, r, neg(n)], [[c[0] - 1, c[1]], neg(d), r, n]].forEach((x) => { if (has.has(ck(x[0]))) st.push(x); });
+    }
+    return cells.map((c) => out[ck(c)]);
+  }
+  const netSvg = (cells, lab) => { const w = Math.max(...cells.map((c) => c[1])) + 1, h = Math.max(...cells.map((c) => c[0])) + 1; return svg(w * 34 + 4, h * 34 + 4, 'apt-net', cells.map((c, i) => '<g transform="translate(' + (c[1] * 34 + 2) + ' ' + (c[0] * 34 + 2) + ')"><rect class="af-face" width="34" height="34"/><text x="17" y="24">' + lab[i] + '</text></g>').join('')); };
+  const dieSvg = (t, f, r) => svg(120, 124, 'apt-die', '<path class="af-face" d="M60 6L110 34L60 62L10 34Z"/><path class="af-face s2" d="M10 34L60 62V118L10 90Z"/><path class="af-face s3" d="M110 34L60 62V118L110 90Z"/><text x="60" y="43">' + t + '</text><text x="35" y="86">' + f + '</text><text x="85" y="86">' + r + '</text>');
+  // iso drawing of towers h[row][col]; row 2 is the front (left face), column 2 the right side. Returns null if any tower top is fully hidden
+  function towers(h) {
+    const cubes = []; h.forEach((row, r) => row.forEach((n, c) => { for (let z = 0; z < n; z++) cubes.push([r, c, z]); }));
+    cubes.sort((a, b) => a[0] + a[1] + a[2] - b[0] - b[1] - b[2]);
+    const P = (r, c, z) => [100 + (c - r) * 22, 78 + (r + c) * 12.7 - z * 25.4], pt = (a) => a.map((p) => p[0].toFixed(1) + ' ' + p[1].toFixed(1)).join('L');
+    let s = '';
+    cubes.forEach(([r, c, z]) => {
+      const f = [[P(r, c, z + 1), P(r, c + 1, z + 1), P(r + 1, c + 1, z + 1), P(r + 1, c, z + 1)], [P(r + 1, c, z + 1), P(r + 1, c + 1, z + 1), P(r + 1, c + 1, z), P(r + 1, c, z)], [P(r, c + 1, z + 1), P(r + 1, c + 1, z + 1), P(r + 1, c + 1, z), P(r, c + 1, z)]];
+      f.forEach((q, k) => { s += '<path class="af-face' + ['', ' s2', ' s3'][k] + '" d="M' + pt(q) + 'Z"/>'; });
+    });
+    // a tower top (or part of it) must be visible: test its two halves against every nearer cube
+    const vis = (r, c) => { const z = h[r][c]; if (!z) return false; const at = (a, b) => (h[a] && h[a][b]) || 0;
+      const cov = (side) => { for (let k = 1; k < 4; k++) { if (at(r + k, c + k) >= z + k) return true; if (side ? at(r + k - 1, c + k) >= z + k : at(r + k, c + k - 1) >= z + k) return true; } return false; };
+      return !cov(0) || !cov(1); };
+    if (!h.every((row, r) => row.every((n, c) => vis(r, c)))) return null;
+    return svg(200, 160, 'apt-tw', s);
+  }
+  const bars = (v) => svg(68, 68, 'apt-gl', v.map((n, i) => Array.from({ length: n }, (_, k) => '<rect class="af-face" x="' + (4 + i * 20) + '" y="' + (44 - k * 20) + '" width="20" height="20"/>').join('')).join(''));
+  function genCube(i) {
+    const t = i % 4;
+    if (t === 0) {
+      const net = pick(NETS), lab = shuffle(['A', 'B', 'C', 'D', 'E', 'F']), n = foldNet(net), k = rnd(0, 5), op = n.findIndex((v) => String(v) === String(neg(n[k])));
+      const o = shuffle([op].concat(shuffle([0, 1, 2, 3, 4, 5].filter((x) => x !== k && x !== op)).slice(0, 3)));
+      return { q: () => fig(netSvg(net, lab)) + ask('พับเป็นกล่องแล้ว หน้าใดอยู่ตรงข้ามกับ ' + lab[k], 'Fold it into a box. Which face is opposite ' + lab[k] + '?'), opts: () => o.map((x) => lab[x]), a: o.indexOf(op), net, normals: n, ex: () => lab[k] + L(' ตรงข้ามกับ ', ' is opposite ') + lab[op] + L(' — ในแถวตรง หน้าที่เว้นหนึ่งช่องจะอยู่ตรงข้ามกันเสมอ', '. In a straight row, faces with one square between them are always opposite') };
+    }
+    if (t === 1) {
+      let s; const all = [1, 2, 3, 4, 5, 6]; do { s = shuffle(all.slice()).slice(0, 3); } while (s[0] + s[1] === 7 || s[1] + s[2] === 7 || s[0] + s[2] === 7);
+      let [T, F, R] = s; const steps = Array.from({ length: i < 8 ? 2 : 3 }, () => rnd(0, 3)), N = [['ขวา', 'right'], ['ซ้าย', 'left'], ['ไปข้างหลัง', 'away from you'], ['เข้าหาตัว', 'towards you']];
+      steps.forEach((d) => { const B = 7 - T; if (d === 0) { [T, R] = [7 - R, T]; } else if (d === 1) { [T, R] = [R, B]; } else if (d === 2) { [T, F] = [F, B]; } else { [T, F] = [7 - F, T]; } });
+      const o = shuffle([T].concat(shuffle(all.filter((x) => x !== T)).slice(0, 3)));
+      return { q: () => fig(dieSvg(s[0], s[1], s[2])) + '<p class="apt-ask">' + L('ลูกเต๋านี้หน้าตรงข้ามรวมกันได้ 7 กลิ้ง ', 'Opposite faces add up to 7. Roll it ') + '<b>' + steps.map((d) => L(N[d][0], N[d][1])).join(' › ') + '</b>' + L(' หน้าบนเป็นเลขใด (ด้านซ้ายของภาพคือด้านที่หันเข้าหาตัว)', '. Which number is on top? (The left face in the picture is the one facing you)') + '</p>', opts: () => o.map(String), a: o.indexOf(T),
+        ex: () => L('ไล่ทีละครั้ง: กลิ้งขวา หน้าซ้ายขึ้นมาอยู่บน · กลิ้งไปข้างหลัง หน้าที่หันเข้าหาตัวขึ้นมาอยู่บน · ได้เลข ', 'One roll at a time: rolling right brings the left face up; rolling away brings the face towards you up. Answer: ') + T };
+    }
+    let h, pic; do { h = [0, 1, 2].map(() => [0, 1, 2].map(() => rnd(1, 3))); pic = towers(h); } while (!pic);
+    if (t === 2) {
+      const n = h.flat().reduce((a, b) => a + b, 0), o = numOptions(n, () => n + pick([-3, -2, -1, 1, 2, 3]));
+      return { q: () => fig(pic) + ask('มีลูกบาศก์ทั้งหมดกี่ลูก (ฐาน 3 × 3 ไม่มีช่องโหว่ข้างใน)', 'How many cubes are there? (3 × 3 base, no gaps inside)'), opts: () => o.opts.map(String), a: o.a, h, ans: n, ex: () => L('นับทีละแถวจากหลังมาหน้า: ', 'Row by row from the back: ') + h.map((r) => '(' + r.join('+') + ')').join(' + ') + ' = ' + n };
+    }
+    const fr = [0, 1, 2].map((c) => Math.max(h[0][c], h[1][c], h[2][c])), cand = []; for (let a = 1; a < 4; a++) for (let b = 1; b < 4; b++) for (let c = 1; c < 4; c++) if (String([a, b, c]) !== String(fr)) cand.push([a, b, c]);
+    const near = cand.filter((v) => v.reduce((s, x, k) => s + Math.abs(x - fr[k]), 0) <= 2), o = shuffle([fr].concat(shuffle(near).slice(0, 3)));
+    return { q: () => fig(pic) + ask('มองตรงจากด้านซ้ายล่างของภาพ (ด้านสีกลาง) จะเห็นรูปใด', 'Look straight at the lower-left side (the mid-tone faces). What do you see?'), opts: () => o.map(bars), a: o.indexOf(fr), grid: true, h, ex: () => L('แต่ละหลักเห็นแค่กองที่สูงที่สุดในแนวนั้น จากซ้ายไปขวา: ', 'In each line you only see the tallest tower. Left to right: ') + fr.join(', ') };
+  }
+
+  /* ---------- 13. Hidden figure ---------- */
+  const ALLSEG = (() => { const s = new Set(); for (let x = 0; x < 4; x++) for (let y = 0; y < 4; y++) [[1, 0], [0, 1], [1, 1], [1, -1]].forEach((d) => { const X = x + d[0], Y = y + d[1]; if (X < 4 && Y < 4 && Y >= 0) s.add(sg(x, y, X, Y)); }); return [...s]; })();
+  const shift = (l, dx, dy) => mapSeg(l, (x, y) => [x + dx, y + dy]);
+  const hides = (big, l) => { const B = new Set(big); return [0, 1].some((dx) => [0, 1].some((dy) => shift(l, dx, dy).every((s) => B.has(s)))); };
+  function genHidden() {
+    const l = walk(5, 2), mk = (yes) => { for (;;) { const base = shift(l, rnd(0, 1), rnd(0, 1)), drop = pick(base), s = new Set(yes ? base : base.filter((x) => x !== drop)); shuffle(ALLSEG.slice()).forEach((x) => { if (s.size < 17 && (yes || x !== drop)) s.add(x); }); const b = [...s]; if (hides(b, l) === yes) return b; } };
+    const a = rnd(0, 3), o = [0, 1, 2, 3].map((k) => mk(k === a)), at = [[0, 0], [1, 0], [0, 1], [1, 1]].find((d) => shift(l, d[0], d[1]).every((s) => o[a].includes(s)));
+    const pic = (b, hi) => svg(80, 80, 'apt-gl', '<path class="af-thin" d="' + segPath(b, 22, 7) + '"/>' + (hi ? '<path class="af-hi" d="' + segPath(hi, 22, 7) + '"/>' : ''));
+    return { q: () => fig(glyph(l)) + ask('รูปนี้ซ่อนอยู่ในภาพใด (ขนาดและทิศเท่าเดิม ไม่หมุน)', 'Which picture hides this figure? (Same size, not turned)'), opts: () => o.map((b) => pic(b)), a, grid: true, hid: [l, o], ex: () => '<span class="apt-mini">' + pic(o[a], shift(l, at[0], at[1])) + '</span> ' + L('รูปที่ซ่อนอยู่คือเส้นหนา', 'The hidden figure is the thick line') };
+  }
+
+  /* ---------- 14. Logic gates ---------- */
+  const OPS = { AND: (a, b) => a & b, OR: (a, b) => a | b, NAND: (a, b) => 1 - (a & b), NOR: (a, b) => 1 - (a | b), XOR: (a, b) => a ^ b };
+  const gateSvg = (g) => svg(300, 150, 'apt-gt', ['A', 'B', 'C', 'D'].map((n, i) => '<text x="12" y="' + (25 + i * 34) + '">' + n + '</text><path class="af-w" d="M22 ' + (20 + i * 34) + 'H70"/>').join('') + '<path class="af-w" d="M130 37H155V62H175M130 105H155V80H175M235 71H266"/>' +
+    [[70, 17, g[0]], [70, 85, g[1]], [175, 51, g[2]]].map((b) => '<rect class="af-face" x="' + b[0] + '" y="' + b[1] + '" width="60" height="40" rx="8"/><text x="' + (b[0] + 30) + '" y="' + (b[1] + 26) + '">' + b[2] + '</text>').join('') + '<circle class="af-lamp" cx="280" cy="71" r="13"/>');
+  function genGates(i) {
+    for (;;) {
+      const K = Object.keys(OPS), pool = i < 4 ? K.slice(0, 2) : i < 8 ? K.slice(0, 4) : K, g = [pick(pool), pick(pool), pick(pool)], on = [], off = [];
+      for (let v = 0; v < 16; v++) { const b = [v >> 3 & 1, v >> 2 & 1, v >> 1 & 1, v & 1]; (OPS[g[2]](OPS[g[0]](b[0], b[1]), OPS[g[1]](b[2], b[3])) ? on : off).push(b); }
+      if (!on.length || off.length < 3) continue;
+      const A = pick(on), o = shuffle([A].concat(shuffle(off).slice(0, 3))), x = OPS[g[0]](A[0], A[1]), y = OPS[g[1]](A[2], A[3]);
+      return { q: () => fig(gateSvg(g)) + ask('อินพุตชุดใดทำให้ไฟติด (ได้ 1)', 'Which inputs light the lamp (output 1)?'), opts: () => o.map((b) => 'A = ' + b[0] + '   B = ' + b[1] + '   C = ' + b[2] + '   D = ' + b[3]), a: o.indexOf(A), gates: g, combos: o,
+        ex: () => A[0] + ' ' + g[0] + ' ' + A[1] + ' = ' + x + ' · ' + A[2] + ' ' + g[1] + ' ' + A[3] + ' = ' + y + ' · ' + x + ' ' + g[2] + ' ' + y + ' = 1' };
+    }
+  }
+
+  /* ---------- 15. Mechanical reasoning ---------- */
+  const cw = (d) => d ? L('ตามเข็มนาฬิกา', 'clockwise') : L('ทวนเข็มนาฬิกา', 'anticlockwise');
+  const spin = (x, y, r) => '<path class="af-ar" d="M' + (x - r) + ' ' + y + 'A' + r + ' ' + r + ' 0 0 1 ' + x + ' ' + (y - r) + 'l-5 -4m5 4l-5 5"/>';
+  const gear = (x, r, t) => '<circle class="af-teeth" cx="' + x + '" cy="60" r="' + (r - 2) + '" stroke-dasharray="' + (Math.PI * (r - 2) / t).toFixed(3) + '"/><circle class="af-face" cx="' + x + '" cy="60" r="' + (r - 5) + '"/><text x="' + x + '" y="66">' + t + '</text>';
+  function genMech(i) {
+    const t = i % 5;
+    if (t < 2) {                                 // gears / belt: direction and speed of the last wheel
+      const S = pick([[10, 20], [20, 10], [10, 30], [30, 10], [20, 40], [40, 20], [40, 10], [10, 40]]), rpm = pick([60, 120, 180, 240]), out = rpm * S[0] / S[1], bad = rpm * S[1] / S[0];
+      let pic, same, qt;
+      if (t === 0) {
+        const T = i % 2 ? [S[0], S[1]] : [S[0], pick([10, 20, 30]), S[1]]; same = T.length % 2 === 1;
+        const R = T.map((v) => 14 + v * 0.55); let x = 6, s = ''; T.forEach((v, k) => { x += R[k]; s += gear(x, R[k], v) + (k ? '' : spin(x, 60, R[k] + 7)); x += R[k] - 4; });
+        pic = svg(x + 14, 116, 'apt-mc', '<g transform="translate(6 0)">' + s + '</g>');
+        qt = () => L('ตัวเลขคือจำนวนฟัน เฟืองซ้ายสุดหมุนตามเข็ม ' + rpm + ' รอบ/นาที เฟืองขวาสุดหมุนอย่างไร', 'The numbers are teeth. The left gear turns clockwise at ' + rpm + ' rpm. How does the right gear turn?');
+      } else {
+        same = Math.random() < 0.5; const R = S.map((v) => 12 + v * 0.7), X = [48, 190], y1 = 60 - R[0], y2 = 60 - R[1], z1 = 60 + R[0], z2 = 60 + R[1];
+        pic = svg(240, 120, 'apt-mc', '<path class="af-w" d="M' + X[0] + ' ' + y1 + 'L' + X[1] + ' ' + (same ? y2 : z2) + 'M' + X[0] + ' ' + z1 + 'L' + X[1] + ' ' + (same ? z2 : y2) + '"/>' + X.map((x, k) => '<circle class="af-face" cx="' + x + '" cy="60" r="' + R[k] + '"/><text x="' + x + '" y="66">' + S[k] + '</text>').join('') + spin(X[0], 60, R[0] + 7));
+        qt = () => L('ตัวเลขคือเส้นผ่านศูนย์กลาง (ซม.) ล้อซ้ายหมุนตามเข็ม ' + rpm + ' รอบ/นาที ล้อขวาหมุนอย่างไร', 'The numbers are diameters (cm). The left wheel turns clockwise at ' + rpm + ' rpm. How does the right wheel turn?');
+      }
+      const A = [same, out], o = shuffle([A, [!same, out], [same, bad], [!same, bad]]);
+      return { q: () => fig(pic) + '<p class="apt-ask">' + qt() + '</p>', opts: () => o.map((v) => cw(v[0]) + ' ' + nf(v[1]) + L(' รอบ/นาที', ' rpm')), a: o.indexOf(A), ans: out,
+        ex: () => (t ? (same ? L('สายพานไม่ไขว้: หมุนทางเดียวกัน', 'Open belt: same direction') : L('สายพานไขว้: หมุนสวนกัน', 'Crossed belt: opposite direction')) : L('เฟืองที่ขบกันหมุนสวนกันทีละตัว', 'Meshing gears turn opposite ways, one after another')) + ' · ' + rpm + ' × ' + S[0] + ' ÷ ' + S[1] + ' = ' + out + L(' รอบ/นาที', ' rpm') };
+    }
+    let pic, q, ans, unit, ex;
+    if (t === 2) {
+      let w, a, b; do { w = 5 * rnd(2, 12); a = rnd(2, 6); b = rnd(2, 6); ans = w * a / b; } while (ans % 1 || a === b); unit = ' kg';
+      pic = svg(260, 110, 'apt-mc', '<path class="af-w" d="M' + (130 - a * 18) + ' 60H' + (130 + b * 18) + '"/><path class="af-face" d="M130 62L142 98H118Z"/><rect class="af-face" x="' + (113 - a * 18) + '" y="26" width="34" height="32"/><text x="' + (130 - a * 18) + '" y="48">' + w + '</text><rect class="af-face" x="' + (113 + b * 18) + '" y="26" width="34" height="32"/><text x="' + (130 + b * 18) + '" y="48">?</text><text x="' + (130 - Math.max(32, a * 9)) + '" y="80">' + a + ' m</text><text x="' + (130 + Math.max(32, b * 9)) + '" y="80">' + b + ' m</text>');
+      q = () => L('คานสมดุล น้ำหนักด้านขวาเท่าใด', 'The beam balances. What is the weight on the right?'); ex = () => L('น้ำหนัก × ระยะ ต้องเท่ากันสองข้าง: ', 'Weight × distance must match: ') + w + ' × ' + a + ' ÷ ' + b + ' = ' + ans + ' kg';
+    } else if (t === 3) {
+      const n = rnd(2, 5); ans = 10 * rnd(2, 12); const w = ans * n; unit = ' kg';
+      pic = svg(200, 150, 'apt-mc', '<path class="af-w" d="M20 10H180"/><rect class="af-face" x="50" y="18" width="80" height="18" rx="9"/><rect class="af-face" x="50" y="84" width="80" height="18" rx="9"/><path class="af-thin" d="' + Array.from({ length: n }, (_, k) => 'M' + (60 + k * 60 / (n - 1)) + ' 36V84').join('') + 'M130 27Q152 27 152 48V104m-5 -8l5 8l5 -8M90 102V112"/><rect class="af-face" x="62" y="112" width="56" height="30"/><text x="90" y="133">' + w + '</text><text x="172" y="100">?</text>');
+      q = () => L('ยกน้ำหนัก ' + w + ' kg ให้นิ่ง ต้องดึงเชือกด้วยแรงเท่ากับกี่ kg (รอกเบาและลื่น)', 'To hold ' + w + ' kg, how hard must you pull, in kg? (Light pulleys, no friction)'); ex = () => L('มีเชือกช่วยรับน้ำหนัก ' + n + ' เส้น: ', n + ' ropes carry the load: ') + w + ' ÷ ' + n + ' = ' + ans + ' kg';
+    } else {
+      const a = pick([2, 4, 5]), k = pick([3, 4, 5, 10]), f = 10 * rnd(1, 9); ans = f * k; unit = ' N';
+      pic = svg(240, 120, 'apt-mc', '<path class="af-liq" d="M30 50V104H210V50H140V84H60V50Z"/><path class="af-w" d="M30 26V104H210V26M60 26V84H140V26"/><rect class="af-face" x="31" y="42" width="28" height="9"/><rect class="af-face" x="141" y="42" width="68" height="9"/><path class="af-thin" d="M45 12V38m-5 -7l5 7l5 -7M175 38V12m-5 7l5 -7l5 7"/><text x="72" y="22">' + f + ' N</text><text x="196" y="22">?</text><text x="45" y="76" class="sm">' + a + '</text><text x="175" y="76" class="sm">' + a * k + ' cm²</text>');
+      q = () => L('กดลูกสูบเล็กด้วยแรง ' + f + ' N ลูกสูบใหญ่ยกได้กี่ N', 'Push the small piston with ' + f + ' N. How many N lift the large one?'); ex = () => L('ความดันเท่ากัน แรงมากขึ้นตามพื้นที่: ', 'Same pressure, so force grows with area: ') + f + ' × ' + a * k + ' ÷ ' + a + ' = ' + ans + ' N';
+    }
+    const o = numOptions(ans, () => Math.round(pick([ans * 2, ans / 2, ans * 1.5, ans + 5, ans - 5, ans + 10, ans - 10])));
+    return { q: () => fig(pic) + '<p class="apt-ask">' + q() + '</p>', opts: () => o.opts.map((v) => nf(v) + unit), a: o.a, ans, ex };
+  }
+
+  /* ---------- 16. Radio compass (RBI): heading + relative bearing ---------- */
+  const pad3 = (d) => String((d + 359) % 360 + 1).padStart(3, '0') + '°';
+  const rbiSvg = (rb) => svg(150, 150, 'apt-rb', '<circle class="ap-ring" cx="75" cy="75" r="70"/>' + Array.from({ length: 12 }, (_, k) => '<path class="af-w" transform="rotate(' + k * 30 + ' 75 75)" d="M75 7V' + (k % 3 ? 14 : 19) + '"/>').join('') + [['0', 75, 33], ['9', 123, 80], ['18', 75, 128], ['27', 28, 80]].map((v) => '<text x="' + v[1] + '" y="' + v[2] + '">' + v[0] + '</text>').join('') +
+    '<path class="af-ac" d="M75 62V90M61 74H89M69 88H81"/><g transform="rotate(' + rb + ' 75 75)"><path class="af-nd" d="M75 128V26M66 40L75 24L84 40"/></g>');
+  function genNav(i) {
+    const pos = i % 2 === 1, st = pos ? 45 : 10, h = rnd(1, 360 / st) * st, rb = rnd(1, 360 / st - 1) * st, qdm = (h + rb) % 360;
+    const sum = () => 'HDG ' + pad3(h) + ' + RB ' + pad3(rb) + ' = ' + (h + rb > 360 ? (h + rb) + ' − 360 = ' : '') + pad3(qdm);
+    const top = () => '<div class="apt-nav"><div><small>HEADING</small><b>' + pad3(h) + '</b></div>' + rbiSvg(rb) + '</div>';
+    if (!pos) { const o = numOptions(qdm || 360, () => ((pick([qdm + 180, h - rb + 720, rb, qdm + 20, qdm - 20, qdm + 90]) + 359) % 360) + 1); return { q: () => top() + ask('ต้องบินทิศใดเพื่อเข้าหาสถานี (ไม่มีลม)', 'Which heading takes you to the station? (No wind)'), opts: () => o.opts.map(pad3), a: o.a, ans: qdm || 360, nav: [h, rb], ex: sum }; }
+    const D = [['เหนือ N', 'north'], ['ตะวันออกเฉียงเหนือ NE', 'north-east'], ['ตะวันออก E', 'east'], ['ตะวันออกเฉียงใต้ SE', 'south-east'], ['ใต้ S', 'south'], ['ตะวันตกเฉียงใต้ SW', 'south-west'], ['ตะวันตก W', 'west'], ['ตะวันตกเฉียงเหนือ NW', 'north-west']], a = (qdm / 45 + 4) % 8;
+    const o = shuffle([a, (a + 4) % 8].concat(shuffle([1, 2, 3, 5, 6, 7].map((k) => (a + k) % 8)).slice(0, 2)));
+    return { q: () => top() + ask('เครื่องบินอยู่ทางทิศใดของสถานี', 'Where is the aircraft, seen from the station?'), opts: () => o.map((k) => L(D[k][0], D[k][1])), a: o.indexOf(a), nav: [h, rb], ex: () => sum() + L(' คือทิศไปหาสถานี เราจึงอยู่ฝั่งตรงข้าม: ', ' leads to the station, so we are on the opposite side: ') + L(D[a][0], D[a][1]) };
+  }
+
+  /* ---------- 17. Word table memory: one 5 x 5 table, a counting task in between, then 20 boxes to recall ---------- */
+  const WORDS = 'BANK BELT BIRD BLUE BOAT BOOK CAKE CARD CELL CODE COLD CORN DESK DOOR DUST FACE FARM FIRE FISH FLAG FOOT GATE GOLD HAND HEAD HILL HOLD HOME HORN IRON JUMP KING LAKE LAMP LEAF LINE MILK MOON NECK NINE NOON PARK RAIN RING ROAD ROCK ROOF ROPE SALT SHIP SNOW STAR TREE WALL WIND WOOD'.split(' ');
+  function batchGrid() {
+    const w = shuffle(WORDS.slice()).slice(0, 20), at = shuffle(Array.from({ length: 25 }, (_, k) => k)), cell = {}; w.forEach((x, k) => { cell[at[k]] = x; });
+    const tab = (f) => '<div class="apt-tab">' + Array.from({ length: 25 }, (_, k) => f(k)).join('') + '</div>', full = () => tab((k) => '<i' + (cell[k] ? '' : ' class="off"') + '>' + (cell[k] || '') + '</i>');
+    const [R, C] = pick([[2, 3], [3, 3], [2, 4], [3, 4]]); let sq = 0; for (let k = 0; k < R; k++) sq += (R - k) * (C - k);
+    const o = numOptions(sq, () => sq + pick([-4, -3, -2, -1, 1, 2, 3, 4]));
+    let g = ''; for (let r = 0; r < R; r++) for (let c = 0; c < C; c++) g += '<rect class="af-box" x="' + (3 + c * 32) + '" y="' + (3 + r * 32) + '" width="32" height="32"/>';
+    const out = [{ memo: full, memoSecs: 120, q: () => fig(svg(C * 32 + 6, R * 32 + 6, 'apt-sq', g)) + ask('คั่นความจำ: มีสี่เหลี่ยมจัตุรัสทุกขนาดรวมกี่รูป', 'A break for your memory: how many squares of any size?'), opts: () => o.opts.map(String), a: o.a, ans: sq, ex: () => Array.from({ length: R }, (_, k) => (R - k) * (C - k)).join(' + ') + ' = ' + sq }];
+    shuffle(Object.keys(cell).map(Number)).forEach((p) => { const op = shuffle([cell[p]].concat(shuffle(w.filter((x) => x !== cell[p])).slice(0, 3)));
+      out.push({ q: () => tab((k) => '<i class="' + (k === p ? 'ask' : cell[k] ? '' : 'off') + '">' + (k === p ? '?' : '') + '</i>') + ask('ช่องนี้คือคำใด', 'Which word was here?'), opts: () => op, a: op.indexOf(cell[p]), ex: () => L('แถว ', 'Row ') + (Math.floor(p / 5) + 1) + L(' หลัก ', ', column ') + (p % 5 + 1) + ' = ' + cell[p] }); });
+    return out;
+  }
+
+  Object.assign(TESTS, {
+    figure: { th: 'อนุกรมภาพและภาพต่างพวก', en: 'Picture reasoning', kind: 'mc', n: 20, secs: 600, sub: ['ตาราง 9 ช่อง ภาพต่างพวก และภาพคู่สัมพันธ์', '3 × 3 matrix, odd one out, and A is to B'],
+      rules: [['แยกดูทีละอย่าง: รูปทรง จำนวน การระบาย การหมุน', 'Look at one thing at a time: shape, number, shading, turning']] },
+    gates: { th: 'ลอจิกเกต', en: 'Logic gates', kind: 'mc', n: 12, secs: 360, sub: ['หาอินพุตที่ทำให้ไฟติด', 'Find the inputs that light the lamp'],
+      rules: [['AND = ต้องเป็น 1 ทั้งคู่ · OR = มี 1 อย่างน้อยหนึ่งตัว · XOR = ต่างกัน · NAND และ NOR = ผลตรงข้ามของ AND และ OR', 'AND = both 1 · OR = at least one 1 · XOR = different · NAND and NOR = the reverse of AND and OR']] },
+    scan: { th: 'สแกนตัวเลข', en: 'Scanning', kind: 'mc', n: 25, secs: 300, sub: ['นับคู่ที่รวมได้ตามกำหนด และเทียบสองบรรทัด', 'Count pairs that add up, and compare two lines'],
+      rules: [['ข้อ 1–6 รวมได้ 10 · ข้อ 7–15 รวมได้ 9 · ข้อ 16 ขึ้นไปรวมได้ 7 อ่านเงื่อนไขทุกข้อ', 'Questions 1–6: 10 · 7–15: 9 · from 16: 7. Read the target each time'], ['ทุกข้อที่ห้าเป็นการเทียบสองบรรทัด', 'Every fifth question compares two lines']] },
+    mech: { th: 'กลไกและแรง', en: 'Mechanical reasoning', kind: 'mc', n: 20, secs: 480, sub: ['เฟือง สายพาน คาน รอก และไฮดรอลิก', 'Gears, belts, levers, pulleys and hydraulics'],
+      rules: [['ไม่คิดแรงเสียดทานและน้ำหนักของกลไก', 'Ignore friction and the weight of the parts']] },
+    fold: { th: 'ภาพกระจกและพับกระดาษ', en: 'Mirror and paper folding', kind: 'mc', n: 16, secs: 360, sub: ['หาภาพสะท้อน และภาพหลังพับกระดาษใส', 'Find the reflection, and the picture after folding'],
+      rules: [['กระจกอยู่ด้านขวาของภาพเสมอ', 'The mirror is always on the right'], ['กระดาษใส จุดสองฝั่งซ้อนกันได้', 'The paper is clear, so dots from both halves show']] },
+    cube: { th: 'กล่อง ลูกเต๋า ลูกบาศก์', en: 'Boxes, dice and blocks', kind: 'mc', n: 16, secs: 480, sub: ['พับกล่อง กลิ้งลูกเต๋า นับลูกบาศก์ และมุมมอง', 'Fold a box, roll a die, count blocks, side view'],
+      rules: [['สี่แบบสลับกันไป อ่านคำถามก่อนดูภาพ', 'Four kinds take turns. Read the question first']] },
+    hidden: { th: 'รูปที่ซ่อนอยู่', en: 'Hidden figures', kind: 'mc', n: 12, secs: 360, sub: ['หารูปที่ซ่อนในเส้นจำนวนมาก', 'Find the figure hidden among many lines'],
+      rules: [['รูปที่ซ่อนมีขนาดและทิศเท่าเดิม ไม่หมุนและไม่กลับด้าน', 'The hidden figure keeps its size and direction']] },
+    nav: { th: 'เข็มวิทยุหาตำแหน่ง', en: 'Radio compass', kind: 'mc', n: 12, secs: 360, sub: ['รวมทิศหัวเครื่องกับเข็ม RBI เพื่อหาสถานี', 'Add heading and RBI needle to find the station'],
+      rules: [['ทิศไปหาสถานี = Heading + มุมเข็ม ถ้าเกิน 360 ให้ลบ 360', 'Bearing to the station = heading + needle. Over 360, take away 360'], ['เลข 0 บนหน้าปัดคือหัวเครื่อง ไม่ใช่ทิศเหนือ', '0 on the dial is the nose, not north']] },
+    grid: { th: 'จำตารางคำ 5 × 5', en: 'Word table memory', kind: 'mc', n: 21, secs: 480, sub: ['จำ 2 นาที มีงานคั่น แล้วตอบทีละช่อง', 'Two minutes to learn, a break task, then recall'],
+      rules: [['มี 20 คำใน 25 ช่อง ดูได้ 2 นาทีครั้งเดียว', '20 words in 25 boxes, shown once for 2 minutes'], ['ข้อแรกเป็นงานคั่นความจำ จากนั้นถามทีละช่องไม่เรียงลำดับ', 'The first question is a break task. Then the boxes come in mixed order'], ['ห้ามจดลงกระดาษ', 'Do not write anything down']] }
+  });
+  const CATS = [['ตรรกะ', 'Logical', 'series figure gates'], ['คำนวณและความเร็ว', 'Numbers and speed', 'math scan mech'], ['มิติสัมพันธ์', 'Spatial', 'rotation jigsaw fold cube hidden attitude nav'], ['ความจำ', 'Memory', 'memory grid'], ['มือกับตาและหลายงาน', 'Control and multitasking', 'joystick multitask']].map((c) => [c[0], c[1], c[2].split(' ')]);
+  CATS.forEach((c) => c[2].forEach((id) => { TESTS[id].cat = [c[0], c[1]]; }));
+
+  const FIGD = {};                               // shapes used in the lesson exercises, kept for checking
+  /* Lesson pictures, drawn by the same code as the tests ('fig: apt-x-…' in data/aptitude/lessons.js) */
+  (function () {
+    const F = ['1,0,1,1', '1,1,1,2', '1,0,2,0', '1,1,2,1', '0,2,1,2'].sort(), s = (w, h, a) => '<svg viewBox="0 0 ' + w + ' ' + h + '" role="img" aria-label="' + a[0] + '">' + a.slice(1).join('') + '</svg>';
+    const put = (g, x, y, w, h) => { const m = /^<svg class="([^"]*)" viewBox="0 0 ([\d.]+) ([\d.]+)"[^>]*>(.*)<\/svg>$/.exec(g), k = Math.min(w / m[2], h / m[3]); return '<g class="' + m[1] + '" transform="translate(' + (x + (w - m[2] * k) / 2) + ' ' + (y + (h - m[3] * k) / 2) + ') scale(' + k + ')">' + m[4] + '</g>'; }, tx = (x, y, t) => '<text x="' + x + '" y="' + y + '" text-anchor="middle" class="sm">' + t + '</text>';
+    Object.assign(window.MS_FIGS || {}, {
+      'apt-x-mirror': s(400, 130, ['ภาพสะท้อนและพับกระดาษ', put(glyph(F), 5, 10, 80, 80), '<path d="M95 10V90" stroke="currentColor" stroke-width="4"/>', put(glyph(segFlip(F, 2)), 105, 10, 80, 80), tx(95, 115, 'กระจก: ซ้ายสลับขวา'), put(sheet([[0, 0], [2, 1], [1, 3], [3, 2]], 4, true), 220, 6, 88, 88), put(sheet([[0, 0], [1, 0], [2, 1], [3, 1]], 2), 335, 6, 48, 88), tx(305, 115, 'พับขวาทับซ้าย')]),
+      'apt-x-cube': s(420, 170, ['กล่องคลี่ ลูกเต๋า และกองลูกบาศก์', put(netSvg(NETS[0], ['A', 'B', 'C', 'D', 'E', 'F']), 0, 20, 140, 106), tx(70, 155, 'B ตรงข้าม D'), put(dieSvg(1, 2, 3), 165, 14, 105, 110), tx(217, 155, 'หน้าตรงข้ามรวม 7'), put(towers([[3, 2, 1], [2, 1, 1], [1, 1, 1]]), 280, 8, 140, 120), tx(350, 155, 'รวม 13 ลูก')]),
+      'apt-x-gate': s(300, 150, ['ลอจิกเกตสามตัวต่อกัน', put(gateSvg(['AND', 'OR', 'XOR']), 0, 0, 300, 150)]),
+      'apt-x-mech': s(300, 134, ['เฟืองสองตัวขบกัน', '<g class="apt-mc" transform="translate(74 0)">' + gear(40, 25, 20) + spin(40, 60, 32) + gear(98, 36, 40) + '</g>', tx(150, 126, 'ฟันมากกว่า 2 เท่า: ช้าลงครึ่งหนึ่ง หมุนสวนทาง')]),
+      'apt-x-rbi': s(330, 175, ['หน้าปัด RBI เข็มชี้ 060', put(rbiSvg(60), 10, 5, 150, 150), '<text x="180" y="50">Heading 090°</text><text x="180" y="78">+ เข็ม 060°</text><path d="M180 88H300" stroke="currentColor"/><text x="180" y="110">= 150° ไปหาสถานี</text>', tx(85, 172, '0 คือหัวเครื่อง')]),
+      'apt-x-hidden': s(250, 125, ['รูปต้นแบบและรูปที่ซ่อนอยู่', put(glyph(F), 5, 5, 90, 90), put(svg(80, 80, 'apt-gl', '<path class="af-thin" d="' + segPath(ALLSEG.filter((x, i) => i % 3 !== 1 || shift(F, 1, 0).includes(x)).concat(shift(F, 1, 0)), 22, 7) + '"/><path class="af-hi" d="' + segPath(shift(F, 1, 0), 22, 7) + '"/>'), 140, 5, 90, 90), tx(50, 115, 'รูปที่หา'), tx(185, 115, 'ซ่อนอยู่ตรงเส้นหนา')]),
+      ...exercises()
+    });
+    function exercises() {
+      const T = ['ก', 'ข', 'ค', 'ง', 'จ'], lb = (x, y, t) => '<text class="jg-t" x="' + x + '" y="' + y + '">' + t + '</text>', o = {};
+      const mid = (p) => [0, 1].map((k) => (Math.min(...p.map((q) => q[k])) + Math.max(...p.map((q) => q[k]))) / 2);
+      const pg = (p, x, y, r, c, k) => { const m = mid(p); return '<path class="' + (c || 'af-face') + '" transform="translate(' + x + ' ' + y + ') rotate(' + (r || 0) + ') scale(' + (k || 1) + ') translate(' + -m[0] + ' ' + -m[1] + ')" d="M' + p.map((q) => q.join(' ')).join('L') + 'Z"/>'; };
+      const raw = (p, x, y, c) => '<path class="' + (c || 'af-face') + '" transform="translate(' + x + ' ' + y + ')" d="M' + p.map((q) => q.join(' ')).join('L') + 'Z"/>';
+      // jigsaw
+      const J = FIGD.jig = { t1: [[30, 0], [60, 20], [60, 60], [0, 60], [0, 20]], o1: [[[0, 0], [30, 0], [0, 50]], [[30, 0], [0, 20], [0, 60], [20, 60]], [[30, 0], [60, 20], [60, 50], [20, 50]], [[30, 0], [60, 20], [60, 60], [20, 60]], [[0, 0], [25, 0], [25, 40], [0, 40]]],
+        t2: [[60, 10], [60, 60], [20, 60], [35, 30]], s2: [[0, 0], [60, 0], [60, 10], [35, 30], [20, 60], [0, 60]], o2: [[[60, 60], [20, 60], [35, 30]], [[0, 0], [40, 0], [0, 20]], [[60, 10], [60, 60], [35, 30]], [[10, 0], [35, 0], [25, 20], [0, 20]]] };
+      o['apt-j1'] = s(420, 110, ['โจทย์เลือกสองชิ้น', pg(J.t1, 40, 45), '<path d="M84 10V80" stroke="currentColor"/>'].concat(J.o1.map((p, i) => pg(p, 122 + i * 64, 45, [20, 90, 200, -100, 35][i]) + lb(122 + i * 64, 102, T[i]))));
+      o['apt-j2'] = s(400, 110, ['โจทย์เติมให้เต็มสี่เหลี่ยม', raw(J.s2, 10, 15, 'af-full'), raw([[0, 0], [60, 0], [60, 60], [0, 60]], 10, 15, 'jg-hole'), '<path d="M90 10V80" stroke="currentColor"/>'].concat(J.o2.map((p, i) => pg(p, 135 + i * 70, 45, [150, 20, -70, 0][i], 'af-full') + lb(135 + i * 70, 102, T[i]))));
+      const sq = [[20, 20], [60, 20], [60, 60], [20, 60]], tl = [[20, 20], [20, 60], [0, 60]], tr = [[60, 20], [60, 60], [80, 60]], many = (l, x, y) => l.map((p) => raw(p, x, y)).join('');
+      o['apt-j3'] = s(440, 116, ['โจทย์รวมชิ้น', pg([[0, 0], [40, 0], [40, 40], [0, 40]], 28, 30), pg([[0, 0], [40, 0], [40, 20], [0, 20]], 80, 24), pg(tl, 24, 78, 90), pg(tl, 76, 74, 180), '<path d="M118 10V94" stroke="currentColor"/>',
+        many([[[20, 20], [60, 20], [60, 40], [20, 40]], [[20, 40], [60, 40], [60, 60], [20, 60]], tl, tr], 130, 20), many([sq, [[20, 0], [60, 0], [60, 20], [20, 20]], tl, tr], 236, 20), many([sq, [[20, 20], [40, 0], [60, 20]], tl, tr], 342, 20), lb(170, 104, 'ก'), lb(276, 104, 'ข'), lb(382, 104, 'ค')]);
+      const rt = [[0, 0], [20, 0], [40, 60], [0, 60]];
+      o['apt-j4'] = s(440, 110, ['โจทย์รูปพื้นฐาน', pg(rt, 28, 45), pg(rt, 80, 45, 90), '<path d="M122 10V80" stroke="currentColor"/>', pg([[12, 0], [52, 0], [64, 45], [0, 45]], 168, 45), pg([[0, 0], [60, 0], [60, 60], [0, 60]], 246, 45), pg([[18, 0], [66, 0], [48, 45], [0, 45]], 324, 45), pg([[30, 0], [60, 60], [0, 60]], 402, 45)].concat([0, 1, 2, 3].map((i) => lb(168 + i * 78, 102, T[i]))));
+      const W = [10, 8, 12, 8, 10, 12], K = J.K = [[20, 38, 12, 30, 8, 24], [20, 38, 12, 22, 8, 24], [20, 38, 12, 30, 8, 24], [24, 8, 30, 12, 38, 20]], prof = (h, w) => { const p = []; let x = 0; h.forEach((v, i) => { p.push([x, 14 + v], [x + w[i], 14 + v]); x += w[i]; }); return p; };
+      const lock = (h) => [[0, 0]].concat(prof(h, W), [[60, 0]]), key = (h, w) => prof(h, w || W).concat([[60, 66], [0, 66]]);
+      o['apt-j5'] = s(420, 110, ['โจทย์แม่กุญแจกับลูกกุญแจ', raw(lock(K[0]), 14, 14), '<path d="M94 10V84" stroke="currentColor"/>', raw(key(K[1]), 124, 14), raw(key(K[2]), 224, 14), raw(key(K[3], W.slice().reverse()), 324, 14), lb(154, 102, 'ก'), lb(254, 102, 'ข'), lb(354, 102, 'ค')]);
+      o['apt-jans'] = s(440, 110, ['เฉลยภาพต่อ', raw(J.o1[1], 14, 15), raw(J.o1[3], 14, 15, 'af-face s3'), raw(J.s2, 124, 15, 'af-full'), raw(J.o2[0], 124, 15), raw(J.o2[2], 124, 15, 'af-face s3'), raw(rt, 234, 15), raw([[20, 0], [60, 0], [60, 60], [40, 60]], 234, 15, 'af-face s3'), raw(lock(K[0]), 350, 12), raw(key(K[0]), 350, 12, 'af-face s3'), lb(44, 102, 'ข้อ 1'), lb(154, 102, 'ข้อ 2'), lb(264, 102, 'ข้อ 4'), lb(380, 102, 'ข้อ 5')]);
+      // mirror and folding
+      const G = ['0,0,0,1', '0,1,0,2', '0,0,1,0', '0,1,1,1', '1,1,2,2'].sort(), fv = (l) => mapSeg(l, (x, y) => [x, 2 - y]), row = (first, bar, l) => first + bar + '<path d="M112 14V84" stroke="currentColor" stroke-dasharray="2 5"/>' + l.map((x, i) => put(x, 122 + i * 78, 10, 72, 72) + lb(158 + i * 78, 102, T[i])).join('');
+      const side = '<path d="M92 12V84" stroke="currentColor" stroke-width="5"/>', under = '<path d="M8 90H84" stroke="currentColor" stroke-width="5"/>';
+      o['apt-m1'] = s(440, 110, ['โจทย์กระจกด้านข้าง', row(put(glyph(G), 8, 10, 76, 76), side, [G, fv(G), segFlip(G, 2), segFlip(fv(G), 2)].map((l) => glyph(l)))]);
+      o['apt-m2'] = s(440, 110, ['โจทย์กระจกด้านล่าง', row(put(glyph(F), 8, 6, 76, 76), under, [segFlip(F, 2), segFlip(fv(F), 2), F, fv(F)].map((l) => glyph(l)))]);
+      const wd = (t, sx, sy, x) => '<text transform="translate(' + x + ' 45) scale(' + sx + ' ' + sy + ')" y="9" text-anchor="middle" style="font-size:26px;font-weight:700">' + t + '</text>';
+      o['apt-m3'] = s(440, 110, ['โจทย์กระจกกับตัวหนังสือ', wd('P7L', 1, 1, 44), side, '<path d="M112 14V84" stroke="currentColor" stroke-dasharray="2 5"/>', wd('L7P', 1, 1, 158), wd('P7L', 1, -1, 236), wd('P7L', -1, 1, 314), wd('P7L', -1, -1, 392)].concat([0, 1, 2, 3].map((i) => lb(158 + i * 78, 102, T[i]))));
+      const hand = (a, l, w) => '<path d="M0 0V' + -l + '" transform="rotate(' + a + ')" stroke="currentColor" stroke-linecap="round" stroke-width="' + w + '"/>', clock = (h, m, x, t) => '<g transform="translate(' + x + ' 52)"><circle class="af-paper" r="44"/>' + [...Array(12)].map((_, i) => '<path d="M0 -42V-36" transform="rotate(' + i * 30 + ')" stroke="currentColor" stroke-width="2"/>').join('') + hand((h % 12) * 30 + m / 2, 22, 5) + hand(m * 6, 34, 3) + '</g>' + lb(x, 114, t);
+      o['apt-m4'] = s(300, 122, ['นาฬิกาที่เห็นในกระจก', clock(8, 20, 150, 'ที่เห็นในกระจก')]);
+      const FL2 = [[0, 0], [2, 1], [3, 0]], FR = [[1, 3], [2, 2]], flip = FR.map((c) => [c[0], 3 - c[1]]), sh = (l, w, x, f) => put(sheet(l, w, f), x, 8, w * 20 + 8, 88);
+      FIGD.fold = [FL2, FR];
+      o['apt-m5'] = s(420, 122, ['โจทย์พับกระดาษใส', sh(FL2.concat(FR), 4, 6, true), '<path d="M112 14V90" stroke="currentColor" stroke-dasharray="2 5"/>', sh(FL2.concat(FR.map((c) => [c[0], c[1] - 2])), 2, 134), sh(FL2.concat(flip), 2, 210), sh(FL2, 2, 286), sh(FL2.map((c) => [c[0], 1 - c[1]]).concat(flip), 2, 362)].concat([0, 1, 2, 3].map((i) => lb(158 + i * 76, 114, T[i]))));
+      const pap = (x, w, h, dots, crease) => '<rect class="af-box" x="' + x + '" y="12" width="72" height="72" stroke-dasharray="3 4"/><rect class="af-paper" x="' + x + '" y="12" width="' + 72 * w + '" height="' + 72 * h + '"/>' + (crease || '') + dots.map((d) => '<circle class="af-dot" cx="' + (x + 72 * d[0]) + '" cy="' + (12 + 72 * d[1]) + '" r="5"/>').join('');
+      o['apt-m6'] = s(330, 110, ['พับสองครั้งแล้วเจาะ', pap(6, 1, 1, [], '<path class="af-fold" d="M42 12V84"/>'), pap(120, 0.5, 1, [], '<path class="af-fold" d="M120 48H156"/>'), pap(234, 0.5, 0.5, [[0.13, 0.36]]), lb(42, 104, '1 พับขวาทับซ้าย'), lb(156, 104, '2 พับล่างขึ้นบน'), lb(270, 104, '3 เจาะ')]);
+      o['apt-m7'] = s(330, 110, ['ตัวเลือกหลังคลี่', pap(6, 1, 1, [[0.13, 0.36], [0.87, 0.36]]), pap(120, 1, 1, [[0.36, 0.13], [0.64, 0.13], [0.36, 0.87], [0.64, 0.87]]), pap(234, 1, 1, [[0.13, 0.36], [0.87, 0.36], [0.13, 0.64], [0.87, 0.64]]), lb(42, 104, 'ก'), lb(156, 104, 'ข'), lb(270, 104, 'ค')]);
+      // boxes
+      const AF = ['A', 'B', 'C', 'D', 'E', 'F'], one = (g, w, h) => s(400, h, ['โจทย์กล่อง', put(g, 200 - w / 2, 4, w, h - 8)]);
+      o['apt-c1'] = one(netSvg(NETS[1], AF), 220, 150); o['apt-c2'] = one(netSvg(NETS[0], AF), 220, 150); o['apt-c3'] = one(netSvg(NETS[5], AF), 220, 150);
+      o['apt-c5'] = s(300, 140, ['ลูกเต๋าสองมุม', put(dieSvg(1, 2, 3), 10, 4, 120, 116), put(dieSvg(1, 3, 5), 170, 4, 120, 116), lb(70, 136, 'ภาพที่ 1'), lb(230, 136, 'ภาพที่ 2')]);
+      o['apt-c7'] = one(towers([[3, 2, 2], [2, 2, 1], [1, 1, 1]]), 240, 190);
+      return o;
+    }
+  })();
+
+  const GEN = { series: genSeries, math: genMath, rotation: genRotation, jigsaw: genJigsaw, attitude: genAttitude, memory: genMemory, scan: genScan, figure: genFigure, fold: genFold, cube: genCube, hidden: genHidden, gates: genGates, mech: genMech, nav: genNav };
+  const BATCH = { grid: batchGrid };              // tests whose questions share one memory table
 
   /* ---------- Runner ---------- */
   let cur = null, raf = 0, ticker = 0, keyHandler = null;
@@ -306,7 +629,7 @@
   /* ---------- Multiple-choice tests; prac = no clock, the answer is shown after each question ---------- */
   function runMC(id, prac) {
     stop();
-    const t = TESTS[id], qs = Array.from({ length: t.n }, (_, i) => GEN[id](i)), start = Date.now(), end = start + t.secs * 1000;
+    const t = TESTS[id], qs = BATCH[id] ? BATCH[id]() : Array.from({ length: t.n }, (_, i) => GEN[id](i)), start = Date.now(), end = start + t.secs * 1000;
     let i = 0, picked, memoEnd = 0, locked = false;
     const ans = [];
     const left = () => (end - Date.now()) / 1000;
@@ -314,7 +637,8 @@
       const q = qs[i], o = { prog: i / qs.length * 100, count: (i + 1) + '/' + qs.length, timer: prac ? null : left() };
       if (q.memo && !q.seen) {
         if (!memoEnd) memoEnd = Date.now() + q.memoSecs * 1000;
-        frame('<section class="card qz apt-q"><small class="st-kick">' + L('จำคำสั่งนี้', 'Remember this message') + '</small>' + q.memo() + '<div class="qz-prog apt-mb"><b id="apt-memo"></b></div></section>', o);
+        frame('<section class="card qz apt-q"><small class="st-kick">' + L('จำข้อมูลนี้', 'Remember this') + '</small>' + q.memo() + '<div class="qz-prog apt-mb"><b id="apt-memo"></b></div>' + (q.memoSecs > 20 ? '<button class="btn-g apt-skip" id="apt-ready">' + L('จำได้แล้ว ทำต่อ', 'I am ready') + '</button>' : '') + '</section>', o);
+        if ($('#apt-ready')) $('#apt-ready').onclick = () => { q.seen = true; show(); };
         return;
       }
       const done = picked !== undefined, opts = q.opts();
@@ -367,7 +691,7 @@
         '<p class="qz-pass ' + (pct >= 60 ? 'ok' : 'no') + '">' + (pct >= 60 ? L('ผ่านเกณฑ์ 60%', 'Passed the 60% mark') : L('ยังไม่ถึงเกณฑ์ 60% ลองอีกครั้ง', 'Below the 60% mark. Try again')) + (!prac && (was == null || pct > was) ? ' · ' + L('สถิติใหม่!', 'New best!') : '') + '</p>' +
         '<div class="apt-stats">' + (typeof stats === 'function' ? stats() : stats) + '</div><p class="c-sub">' + L('บันทึกลง "บันทึกการอ่าน" แล้ว', 'Saved to your study log') + '</p>' +
         '<div class="m-act"><a class="btn-g" href="' + host.lesson(id) + '">' + L('อ่านเทคนิค', 'Read the tips') + '</a><button class="btn-p" id="apt-again">' + L('ทำอีกครั้ง', 'Try again') + '</button></div></section>' +
-        (wrong.length ? '<section class="card"><h3 class="st-h3">' + L('ทบทวนข้อที่ผิด (' + wrong.length + ')', 'Review your mistakes (' + wrong.length + ')') + '</h3><div class="apt-rev">' + wrong.map((r) => '<div>' + (r.q.memo ? '' : '') + r.q.q() +
+        (wrong.length ? '<section class="card"><h3 class="st-h3">' + L('ทบทวนข้อที่ผิด (' + wrong.length + ')', 'Review your mistakes (' + wrong.length + ')') + '</h3><div class="apt-rev">' + wrong.map((r) => '<div>' + r.q.q() +
           '<p class="apt-yours"><span class="no">' + L('คุณตอบ', 'You') + ' ' + txt(r.q, r.mine) + '</span><span class="ok">' + L('ที่ถูก', 'Answer') + ' ' + txt(r.q, r.q.a) + '</span></p><p class="st-ex">' + r.q.ex() + '</p></div>').join('') + '</div></section>' : '');
       $('#apt-again').onclick = () => intro(id);
     };
@@ -486,8 +810,8 @@
     raf = requestAnimationFrame(loop);
   }
 
-  window.APT = {
-    TESTS, stop, gen: (id, i) => GEN[id](i || 0), figs: { planeSvg, adiSvg, rearSvg },
+  window.APT = { FIGD,
+    TESTS, CATS, stop, gen: (id, i) => GEN[id](i || 0), batch: (id) => BATCH[id](), figs: { planeSvg, adiSvg, rearSvg },
     open(el, id, h) {
       host = h; lang = h.lang; view = el;
       if (cur && cur.id === id && (cur.running || el.querySelector('#apt-again'))) { cur.redraw(); return; }

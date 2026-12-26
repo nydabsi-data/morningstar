@@ -1214,3 +1214,61 @@ svg tspan.arw-t { font-weight: 700; opacity: .75; }
 
 .st-read + .apt-go { margin-top: var(--gap); }
 .nt-cols:has(> .nt-sec:nth-child(2):last-child) { orphans: 1; widows: 1; }   /* a lesson with two sections: one in each column */
+
+/* Aptitude: more formats */
+.apt-cat { margin: 26px 0 12px; font-size: 16px; } .apt-cat:first-of-type { margin-top: 4px; } .apt-cat small { font-weight: 500; font-size: 12.5px; color: var(--ink2); }
+.apt-digits { margin: 16px 0 8px; font-size: 30px; font-weight: 600; letter-spacing: .14em; text-align: center; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+.apt-two { margin: 16px 0 8px; font: 600 24px/1.7 ui-monospace, Menlo, Consolas, monospace; text-align: center; }
+.apt-gl *, .apt-mx *, .apt-sh *, .apt-net *, .apt-die *, .apt-tw *, .apt-gt *, .apt-mc *, .apt-rb *, .apt-sq * { stroke-linecap: round; stroke-linejoin: round; }
+.af-ln { fill: none; stroke: var(--ink); stroke-width: 5; } .af-thin { fill: none; stroke: var(--ink); stroke-width: 2; } .af-hi { fill: none; stroke: var(--c5); stroke-width: 6; }
+.af-w { fill: none; stroke: var(--ink2); stroke-width: 2.5; } .af-ar { fill: none; stroke: var(--c4); stroke-width: 3; }
+.af-no { fill: none; stroke: var(--ink); stroke-width: 2.5; } .af-mid { fill: color-mix(in srgb, var(--ink) 35%, var(--card)); stroke: var(--ink); stroke-width: 2.5; } .af-full { fill: var(--ink); stroke: var(--ink); stroke-width: 2.5; }
+.af-box { fill: none; stroke: var(--ink2); stroke-width: 1.5; } .af-paper { fill: var(--panel); stroke: var(--ink2); stroke-width: 1.5; } .af-dot { fill: var(--c5); stroke: none; } .af-fold { fill: none; stroke: var(--c4); stroke-width: 2.5; stroke-dasharray: 5 6; }
+.af-face { fill: color-mix(in srgb, var(--c5) 18%, var(--card)); stroke: var(--ink); stroke-width: 1.8; } .af-face.s2 { fill: color-mix(in srgb, var(--c5) 45%, var(--card)); } .af-face.s3 { fill: color-mix(in srgb, var(--c5) 72%, var(--card)); }
+.af-lamp { fill: var(--c2); stroke: var(--ink); stroke-width: 2; } .af-liq { fill: color-mix(in srgb, var(--c6) 45%, var(--card)); stroke: none; }
+.af-teeth { fill: none; stroke: var(--ink); stroke-width: 7; stroke-linecap: butt !important; } .af-ac { fill: none; stroke: var(--ink2); stroke-width: 4; } .af-nd { fill: none; stroke: var(--c5); stroke-width: 4; }
+.apt-rb .ap-ring { fill: var(--panel); stroke: var(--ink2); stroke-width: 2; }
+.apt-mx text, .apt-net text, .apt-die text, .apt-gt text, .apt-mc text, .apt-rb text { fill: var(--ink); stroke: none; font-size: 16px; font-weight: 700; text-anchor: middle; }
+.apt-mx text { font-size: 26px; } .apt-die text { font-size: 26px; } .apt-gt text { font-size: 14px; } .apt-mc text.sm, .apt-rb text { font-size: 13px; }
+.apt-fig svg.apt-mx { width: 210px; height: 210px; } .apt-fig svg.apt-gt { width: min(100%, 360px); height: 180px; } .apt-fig svg.apt-mc { width: min(100%, 320px); height: 160px; } .apt-fig svg.apt-tw { width: 250px; height: 200px; } .apt-fig svg.apt-net { width: 200px; height: 160px; } .apt-fig svg.apt-gl, .apt-fig svg.apt-sh { width: 120px; height: 120px; }
+.apt-ana { display: flex; align-items: center; justify-content: center; gap: 8px; margin: 14px 0 4px; } .apt-ana svg { width: 84px; height: 84px; flex: 0 1 84px; min-width: 0; } .apt-ana b, .apt-ana span { font-size: 26px; color: var(--ink2); } .apt-ana i { width: 24px; } .apt-ana u { width: 5px; height: 100px; background: var(--ink); border-radius: 3px; } .apt-ana span { width: 60px; text-align: center; }
+.apt-nav { display: flex; align-items: center; justify-content: center; gap: 28px; margin-top: 10px; } .apt-nav svg { width: 180px; height: 180px; } .apt-nav > div { padding: 12px 16px; border-radius: 12px; background: var(--panel); text-align: center; } .apt-nav small { display: block; font-size: 11px; color: var(--ink2); } .apt-nav b { font-size: 26px; font-variant-numeric: tabular-nums; }
+.apt-tab { display: grid; grid-template-columns: repeat(5, 1fr); gap: 4px; max-width: 480px; margin: 14px auto 16px; } .apt-tab i { height: 46px; display: grid; place-items: center; font-style: normal; font-weight: 600; font-size: 16px; border: 1px solid var(--line); border-radius: 8px; background: var(--panel); } .apt-tab .off { background: repeating-linear-gradient(45deg, var(--hatch) 0 4px, transparent 4px 9px); } .apt-tab .ask { background: var(--c5); color: #fff; font-size: 22px; }
+.qz-opt span { white-space: pre-wrap; }
+.apt-rev .apt-tab { max-width: 240px; margin: 0; } .apt-rev .apt-tab i { height: 24px; font-size: 13px; } .apt-rev .apt-digits, .apt-rev .apt-two { text-align: left; font-size: 17px; margin: 0; } .apt-rev .apt-ana, .apt-rev .apt-nav { justify-content: flex-start; margin: 0; } .apt-rev .apt-nav svg { width: 110px; height: 110px; } .apt-rev .apt-fig svg.apt-gt, .apt-rev .apt-fig svg.apt-mc { width: 220px; height: 110px; } .apt-rev .apt-fig svg.apt-tw, .apt-rev .apt-fig svg.apt-mx { width: 130px; height: 120px; }
+.nt-fig svg svg text { font-family: inherit; }
+@media (max-width: 760px) { .apt-digits { font-size: 23px; letter-spacing: .08em; } .apt-two { font-size: 17px; } .apt-ana svg { width: 62px; height: 62px; } .apt-ana { gap: 4px; } .apt-ana span { width: 34px; } .apt-ana i { width: 8px; } .apt-nav { gap: 14px; } .apt-nav svg { width: 150px; height: 150px; } .apt-tab i { height: 40px; font-size: 14px; } }
+
+/* Exercise with a hidden worked answer ('ex: ...') */
+.nt-xq { margin: 0 0 12px; border-radius: 12px; border: 1.5px solid color-mix(in srgb, var(--pen) 30%, transparent); background: var(--paper); overflow: hidden; }
+.nt-xq p { display: flex; gap: 10px; margin: 0; padding: 9px 12px; font-size: 14.5px; line-height: 1.65; }
+.nt-xq i { flex: none; font-style: normal; width: 24px; height: 24px; border-radius: 50%; display: grid; place-items: center; font-family: var(--hand); font-weight: 700; font-size: 13px; background: var(--pen); color: var(--paper); }
+.nt-xq details { border-top: 1.5px dashed color-mix(in srgb, var(--pen) 22%, transparent); font-size: 14px; line-height: 1.65; }
+.nt-xq summary { padding: 8px 12px; cursor: pointer; font-weight: 600; color: var(--ac); }
+.nt-xq ol { margin: 0; padding: 0 14px 4px 34px; list-style: decimal; } .nt-paper .nt-xq li { margin: 3px 0; padding-left: 4px; } .nt-paper .nt-xq li::before { content: none; } .nt-xq details > b { display: block; margin: 4px 12px 12px; font-weight: 700; }
+/* 3D step player (js/cube3d.js) */
+.nt-cube3d { display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; margin: 6px 0 16px; max-width: 640px; }
+.c3-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.c3-stage { position: relative; border-radius: 16px; overflow: hidden; background: var(--card); border: 1.5px solid color-mix(in srgb, var(--pen) 16%, transparent); }
+.c3-svg { display: block; width: 100%; height: auto; cursor: grab; touch-action: pan-y; user-select: none; -webkit-user-select: none; } .c3-svg:active { cursor: grabbing; }
+.c3-f { stroke: var(--ink); stroke-width: 1.6; stroke-linejoin: round; } .c3-fl { fill: none; stroke: var(--muted); stroke-width: 1.2; stroke-dasharray: 4 4; }
+.c3-svg text { font: 700 52px 'Plus Jakarta Sans', sans-serif; text-anchor: middle; fill: var(--ink); } .c3-m { fill: none; stroke: var(--ink); stroke-width: 9; stroke-linecap: round; stroke-linejoin: round; } .c3-p, .c3-pip { fill: var(--ink); }
+.c3-big { position: absolute; right: 12px; bottom: 12px; width: 56px; height: 56px; border: 0; border-radius: 50%; display: grid; place-items: center; background: var(--pen); color: var(--paper); cursor: pointer; opacity: .9; } .c3-big[hidden] { display: none; }
+.c3-big svg { width: 28px; height: 28px; fill: currentColor; }
+.c3-cap { margin: 0; min-height: 3.3em; font-size: 15px; line-height: 1.65; font-weight: 500; }
+.c3-bar { display: flex; align-items: center; gap: 6px; } .c3-b { flex: none; width: 40px; height: 40px; border-radius: 50%; border: 1px solid color-mix(in srgb, var(--pen) 22%, transparent); background: var(--paper); color: var(--pen); display: grid; place-items: center; cursor: pointer; } .c3-b svg { width: 20px; height: 20px; fill: currentColor; }
+.c3-bar input { flex: 1; min-width: 60px; accent-color: var(--c5); } .c3-n { font-size: 13px; font-variant-numeric: tabular-nums; color: var(--ink2); } .c3-tip { color: var(--ink2); font-size: 12.5px; }
+.jg-hole { fill: none; stroke: var(--c4); stroke-width: 2; stroke-dasharray: 5 4; } .nt-fig svg text.jg-t { text-anchor: middle; font-size: 14px; font-weight: 600; }
+/* Learner's own PDF next to the method (js/mypdf.js) */
+.nt-mypdf { margin: 4px 0 16px; } .pq-lead { margin: 0 0 10px; } .pq-top { display: flex; flex-wrap: wrap; gap: 8px; } .pq-msg { margin: 8px 0; min-height: 1.2em; font-size: 14px; color: var(--ink2); } .pq-main[hidden], .nt-mypdf [hidden] { display: none; }
+.pq-bar select { width: 100%; max-width: 480px; padding: 10px 12px; border-radius: 10px; border: 1px solid var(--line); background: var(--card); color: var(--ink); font: inherit; font-size: 15px; }
+.pq-two { display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr); gap: 16px; margin-top: 12px; align-items: start; }
+.pq-l { position: sticky; top: 12px; } .pq-nav { display: flex; align-items: center; gap: 6px; margin-bottom: 8px; } .pq-nav i { flex: 1; }
+.pq-nav button { width: 40px; height: 40px; border-radius: 50%; border: 1px solid var(--line); background: var(--card); color: var(--ink); font-size: 20px; line-height: 1; cursor: pointer; } .pq-nav button:disabled { opacity: .35; cursor: default; }
+.pq-n { font-size: 14px; font-variant-numeric: tabular-nums; }
+.pq-page { max-height: 84vh; overflow: auto; border: 1px solid var(--line); border-radius: 12px; background: #fff; } .pq-page canvas { display: block; } .pq-page.none canvas { display: none; } .pq-page.none { background: var(--card); }
+.pq-need { padding: 40px 16px; text-align: center; } .pq-how { margin-bottom: 12px; font-size: 14.5px; line-height: 1.65; } .pq-how ol { margin: 6px 0 0; padding-left: 22px; list-style: decimal; }
+.nt-paper .pq-how li { margin: 3px 0; padding-left: 4px; } .nt-paper .pq-how li::before { content: none; }
+.pq-r .nt-xq { margin-bottom: 8px; } .pq-key { margin-bottom: 10px; } .pq-key summary { cursor: pointer; font-weight: 600; padding: 6px 0; } .pq-key p { display: flex; flex-wrap: wrap; gap: 6px; margin: 4px 0; } .pq-key span { padding: 5px 10px; border: 1px solid var(--line); border-radius: 8px; font-weight: 700; } .pq-key small { margin-right: 6px; font-weight: 500; color: var(--ink2); }
+.pq-note { font-size: 13.5px; color: var(--ink2); margin: 6px 0 10px; }
+@media (max-width: 900px) { .pq-two { grid-template-columns: minmax(0, 1fr); } .pq-l { position: static; } .pq-page { max-height: 70vh; } }

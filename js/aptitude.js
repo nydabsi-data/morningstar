@@ -36,7 +36,7 @@
       rules: [['คำสั่งแสดงครั้งเดียว 5–9 วินาที แล้วหายไป', 'Each message is shown once, for 5 to 9 seconds'], ['เริ่มที่ 3 รายการ แล้วเพิ่มเป็น 5 รายการ', 'It starts with 3 items and grows to 5'], ['ห้ามจดลงกระดาษ', 'Do not write anything down']] },
     joystick: { th: 'บังคับจอยสติ๊ก', en: 'Joystick tracking', cat: ['มือกับตา', 'Hand-eye'], kind: 'joy', secs: 60,
       sub: ['ประคองจุดให้อยู่ในวงที่เคลื่อนที่', 'Keep the dot inside the moving ring'],
-      rules: [['คอมพิวเตอร์: ปุ่มลูกศรหรือ W A S D · มือถือ: ลากจอยด้านล่าง', 'Computer: arrow keys or W A S D · Phone: drag the stick'], ['จุดมีแรงเฉื่อยและมีลมพัด คะแนนคือเวลาที่อยู่ในวง', 'The dot has inertia and there is wind. Your score is the time spent in the ring']] },
+      rules: [['บังคับได้ 3 ทาง: ลากคันบังคับบนจอ · ปุ่มลูกศรหรือ W A S D · จอยสติ๊ก USB จริง', 'Three ways to control: drag the on-screen stick · arrow keys or W A S D · a real USB joystick'], ['จุดมีแรงเฉื่อยและมีลมพัด คะแนนคือเวลาที่อยู่ในวง', 'The dot has inertia and there is wind. Your score is the time spent in the ring']] },
     multitask: { th: 'ทำหลายอย่างพร้อมกัน', en: 'Multitasking', cat: ['หลายงาน', 'Multitask'], kind: 'multi', secs: 90,
       sub: ['เลขคณิต ไฟเตือน และมาตรวัด ในเวลาเดียวกัน', 'Sums, warning lights and a gauge at once'],
       rules: [['เลขคณิต: ตอบว่าสมการถูก (F) หรือผิด (J)', 'Sums: is the equation right (F) or wrong (J)?'], ['ไฟเตือน: กดดวงที่ติดภายใน 2.5 วินาที (ปุ่ม 1–4)', 'Lights: press the lit one within 2.5 seconds (keys 1–4)'], ['มาตรวัด: เข็มเข้าโซนแดงเมื่อไร กด "ปรับ" (Space)', 'Gauge: when the needle enters a red zone, press Reset (Space)']] }
@@ -413,7 +413,17 @@
   const ALLSEG = (() => { const s = new Set(); for (let x = 0; x < 4; x++) for (let y = 0; y < 4; y++) [[1, 0], [0, 1], [1, 1], [1, -1]].forEach((d) => { const X = x + d[0], Y = y + d[1]; if (X < 4 && Y < 4 && Y >= 0) s.add(sg(x, y, X, Y)); }); return [...s]; })();
   const shift = (l, dx, dy) => mapSeg(l, (x, y) => [x + dx, y + dy]);
   const hides = (big, l) => { const B = new Set(big); return [0, 1].some((dx) => [0, 1].some((dy) => shift(l, dx, dy).every((s) => B.has(s)))); };
-  function genHidden() {
+  const hidPic = (b, hi) => svg(80, 80, 'apt-gl', '<path class="af-thin" d="' + segPath(b, 22, 7) + '"/>' + (hi ? '<path class="af-hi" d="' + segPath(hi, 22, 7) + '"/>' : ''));
+  const where = (big, l) => { const d = [[0, 0], [1, 0], [0, 1], [1, 1]].find((q) => shift(l, q[0], q[1]).every((s) => big.includes(s))); return d ? shift(l, d[0], d[1]) : null; };
+  function genHidden(i) {
+    if (i % 2) {   // the other way round: one picture, four figures, only one of them is in it
+      for (;;) {
+        const o = [0, 1, 2, 3].map(() => walk(5, 2)), a = rnd(0, 3), s = new Set(shift(o[a], rnd(0, 1), rnd(0, 1)));
+        shuffle(ALLSEG.slice()).forEach((x) => { if (s.size < 15) s.add(x); }); const b = [...s];
+        if (o.some((l, k) => hides(b, l) !== (k === a))) continue;
+        return { q: () => fig(hidPic(b)) + ask('ในภาพนี้มีรูปใดซ่อนอยู่ (ขนาดและทิศเท่าเดิม ไม่หมุน)', 'Which of these figures is hidden in the picture? (Same size, not turned)'), opts: () => o.map((l) => glyph(l)), a, grid: true, hid: [o, b], ex: () => '<span class="apt-mini">' + hidPic(b, where(b, o[a])) + '</span> ' + L('รูปที่ซ่อนอยู่คือเส้นหนา', 'The hidden figure is the thick line') };
+      }
+    }
     const l = walk(5, 2), mk = (yes) => { for (;;) { const base = shift(l, rnd(0, 1), rnd(0, 1)), drop = pick(base), s = new Set(yes ? base : base.filter((x) => x !== drop)); shuffle(ALLSEG.slice()).forEach((x) => { if (s.size < 17 && (yes || x !== drop)) s.add(x); }); const b = [...s]; if (hides(b, l) === yes) return b; } };
     const a = rnd(0, 3), o = [0, 1, 2, 3].map((k) => mk(k === a)), at = [[0, 0], [1, 0], [0, 1], [1, 1]].find((d) => shift(l, d[0], d[1]).every((s) => o[a].includes(s)));
     const pic = (b, hi) => svg(80, 80, 'apt-gl', '<path class="af-thin" d="' + segPath(b, 22, 7) + '"/>' + (hi ? '<path class="af-hi" d="' + segPath(hi, 22, 7) + '"/>' : ''));
@@ -504,7 +514,21 @@
     return out;
   }
 
+  /* ---------- 18. Short-term memory: three 4 x 4 tables (10, 13, 16 items), one sum after each, then six boxes ---------- */
+  function batchStm() {
+    const M = window.MSMem, out = [];
+    [10, 13, 16].forEach((m, r) => {
+      const t = M.table(m, 16), tab = (f) => '<div class="apt-tab t4">' + Array.from({ length: 16 }, (_, k) => f(k)).join('') + '</div>', have = Object.values(t), s = M.sum();
+      out.push({ memo: () => '<p class="apt-ask">' + L('ตารางที่ ', 'Table ') + (r + 1) + '/3</p>' + tab((k) => '<i' + (t[k] ? '' : ' class="off"') + '>' + (t[k] ? M.html(t[k]) : '') + '</i>'), memoSecs: 60, q: () => '<p class="apt-math">' + s.t + ' = ?</p>' + ask('คำถามกวน: ตอบให้เร็ว อย่าลืมตาราง', 'Distraction: be quick and keep the table in mind'), opts: () => s.o.map(String), a: s.o.indexOf(s.r), ans: s.r, ex: () => s.t + ' = ' + s.r });
+      shuffle(Object.keys(t).map(Number)).slice(0, 6).forEach((p) => { const op = shuffle([t[p]].concat(shuffle(have.filter((x) => x !== t[p])).slice(0, 3)));
+        out.push({ q: () => tab((k) => '<i class="' + (k === p ? 'ask' : t[k] ? '' : 'off') + '">' + (k === p ? '?' : '') + '</i>') + ask('ช่องนี้คืออะไร', 'What was in this box?'), opts: () => op.map(M.html), a: op.indexOf(t[p]), ex: () => L('แถว ', 'Row ') + ((p >> 2) + 1) + L(' ช่อง ', ', box ') + (p % 4 + 1) + ' = ' + M.nm(t[p], L) }); });
+    });
+    return out;
+  }
+
   Object.assign(TESTS, {
+    stm: { th: 'Short-term memory 4 × 4', en: 'Short-term memory 4 × 4', kind: 'mc', n: 21, secs: 420, sub: ['จำตารางเลข ตัวอักษร และรูป มีคำถามกวนก่อนตอบ', 'A table of digits, letters and symbols, with a distraction first'],
+      rules: [['มี 3 ตาราง ตารางละ 10, 13 และ 16 ช่อง ดูได้ตารางละ 60 วินาที', 'Three tables with 10, 13 and 16 items, 60 seconds each'], ['ตารางหายแล้วมีคำถามกวน 1 ข้อ จากนั้นถาม 6 ช่อง', 'Then one distraction question and six boxes'], ['ห้ามจดลงกระดาษ', 'Do not write anything down']] },
     figure: { th: 'อนุกรมภาพและภาพต่างพวก', en: 'Picture reasoning', kind: 'mc', n: 20, secs: 600, sub: ['ตาราง 9 ช่อง ภาพต่างพวก และภาพคู่สัมพันธ์', '3 × 3 matrix, odd one out, and A is to B'],
       rules: [['แยกดูทีละอย่าง: รูปทรง จำนวน การระบาย การหมุน', 'Look at one thing at a time: shape, number, shading, turning']] },
     gates: { th: 'ลอจิกเกต', en: 'Logic gates', kind: 'mc', n: 12, secs: 360, sub: ['หาอินพุตที่ทำให้ไฟติด', 'Find the inputs that light the lamp'],
@@ -518,13 +542,13 @@
     cube: { th: 'กล่อง ลูกเต๋า ลูกบาศก์', en: 'Boxes, dice and blocks', kind: 'mc', n: 16, secs: 480, sub: ['พับกล่อง กลิ้งลูกเต๋า นับลูกบาศก์ และมุมมอง', 'Fold a box, roll a die, count blocks, side view'],
       rules: [['สี่แบบสลับกันไป อ่านคำถามก่อนดูภาพ', 'Four kinds take turns. Read the question first']] },
     hidden: { th: 'รูปที่ซ่อนอยู่', en: 'Hidden figures', kind: 'mc', n: 12, secs: 360, sub: ['หารูปที่ซ่อนในเส้นจำนวนมาก', 'Find the figure hidden among many lines'],
-      rules: [['รูปที่ซ่อนมีขนาดและทิศเท่าเดิม ไม่หมุนและไม่กลับด้าน', 'The hidden figure keeps its size and direction']] },
+      rules: [['รูปที่ซ่อนมีขนาดและทิศเท่าเดิม ไม่หมุนและไม่กลับด้าน', 'The hidden figure keeps its size and direction'], ['สลับสองแบบ: ให้รูปมาหาภาพ และให้ภาพมาหารูป อ่านคำถามก่อน', 'Two kinds take turns: find the picture for a figure, and the figure for a picture. Read the question first']] },
     nav: { th: 'เข็มวิทยุหาตำแหน่ง', en: 'Radio compass', kind: 'mc', n: 12, secs: 360, sub: ['รวมทิศหัวเครื่องกับเข็ม RBI เพื่อหาสถานี', 'Add heading and RBI needle to find the station'],
       rules: [['ทิศไปหาสถานี = Heading + มุมเข็ม ถ้าเกิน 360 ให้ลบ 360', 'Bearing to the station = heading + needle. Over 360, take away 360'], ['เลข 0 บนหน้าปัดคือหัวเครื่อง ไม่ใช่ทิศเหนือ', '0 on the dial is the nose, not north']] },
     grid: { th: 'จำตารางคำ 5 × 5', en: 'Word table memory', kind: 'mc', n: 21, secs: 480, sub: ['จำ 2 นาที มีงานคั่น แล้วตอบทีละช่อง', 'Two minutes to learn, a break task, then recall'],
       rules: [['มี 20 คำใน 25 ช่อง ดูได้ 2 นาทีครั้งเดียว', '20 words in 25 boxes, shown once for 2 minutes'], ['ข้อแรกเป็นงานคั่นความจำ จากนั้นถามทีละช่องไม่เรียงลำดับ', 'The first question is a break task. Then the boxes come in mixed order'], ['ห้ามจดลงกระดาษ', 'Do not write anything down']] }
   });
-  const CATS = [['ตรรกะ', 'Logical', 'series figure gates'], ['คำนวณและความเร็ว', 'Numbers and speed', 'math scan mech'], ['มิติสัมพันธ์', 'Spatial', 'rotation jigsaw fold cube hidden attitude nav'], ['ความจำ', 'Memory', 'memory grid'], ['มือกับตาและหลายงาน', 'Control and multitasking', 'joystick multitask']].map((c) => [c[0], c[1], c[2].split(' ')]);
+  const CATS = [['ตรรกะ', 'Logical', 'series figure gates'], ['คำนวณและความเร็ว', 'Numbers and speed', 'math scan mech'], ['มิติสัมพันธ์', 'Spatial', 'rotation jigsaw fold cube hidden attitude nav'], ['ความจำ', 'Memory', 'memory grid stm'], ['มือกับตาและหลายงาน', 'Control and multitasking', 'joystick multitask']].map((c) => [c[0], c[1], c[2].split(' ')]);
   CATS.forEach((c) => c[2].forEach((id) => { TESTS[id].cat = [c[0], c[1]]; }));
 
   const FIGD = {};                               // shapes used in the lesson exercises, kept for checking
@@ -538,7 +562,7 @@
       'apt-x-gate': s(300, 150, ['ลอจิกเกตสามตัวต่อกัน', put(gateSvg(['AND', 'OR', 'XOR']), 0, 0, 300, 150)]),
       'apt-x-mech': s(300, 134, ['เฟืองสองตัวขบกัน', '<g class="apt-mc" transform="translate(74 0)">' + gear(40, 25, 20) + spin(40, 60, 32) + gear(98, 36, 40) + '</g>', tx(150, 126, 'ฟันมากกว่า 2 เท่า: ช้าลงครึ่งหนึ่ง หมุนสวนทาง')]),
       'apt-x-rbi': s(330, 175, ['หน้าปัด RBI เข็มชี้ 060', put(rbiSvg(60), 10, 5, 150, 150), '<text x="180" y="50">Heading 090°</text><text x="180" y="78">+ เข็ม 060°</text><path d="M180 88H300" stroke="currentColor"/><text x="180" y="110">= 150° ไปหาสถานี</text>', tx(85, 172, '0 คือหัวเครื่อง')]),
-      'apt-x-hidden': s(250, 125, ['รูปต้นแบบและรูปที่ซ่อนอยู่', put(glyph(F), 5, 5, 90, 90), put(svg(80, 80, 'apt-gl', '<path class="af-thin" d="' + segPath(ALLSEG.filter((x, i) => i % 3 !== 1 || shift(F, 1, 0).includes(x)).concat(shift(F, 1, 0)), 22, 7) + '"/><path class="af-hi" d="' + segPath(shift(F, 1, 0), 22, 7) + '"/>'), 140, 5, 90, 90), tx(50, 115, 'รูปที่หา'), tx(185, 115, 'ซ่อนอยู่ตรงเส้นหนา')]),
+      'apt-x-hidden': s(400, 125, ['รูปต้นแบบและรูปที่ซ่อนอยู่', '<g transform="translate(75 0)">', put(glyph(F), 5, 5, 90, 90), put(svg(80, 80, 'apt-gl', '<path class="af-thin" d="' + segPath(ALLSEG.filter((x, i) => i % 3 !== 1 || shift(F, 1, 0).includes(x)).concat(shift(F, 1, 0)), 22, 7) + '"/><path class="af-hi" d="' + segPath(shift(F, 1, 0), 22, 7) + '"/>'), 140, 5, 90, 90), tx(50, 115, 'รูปที่หา'), tx(185, 115, 'ซ่อนอยู่ตรงเส้นหนา'), '</g>']),
       ...exercises()
     });
     function exercises() {
@@ -546,6 +570,43 @@
       const mid = (p) => [0, 1].map((k) => (Math.min(...p.map((q) => q[k])) + Math.max(...p.map((q) => q[k]))) / 2);
       const pg = (p, x, y, r, c, k) => { const m = mid(p); return '<path class="' + (c || 'af-face') + '" transform="translate(' + x + ' ' + y + ') rotate(' + (r || 0) + ') scale(' + (k || 1) + ') translate(' + -m[0] + ' ' + -m[1] + ')" d="M' + p.map((q) => q.join(' ')).join('L') + 'Z"/>'; };
       const raw = (p, x, y, c) => '<path class="' + (c || 'af-face') + '" transform="translate(' + x + ' ' + y + ')" d="M' + p.map((q) => q.join(' ')).join('L') + 'Z"/>';
+      // hidden figures: always the same pictures (seeded), so the answers written in the lesson stay right
+      const H = FIGD.hid = {
+        shp: { kite: [[0, 0, 0, 1], [0, 1, 0, 2], [0, 0, 1, 1], [0, 2, 1, 1]], stair: [[0, 0, 1, 0], [1, 0, 1, 1], [1, 1, 2, 1], [2, 1, 2, 2]], house: [[0, 1, 1, 0], [1, 0, 2, 1], [0, 1, 0, 2], [2, 1, 2, 2], [0, 2, 1, 2], [1, 2, 2, 2]], arrow: [[0, 1, 1, 1], [1, 1, 2, 1], [1, 0, 2, 1], [1, 2, 2, 1]], zed: [[0, 0, 1, 0], [1, 0, 2, 0], [2, 0, 1, 1], [1, 1, 0, 2], [0, 2, 1, 2], [1, 2, 2, 2]], cup: [[0, 0, 0, 1], [0, 1, 1, 2], [1, 2, 2, 1], [2, 0, 2, 1]] }, hides, ex: [] };
+      Object.keys(H.shp).forEach((k) => { H.shp[k] = mapSeg(H.shp[k].map((q) => q.join(',')), (x, y) => [x, y]); });
+      const rng = (n) => () => { n = (n * 16807) % 2147483647; return n / 2147483647; }, mixd = (l, r) => l.map((x) => [r(), x]).sort((p, q) => p[0] - q[0]).map((p) => p[1]);
+      const turns = (l) => [l, 1, 2, 3].reduce((p, x) => { p.push(p.length ? mapSeg(p[p.length - 1], (a, b) => [2 - b, a]) : x); return p; }, []);
+      const cover = (base, drop, n, r) => { const z = new Set(base); mixd(ALLSEG, r).forEach((x) => { if (z.size < n && x !== drop) z.add(x); }); return [...z]; };
+      const seek = (seed, make) => { const r = rng(seed); for (let k = 0; k < 4000; k++) { const v = make(r); if (v) return v; } return null; };
+      const pickPic = (l, a, seed, turn) => seek(seed, (r) => { const all = turn ? turns(l) : [l], v = [0, 1, 2, 3].map((k) => { const at = shift(turn ? all[1] : l, Math.floor(r() * 2), Math.floor(r() * 2)); if (k === a) return cover(at, '', 16, r); const d = at[Math.floor(r() * at.length)]; return cover(at.filter((x) => x !== d), d, 16, r); }); return v.every((b, k) => all.some((q) => hides(b, q)) === (k === a)) ? v : null; });
+      const onePic = (l, a, seed) => seek(seed, (r) => { const b = cover(shift(l[a], Math.floor(r() * 2), Math.floor(r() * 2)), '', 15, r); return l.every((q, k) => hides(b, q) === (k === a)) ? b : null; });
+      const hrow = (first, l) => first + '<path d="M106 10V88" stroke="currentColor" stroke-dasharray="2 5"/>' + l.map((g, i) => put(g, 116 + i * 82, 6, 76, 76) + lb(154 + i * 82, 104, T[i])).join(''), S6 = H.shp;
+      [[S6.arrow, 2, 11], [S6.kite, 0, 23], [S6.house, 3, 37]].forEach((q, i) => { const v = pickPic(q[0], q[1], q[2]); H.ex.push({ l: q[0], a: q[1], big: v[q[1]], v }); o['apt-h' + (i + 1)] = s(446, 112, ['โจทย์รูปซ่อน หาภาพ', hrow(put(glyph(q[0]), 6, 6, 90, 90), v.map((b) => hidPic(b)))]); });
+      [[['stair', 'kite', 'cup', 'arrow'], 1, 41], [['zed', 'arrow', 'house', 'cup'], 3, 59]].forEach((q, i) => { const l = q[0].map((k) => S6[k]), b = onePic(l, q[1], q[2]); H.ex.push({ l: l[q[1]], a: q[1], big: b, set: l }); o['apt-h' + (i + 4)] = s(446, 112, ['โจทย์รูปซ่อน หารูป', hrow(put(hidPic(b), 6, 4, 92, 92), l.map((g) => glyph(g)))]); });
+      { const v = pickPic(S6.stair, 1, 71, true); H.ex.push({ l: turns(S6.stair).find((q) => hides(v[1], q)), a: 1, big: v[1], v, turn: turns(S6.stair) }); o['apt-h6'] = s(446, 112, ['โจทย์รูปซ่อน หมุนได้', hrow(put(glyph(S6.stair), 6, 6, 90, 90), v.map((b) => hidPic(b)))]); }
+      o['apt-hans'] = s(446, 220, ['เฉลยรูปซ่อน', ...H.ex.map((e, i) => { const x = 20 + (i % 3) * 145, y = i > 2 ? 112 : 2; return put(hidPic(e.big, where(e.big, e.l)), x, y, 90, 90) + lb(x + 45, y + 104, 'ข้อ ' + (i + 1) + ' ตอบ ' + T[e.a]); })]);
+      { /* the method, step by step, on one picture */
+        const l = S6.arrow, b = H.ex[0].big, w = where(b, l), cn = (q) => { const c = {}; q.forEach((x) => { const v = x.split(','); [[v[0], v[1]], [v[2], v[3]]].forEach((p) => { c[p] = (c[p] || 0) + 1; }); }); return Object.keys(c).sort((m, n) => c[n] - c[m])[0].split(',').map(Number); }, dot = (p, k, z, c) => '<circle cx="' + (p[0] * k + z) + '" cy="' + (p[1] * k + z) + '" r="9" fill="none" stroke="' + (c || '#E0457B') + '" stroke-width="3"/>', add = (g, t) => g.replace('</svg>', t + '</svg>');
+        const p0 = cn(l), p1 = cn(w), near = w.filter((x) => { const v = x.split(',').map(Number); return (v[0] === p1[0] && v[1] === p1[1]) || (v[2] === p1[0] && v[3] === p1[1]); }), st = [[add(glyph(l), dot(p0, 22, 18)), '1 เลือกจุดเด่น', 'มุมที่เส้นมาชนกันมากสุด'], [add(hidPic(b), dot(p1, 22, 7)), '2 หาจุดนั้นในภาพ', 'ดูทีละจุด ไม่มองทั้งรูป'], [add(hidPic(b, near), dot(p1, 22, 7)), '3 ลากเส้นรอบจุด', 'ครบทุกเส้นไหม'], [hidPic(b, w), '4 ต่อจนครบรูป', 'ครบ = ใช่ ขาดเส้นเดียว = ไม่ใช่']];
+        o['apt-hstep'] = s(420, 300, ['วิธีหารูปซ่อนทีละขั้น', ...st.map((q, i) => { const x = i % 2 * 210, y = i > 1 ? 152 : 0; return put(q[0], x + 55, y, 100, 100) + '<text x="' + (x + 105) + '" y="' + (y + 118) + '" text-anchor="middle" style="font-size:15px;font-weight:700">' + q[1] + '</text>' + tx(x + 105, y + 137, q[2]); })]);
+        const mir = segFlip(S6.stair, 2), S0 = S6.stair, few = ALLSEG.filter((x, i) => i % 4 === 0), cv = (q, no) => [...new Set(q.concat(few.filter((x) => no.indexOf(x) < 0)))], bad = S0.slice(0, 3);
+        o['apt-htrap'] = s(440, 132, ['กับดักของรูปซ่อน', put(glyph(S0), 4, 4, 92, 92), ...[[cv(S0, []), S0, 'ใช่: ครบทุกเส้น'], [cv(bad, [S0[3]]), bad, 'ไม่ใช่: ขาด 1 เส้น'], [cv(mir, S0.filter((x) => mir.indexOf(x) < 0)), mir, 'ไม่ใช่: กลับด้าน']].map((q, i) => put(hidPic(q[0], q[1]), 118 + i * 110, 4, 92, 92) + tx(164 + i * 110, 122, q[2])), tx(50, 122, 'รูปที่หา')]);
+        H.trap = [S0, bad, mir];
+      }
+      // word table
+      const GW = FIGD.words = ['FIRE HEAD RING NOON ROPE', 'BOAT LAKE - FISH MILK', 'KING - GOLD DOOR LAMP', 'TREE BIRD SNOW - HILL', 'CAKE BOOK - DESK -'].map((r) => r.split(' '));
+      const gt = (f, W, Hh) => { let g = ''; for (let r = 0; r < 5; r++) for (let c = 0; c < 5; c++) { const q = f(r, c), x = 44 + c * 70, y = 26 + r * 38; g += '<rect x="' + x + '" y="' + y + '" width="66" height="34" rx="6" fill="' + (q[1] || 'none') + '" stroke="currentColor" stroke-opacity=".45" stroke-width="1.4"/>' + (q[0] ? '<text x="' + (x + 33) + '" y="' + (y + 23) + '" text-anchor="middle" style="font-size:16px;font-weight:700' + (q[1] ? ';fill:#17181C' : '') + '">' + q[0] + '</text>' : ''); } for (let k = 0; k < 5; k++) g += tx(77 + k * 70, 18, 'ช่อง ' + (k + 1)) + '<text x="0" y="' + (49 + k * 38) + '" class="sm">แถว ' + (k + 1) + '</text>'; return g; }, wd5 = (r, c) => (GW[r][c] === '-' ? '' : GW[r][c]);
+      o['apt-g1'] = s(400, 220, ['ตาราง 5 × 5 ที่ต้องจำ', gt((r, c) => [wd5(r, c)])]);
+      o['apt-g2'] = s(400, 280, ['ตารางตอนตอบ', gt((r, c) => (r === 1 && c === 3 ? ['?', '#FFD21F'] : [''])), ...['MILK', 'FISH', 'LAKE', 'DOOR'].map((w, i) => '<rect x="' + (44 + i * 88) + '" y="232" width="80" height="36" rx="8" fill="' + (i === 1 ? '#BFE8CF' : 'none') + '" stroke="currentColor" stroke-width="1.4"/><text x="' + (84 + i * 88) + '" y="256" text-anchor="middle" style="font-size:15px;font-weight:700' + (i === 1 ? ';fill:#17181C' : '') + '">' + w + '</text>')]);
+      o['apt-g3'] = s(400, 220, ['คำแรกของทุกแถว', gt((r, c) => [wd5(r, c), c === 0 ? '#FFE08A' : ''])]);
+      const ln = 'stroke="currentColor" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"', ic = [
+        '<path d="M0 26C-20 24 -22 4 -10 -8C-9 0 -4 0 -4 -6C-6 -16 0 -24 6 -28C4 -16 22 -8 18 10C16 22 8 26 0 26Z" fill="#F08A24" ' + ln + '/><path d="M0 26C-9 25 -9 14 0 6C9 14 9 25 0 26Z" fill="#FFD21F"/>',
+        '<path d="M-14 26V14C-24 4 -20 -24 2 -24C20 -24 22 -8 20 -2L26 8L19 10C19 18 16 20 8 19V26Z" fill="#F2C9A1" ' + ln + '/><circle cx="10" cy="-4" r="2.6" fill="#17181C"/>',
+        '<circle cx="0" cy="8" r="17" fill="none" stroke="#17181C" stroke-width="9"/><circle cx="0" cy="8" r="17" fill="none" stroke="#E8B923" stroke-width="5.5"/><path d="M-9 -20H9L13 -14L0 -3L-13 -14Z" fill="#8FD3F2" ' + ln + '/>',
+        '<circle cx="0" cy="0" r="13" fill="#FFD21F" ' + ln + '/>' + [0, 45, 90, 135, 180, 225, 270, 315].map((a) => '<path d="M0 -18V-26" transform="rotate(' + a + ')" ' + ln + '/>').join(''),
+        '<g fill="none"><path d="M-20 16C-20 4 20 4 20 16C20 26 -20 26 -20 16M-20 6C-20 -6 20 -6 20 6M-20 -4C-20 -16 20 -16 20 -4C20 0 24 -8 18 -24" stroke="#17181C" stroke-width="8"/><path d="M-20 16C-20 4 20 4 20 16C20 26 -20 26 -20 16M-20 6C-20 -6 20 -6 20 6M-20 -4C-20 -16 20 -16 20 -4C20 0 24 -8 18 -24" stroke="#C99A5B" stroke-width="5"/></g>'];
+      o['apt-g4'] = s(430, 112, ['แต่งเรื่องจากแถวที่ 1', ...ic.map((g, i) => '<g transform="translate(' + (42 + i * 86) + ' 36)">' + g + '</g><text x="' + (42 + i * 86) + '" y="86" text-anchor="middle" style="font-size:15px;font-weight:700">' + GW[0][i] + '</text>' + tx(42 + i * 86, 105, ['ไฟ', 'หัว', 'แหวน', 'เที่ยงวัน', 'เชือก'][i]) + (i < 4 ? '<path d="M' + (76 + i * 86) + ' 36H' + (92 + i * 86) + 'M' + (87 + i * 86) + ' 31L' + (92 + i * 86) + ' 36L' + (87 + i * 86) + ' 41" fill="none" ' + ln + '/>' : ''))]);
+      o['apt-g5'] = s(420, 132, ['นับสี่เหลี่ยมในตาราง 3 × 3', ...[1, 2, 3].map((n, i) => { let g = ''; for (let r = 0; r < 3; r++) for (let c = 0; c < 3; c++) g += '<rect x="' + (28 + i * 140 + c * 28) + '" y="' + (6 + r * 28) + '" width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.6"/>'; return g + '<rect x="' + (28 + i * 140) + '" y="6" width="' + 28 * n + '" height="' + 28 * n + '" fill="#FFD21F" fill-opacity=".55" stroke="#C77B00" stroke-width="3"/>' + '<text x="' + (70 + i * 140) + '" y="110" text-anchor="middle" style="font-size:14px;font-weight:700">' + n + ' × ' + n + '</text>' + tx(70 + i * 140, 128, 'มี ' + (4 - n) * (4 - n) + ' รูป'); })]);
       // jigsaw
       const J = FIGD.jig = { t1: [[30, 0], [60, 20], [60, 60], [0, 60], [0, 20]], o1: [[[0, 0], [30, 0], [0, 50]], [[30, 0], [0, 20], [0, 60], [20, 60]], [[30, 0], [60, 20], [60, 50], [20, 50]], [[30, 0], [60, 20], [60, 60], [20, 60]], [[0, 0], [25, 0], [25, 40], [0, 40]]],
         t2: [[60, 10], [60, 60], [20, 60], [35, 30]], s2: [[0, 0], [60, 0], [60, 10], [35, 30], [20, 60], [0, 60]], o2: [[[60, 60], [20, 60], [35, 30]], [[0, 0], [40, 0], [0, 20]], [[60, 10], [60, 60], [35, 30]], [[10, 0], [35, 0], [25, 20], [0, 20]]] };
@@ -585,7 +646,7 @@
   })();
 
   const GEN = { series: genSeries, math: genMath, rotation: genRotation, jigsaw: genJigsaw, attitude: genAttitude, memory: genMemory, scan: genScan, figure: genFigure, fold: genFold, cube: genCube, hidden: genHidden, gates: genGates, mech: genMech, nav: genNav };
-  const BATCH = { grid: batchGrid };              // tests whose questions share one memory table
+  const BATCH = { grid: batchGrid, stm: batchStm };              // tests whose questions share one memory table
 
   /* ---------- Runner ---------- */
   let cur = null, raf = 0, ticker = 0, keyHandler = null;
@@ -620,8 +681,13 @@
       '<div class="apt-stats">' + (mc ? num('ข้อ', 'questions', t.n) + num('นาที', 'minutes', t.secs / 60) : num('วินาที', 'seconds', t.secs)) + num('ดีที่สุด', 'best', best != null ? best + '%' : '–') + '</div>' +
       '<ul class="apt-rules">' + rules.map((r) => '<li>' + r + '</li>').join('') + '</ul>' +
       '<div class="apt-act"><button class="btn-p" id="apt-start">' + (mc ? L('เริ่มสอบจับเวลา', 'Start timed test') : L('เริ่มทดสอบ', 'Start')) + '</button>' +
-      (mc ? '<button class="btn-g" id="apt-prac">' + L('ฝึกแบบเฉลยทันที', 'Practise with answers') + '</button>' : '') +
+      (mc ? '<button class="btn-g" id="apt-prac">' + L('ฝึกแบบเฉลยทันที', 'Practise with answers') + '</button>' : t.kind === 'joy' ? '<button class="btn-g" id="apt-free">' + L('ฝึกไม่จับเวลา', 'Practise, no time limit') + '</button><button class="btn-g" id="apt-inv"></button>' : '') +
       '<a class="btn-g" href="' + host.lesson(id) + '">' + L('อ่านเทคนิคก่อน', 'Read the tips first') + '</a></div></section>';
+    if (t.kind === 'joy') {
+      const v = $('#apt-inv'), lb = () => { v.textContent = window.MSJoy.invGet() ? L('ทิศคัน: ดึง = จุดขึ้น', 'Stick: pull = dot up') : L('ทิศคัน: ดึง = จุดลง', 'Stick: pull = dot down'); };
+      lb(); v.onclick = () => { window.MSJoy.invSet(!window.MSJoy.invGet()); lb(); };
+      $('#apt-free').onclick = () => { view.querySelectorAll('.apt-joy').forEach((n) => n.remove()); view.insertAdjacentHTML('beforeend', '<section class="card apt-joy"><div></div></section>'); const c = view.querySelector('.apt-joy'); window.MSJoy.build(c.firstChild, L, 'track'); c.scrollIntoView({ block: 'start' }); };
+    }
     $('#apt-start').onclick = () => mc ? runMC(id, false) : t.kind === 'joy' ? runJoy(id) : runMulti(id);
     if (mc) $('#apt-prac').onclick = () => runMC(id, true);
   }
@@ -700,28 +766,14 @@
   }
 
   /* ---------- 7. Joystick tracking ---------- */
-  function padControl(pad, knob, vec) {
-    let on = false;
-    const set = (e) => {
-      const r = pad.getBoundingClientRect(), R = r.width / 2;
-      let dx = e.clientX - (r.left + R), dy = e.clientY - (r.top + R); const d = Math.hypot(dx, dy);
-      if (d > R) { dx *= R / d; dy *= R / d; }
-      vec.x = dx / R; vec.y = dy / R; knob.style.transform = 'translate(' + dx + 'px,' + dy + 'px)';
-    };
-    const up = () => { on = false; vec.x = vec.y = 0; knob.style.transform = ''; };
-    pad.addEventListener('pointerdown', (e) => { on = true; try { pad.setPointerCapture(e.pointerId); } catch (x) { /* ignore */ } set(e); });
-    pad.addEventListener('pointermove', (e) => { if (on) set(e); });
-    pad.addEventListener('pointerup', up); pad.addEventListener('pointercancel', up);
-  }
   function runJoy(id) {
     stop();
-    const T = TESTS[id].secs, down = {}, pad = { x: 0, y: 0 };
-    frame('<section class="card apt-game"><canvas id="jc" class="apt-canvas"></canvas><p class="apt-hud">' + L('อยู่ในวง', 'In the ring') + ' <b id="j-in">0%</b></p><div class="apt-pad" id="j-pad"><div class="apt-knob" id="j-knob"></div></div></section>', { timer: T });
+    const T = TESTS[id].secs, inv = window.MSJoy.invGet();
+    frame('<section class="card apt-game"><canvas id="jc" class="apt-canvas"></canvas><p class="apt-hud">' + L('อยู่ในวง', 'In the ring') + ' <b id="j-in">0%</b></p><div id="j-pad"></div></section>', { timer: T });
     const cv = $('#jc'), ctx = cv.getContext('2d');
-    padControl($('#j-pad'), $('#j-knob'), pad);
+    const st = window.MSJoy.stick($('#j-pad'), L);
     keys((e) => {
-      const k = { ArrowUp: 'u', KeyW: 'u', ArrowDown: 'd', KeyS: 'd', ArrowLeft: 'l', KeyA: 'l', ArrowRight: 'r', KeyD: 'r' }[e.code];
-      if (!k || typing(e) || e.ctrlKey || e.metaKey) return; e.preventDefault(); down[k] = e.type === 'keydown';
+      if (typing(e) || e.ctrlKey || e.metaKey) return; if (st.key(e)) e.preventDefault();
     });
     const ph = [0, 1, 2, 3].map(() => Math.random() * 6.28), p = { x: 0.5, y: 0.5, vx: 0, vy: 0 };
     let inside = 0, last = 0, el = 0;
@@ -734,7 +786,7 @@
       if (cv.width !== Math.round(W * dpr) || cv.height !== Math.round(H * dpr)) { cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr); }
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
       const tx = 0.5 + 0.30 * Math.sin(el * 0.53 + ph[0]) + 0.10 * Math.sin(el * 1.37 + ph[1]), ty = 0.5 + 0.26 * Math.sin(el * 0.41 + ph[2]) + 0.10 * Math.sin(el * 1.13 + ph[3]);
-      const ax = (down.r ? 1 : 0) - (down.l ? 1 : 0) + pad.x + 0.25 * Math.sin(el * 0.37 + ph[1]), ay = (down.d ? 1 : 0) - (down.u ? 1 : 0) + pad.y + 0.25 * Math.cos(el * 0.29 + ph[2]);
+      const c = st.read(dt), ax = c.x + 0.25 * Math.sin(el * 0.37 + ph[1]), ay = (inv ? -c.y : c.y) + 0.25 * Math.cos(el * 0.29 + ph[2]);
       p.vx = (p.vx + ax * 1.5 * dt) * Math.exp(-1.6 * dt); p.vy = (p.vy + ay * 1.5 * dt) * Math.exp(-1.6 * dt);
       p.x += p.vx * dt; p.y += p.vy * dt;
       if (p.x < 0.02 || p.x > 0.98) { p.x = Math.min(0.98, Math.max(0.02, p.x)); p.vx *= -0.4; }

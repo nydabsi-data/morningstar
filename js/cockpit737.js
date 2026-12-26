@@ -1,14 +1,14 @@
-/* MORNING STAR - Boeing 737-800 (NG) front panels, the Boeing half of the line 'cockpit: a320' in a lesson body.
+/* MORNING STAR - Boeing 737-800 (NG) flight deck, the Boeing half of the line 'cockpit: a320' in a lesson body.
    Original, simplified model built from rounded shapes and canvas textures (three.js 0.160 from a CDN). It covers everything in front of
    the pilots: glareshield (MCP, EFIS, warning lights), captain / centre / first officer panels, lower panels, CDUs, yokes, tiller, and the
-   pedestal (throttle quadrant, fire panel, radios and trim). The overhead is not modelled. The aircraft is "flying" so every control has something to act on.
+   pedestal (throttle quadrant, fire panel, radios and trim). The overhead panels and the rest of the room are in js/cockpit737ov.js (loaded first). The aircraft is "flying" so every control has something to act on.
    Teaching model only: layout checked against photographs, numbers rounded, waypoint names made up. */
 (function () {
   'use strict';
   const THREE_URL = 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
   let threeP = null;
   const loadThree = () => threeP || (threeP = import(THREE_URL).catch((e) => { threeP = null; throw e; }));
-  const D2R = Math.PI / 180;
+  const D2R = Math.PI / 180, OV = window.MSCk737OV;
   const clamp = (v, a, b) => (v < a ? a : v > b ? b : v);
   const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
   const pad = (n, k) => String(Math.round(n)).padStart(k, '0');
@@ -22,7 +22,7 @@
     ['mcp', 'MCP', 'แผงออโต้ไพลอตใต้กระจกหน้า'], ['efis', 'EFIS', 'แผงปรับจอ PFD / ND'], ['warn', 'ไฟเตือน', 'FIRE WARN · MASTER CAUTION · six pack'],
     ['side', 'หน้านักบิน', 'จอและปุ่มหน้านักบินแต่ละฝั่ง'], ['ctr', 'แผงกลาง', 'เครื่องยนต์ · AUTOBRAKE · แฟลป · จอสำรอง'], ['gear', 'ฐานล้อ', 'คันล้อ ไฟล้อ แรงดันเบรก'],
     ['low', 'แผงล่าง', 'CDU · จอล่าง · ไฟแผง · GPWS'], ['thr', 'คันเร่ง', 'คันเร่ง · speed brake · แฟลป · trim · เบรกจอด · สตาร์ตเครื่อง'], ['fir', 'ดับเพลิง', 'แผงไฟไหม้เครื่องยนต์ APU และห้องสินค้า'], ['rad', 'วิทยุ + trim', 'VHF · NAV · ACP · transponder · เรดาร์ · rudder trim'], ['ctl', 'คันบังคับ', 'yoke · tiller · แป้นเหยียบ']
-  ];
+  ].concat(OV.ZONES);
   const IT = [];
   const it = (z, p, k, id, x, y, n, en, th, ab, e) => { IT.push(Object.assign({ z, p, k, id, x, y, n, en, th, ab }, e || {})); };
   const both = (f) => ['L', 'R'].forEach((s, i) => f(s, i ? 1 : -1, i ? ' (F/O)' : ' (CAPT)'));
@@ -239,6 +239,7 @@
   ra('tg', 'sto', 0.1, -0.155, 'STAB TRIM override', 'OVRD: trim works against the control column cutout.', 'NORM = ปกติ · OVRD = ให้ trim ทำงานได้แม้ดันคันบังคับสวนทาง', 'ไม่มี', { pos: ['OVRD', 'NORM'], v: 1, guard: 1 });
   ra('an', 'dkl', 0.142, -0.155, 'Flight deck door lights', 'LOCK FAIL, or AUTO UNLK when the code was entered.', 'LOCK FAIL = กลอนเสีย · AUTO UNLK = มีคนใส่รหัสฉุกเฉิน กำลังจะเปิดเอง', 'ไฟ OPEN / FAULT ที่แผง COCKPIT DOOR', { w: 0.031, h: 0.018, col: 'a', tx: ['LOCK FAIL', 'AUTO UNLK'] });
   ra('kn', 'dkd', 0.19, -0.159, 'FLT DK DOOR', 'UNLKD, AUTO (locked) or DENY.', 'ประตูห้องนักบิน: UNLKD = ปลดล็อก · AUTO = ล็อก · DENY = ปฏิเสธไม่ให้เข้า', 'สวิตช์ COCKPIT DOOR: UNLOCK · NORM · LOCK', { pos: ['UNLKD', 'AUTO', 'DENY'], v: 1, a0: 55, a1: -55, ptr: 0.0105 });
+  OV.items(it, both); OV.link(IT);
   const BY = {}; IT.forEach((d) => { BY[d.id] = d; });
 
   /* ---------- state + a small flight model (level flight at 3000 ft, gear down, flaps 15) ---------- */
@@ -253,7 +254,7 @@
       chr: { L: { m: 0, t: 0 }, R: { m: 0, t: 0 } }, rmi: [0, 0], low: 'ENG', fuelU: 0, page: { L: 'POS', R: 'LEGS' }, yx: 0, yy: 0, held: 0, ped: 0, til: 0, n1: 62, ptt: 0, press: {}, th: [0.55, 0.55], nx: [64, 64.4], fh: 0, bot: { L: 0, R: 0, A: 0 }, g: {}, rt: 0, wt: 2, wg: 0, adf: 293, sq: [2, 1, 4, 5], sb: 0,
       rad: { c1: [118450, 121800], c2: [122950, 124950], c3: [124900, 131800], n1: [109300, 113700], n2: [109300, 108400] } };
     IT.forEach((d) => { if (d.cells) s.g[d.id] = d.one ? d.v : d.cells.map((q, i) => (i < 2 ? 1 : 0)); });
-    IT.forEach((d) => { if (d.pos) s.c[d.id] = d.v; });
+    IT.forEach((d) => { if (d.pos) s.c[d.id] = d.v; }); OV.fresh(s);
     return s;
   }
   const inCmd = (S) => S.cmd === 'A' || S.cmd === 'B', inCws = (S) => S.cmd === 'cA' || S.cmd === 'cB';
@@ -300,6 +301,7 @@
     ['L', 'R'].forEach((s) => { const c = S.chr[s]; if (c.m === 1) c.t += dt; S.sixT[s] = Math.max(0, S.sixT[s] - dt); });
     S.gpT = Math.max(0, S.gpT - dt);
     if (!S.held && !S.kb) { const k = Math.exp(-dt * 7), tx = inCmd(S) ? clamp((bt - S.bank) / 20, -0.6, 0.6) : 0, ty = inCmd(S) ? clamp((vt - S.vs) / 1500, -0.5, 0.5) : 0; S.yx = tx + (S.yx - tx) * k; S.yy = ty + (S.yy - ty) * k; }
+    OV.sim(S, dt);
   }
   /* which annunciators are lit: colour key or '' */
   function lampOf(S, id) {
@@ -309,8 +311,8 @@
       if (tst) return 'r'; if (w === 0) return 'r'; if (w === 2) return 'a';
       const fl = S.t % 0.8 < 0.45; if (b === 'apW') return S.apw && fl ? 'r' : ''; if (b === 'atW') return S.atw && fl ? 'r' : ''; return S.fmw ? 'a' : '';
     }
-    if (tst) return BY[id] && BY[id].col || 'a';
-    if (b === 'fire') return (S.fire && !S.bell) || S.c.ftst === 2 ? 'r' : ''; if (b === 'mc') return S.mc || S.sixT[s] > 0 && S.fault ? 'a' : '';
+    if (tst) return BY[id] && BY[id].col || 'a'; if (b === 'cba') return OV.mainLamp(S, id);
+    if (b === 'fire') return (S.fire && !S.bell) || S.c.ftst === 2 ? 'r' : ''; if (b === 'mc') return S.mc || S.sixT[s] > 0 && (S.fault || Object.keys(S.o.oc).length) ? 'a' : '';
     if (b === 'gs') return (S.gsw && !S.gsi) || S.gpT > 0 ? 'a' : '';
     if (/^gr/.test(id)) return S.gear > 0 && S.gear < 1 ? 'r' : ''; if (/^gg/.test(id)) return S.gear === 1 ? 'g' : '';
     if (id === 'leT') return S.leM ? 'a' : ''; if (id === 'leE') return S.fi > 0 && !S.leM && S.flap > 0.5 ? 'g' : '';
@@ -327,13 +329,13 @@
     const d = BY[id]; if (!d) return ''; dir = dir || 1;
     const s = id.slice(-1), b = id.slice(0, -1), needFd = () => S.c.fdL || S.c.fdR || inCmd(S);
     const NF = 'ต้องเปิด F/D หรือ CMD ก่อน โหมดนี้จึงทำงาน';
-    S.press[id] = S.t;
+    S.press[id] = S.t; const mine = d.ov || d.rm || b === 'chr'; if (mine) { const m = OV.act(S, d, dir); if (m != null) return m; }
     if (d.pos && d.k !== 'lever' && d.k !== 'lev' && d.k !== 'slev') {
       const o = S.c[id], n = d.pos.length; S.c[id] = dir > 0 && o === n - 1 && !d.stop ? (d.k === 'tg' && n > 1 || d.k === 'kn' ? 0 : o) : clamp(o + dir, 0, n - 1);
       if (id === 'at' && !S.c.at && S.at) { S.at = ''; S.atw = 1; return 'ตัด A/T แล้ว ไฟ A/T กะพริบแดง กดไฟเพื่อดับ'; }
       if (id === 'ff' && S.c.ff === 2) S.fuelU = 0;
       if (id === 'ab') { if (S.c.ab === 0) { S.abd = 1; return 'RTO ใช้บนพื้นก่อนวิ่งขึ้นเท่านั้น ตอนบินอยู่ไฟ AUTO BRAKE DISARM จึงติด'; } S.abd = 0; }
-      return d.n + ': ' + d.pos[S.c[id]];
+      return d.n + ': ' + d.pos[S.c[id]] + (mine ? OV.after(S, d) : '');
     }
     if (d.cells) { const n = d.cells.length, i = d.cell != null ? d.cell : null; d.cell = null; if (d.one) { S.g[id] = id === 'sel' ? 9 : i != null ? i : (S.g[id] + dir + n) % n; return id === 'sel' ? 'SELCAL: ดับไฟแล้ว' : 'ไมค์: ' + d.cells[S.g[id]]; } const j = i != null ? i : (S.gi = ((S.gi || 0) + dir + n) % n); S.g[id][j] = S.g[id][j] ? 0 : 1; return d.cells[j] + (S.g[id][j] ? ': เปิดฟัง' : ': ปิด'); }
     { const m = /^([cn][123])([TMKX])$/.exec(id); if (m) { const q = S.rad[m[1]], nav = id[0] === 'n', lo = nav ? 108000 : 118000, hi = nav ? 117950 : 136975; if (m[2] === 'T') { q.reverse(); return 'ACTIVE ' + (q[0] / 1000).toFixed(nav ? 2 : 3) + ' MHz'; } if (m[2] === 'X') return d.n + ': ทดสอบแล้ว ใช้ได้'; const st0 = m[2] === 'M' ? 1000 : nav ? 50 : 25, sp = hi - lo + (nav ? 50 : 25); if (m[2] === 'M') { const w = Math.floor((hi - lo) / 1000) + 1, k = Math.floor((q[1] - lo) / 1000); q[1] = lo + ((k + dir + w) % w) * 1000 + (q[1] - lo) % 1000; } else q[1] = lo + (q[1] - lo + dir * st0 + sp) % sp; return 'STANDBY ' + (q[1] / 1000).toFixed(nav ? 2 : 3) + ' · กด TFR เพื่อใช้'; } }
@@ -404,8 +406,8 @@
     ['ไฟไหม้เครื่องยนต์', (S) => { S.fire = 1; S.bell = 0; S.mc = 1; S.fault = 'ovht'; }, 'FIRE WARN ติดทั้งสองฝั่งพร้อมเสียงกริ่ง: กดเพื่อหยุดเสียง แล้วไปที่แท่นกลาง ดึงก้านดับเพลิง 1 (ติดแดง) และหมุนฉีดถัง'],
     ['ต่ำกว่าแนวร่อน', (S) => { S.gsw = 1; S.gsi = 0; }, 'BELOW G/S ติด: ต้องไต่กลับเข้าแนว หรือ go-around'],
     ['ออโต้ไพลอตหลุด', (S) => { S.cmd = ''; S.apw = 1; }, 'ไฟ A/P กะพริบแดง: จับคันบังคับ บินเอง แล้วกดไฟเพื่อดับ']
-  ];
-  const clearFault = (S) => { S.fh = 0; S.c.fh1 = S.c.fhA = S.c.fh2 = 0; S.bot = { L: 0, R: 0, A: 0 }; S.fault = null; S.mc = S.fire = S.bell = S.gsw = S.gsi = S.apw = S.atw = 0; };
+  ].concat(OV.FAULTS);
+  const clearFault = (S) => { S.fh = 0; S.c.fh1 = S.c.fhA = S.c.fh2 = 0; S.bot = { L: 0, R: 0, A: 0 }; S.fault = null; S.mc = S.fire = S.bell = S.gsw = S.gsi = S.apw = S.atw = 0; OV.clear(S); };
 
   /* ---------- drawing ---------- */
   const FF = '"Arial Narrow", Arial, sans-serif';
@@ -586,8 +588,8 @@
     yoke: { a: [-0.53, 0.8, -0.5], e: [-0.53, 1.12, 0.12], fit: [0.5, 0.42], n: 'คันบังคับ (Yoke)' },
     side: { a: [-0.93, 0.74, -0.42], e: [-0.4, 1.12, 0.08], fit: [0.4, 0.34], n: 'Tiller (ข้างกัปตัน)', hy: 1 },
     out: { a: [-0.53, 1.28, -20], e: EYE0, z: 0.9, n: 'นอกกระจก' }
-  };
-  const ZV = { mcp: 'mcp', efis: 'mcp', warn: 'all', side: 'capp', ctr: 'ctr', gear: 'ctr', low: 'low', thr: 'ped', fir: 'firp', rad: 'aft', ctl: 'yoke' };
+  }; Object.assign(VIEWS, OV.VIEWS);
+  const ZV = { mcp: 'mcp', efis: 'mcp', warn: 'all', side: 'capp', ctr: 'ctr', gear: 'ctr', low: 'low', thr: 'ped', fir: 'firp', rad: 'aft', ctl: 'yoke' }; Object.assign(ZV, OV.ZV);
   const SND = 'ms-ck-snd-v2';
   const sndPref = () => { try { return localStorage.getItem(SND) === '1'; } catch (e) { return false; } };
 
@@ -596,14 +598,14 @@
     host.innerHTML =
       '<div class="ck-top"><label class="ck-view"><span>มุมมอง</span><select data-s="view" aria-label="เลือกมุมมองแผงหน้า Boeing 737">' + Object.keys(VIEWS).map((k) => '<option value="' + k + '">' + esc(VIEWS[k].n) + '</option>').join('') + '</select></label>' +
         '<label class="ck-view"><span>จำลองเหตุ</span><select data-s="fault" aria-label="จำลองไฟเตือน">' + FAULTS.map((f, i) => '<option value="' + i + '">' + esc(f[0]) + '</option>').join('') + '</select></label>' +
-        '<button type="button" class="gb-b" data-a="yoke" aria-pressed="false">ซ่อนคันบังคับ</button>' +
+        '<button type="button" class="gb-b" data-a="lp" aria-pressed="false">เรียนรู้รายแผง</button><button type="button" class="gb-b" data-a="yoke" aria-pressed="false">ซ่อนคันบังคับ</button>' +
         '<button type="button" class="gb-b' + (sndPref() ? ' on' : '') + '" data-a="snd" aria-pressed="' + sndPref() + '">เสียง: ' + (sndPref() ? 'เปิด' : 'ปิด') + '</button>' +
         '<button type="button" class="gb-b" data-a="reset">เริ่มใหม่</button></div>' +
-      '<div class="ck-stage"><div class="ck-3d"></div><div class="ck-load">กำลังโหลดแผงหน้า Boeing 737-800…</div><div class="ck-tip" hidden></div></div>' +
+      '<div class="ck-stage"><div class="ck-3d"></div><div class="ck-load">กำลังโหลดห้องนักบิน Boeing 737-800…</div><div class="ck-tip" hidden></div></div>' +
       '<div class="ck-guide b7-card"><div class="ck-gh"><b class="ck-n"></b><i class="ck-bar"><i></i></i></div><h4 class="ck-t"></h4><p class="ck-d"></p><p class="b7-en"></p><p class="b7-ab"></p><p class="ck-st" aria-live="polite"></p>' +
         '<div class="ck-nav"><button type="button" class="gb-b" data-g="prev">◀ ย้อน</button><button type="button" class="gb-b" data-g="dn" aria-label="ลดหรือหมุนกลับ">−</button><button type="button" class="gb-b" data-g="up">กด / หมุน +</button><button type="button" class="gb-b on ck-next" data-g="next">ถัดไป ▶</button></div></div>' +
       '<div class="ck-ndl"><p class="ck-ndh">รายการทั้งหมด ' + IT.length + ' ชิ้น · แตะชื่อเพื่อให้กล้องพาไปดู</p><div class="b7-z" role="group" aria-label="หมวด">' + ZONES.map((z) => '<button type="button" data-z="' + z[0] + '">' + z[1] + '<small></small></button>').join('') + '</div><p class="b7-zn"></p><ol class="b7-l"></ol></div>' +
-      '<small class="ck-src">แบบจำลองแผงหน้า Boeing 737-800 (NG) วาดเองเพื่อการเรียนรู้ เทียบตำแหน่งจากภาพถ่ายจริง · มีแผงหน้าและแท่นกลาง ยังไม่มีแผงเพดาน · อุปกรณ์จริงต่างกันได้ตามสายการบิน · ลากเพื่อหันมอง ใช้ลูกกลิ้งหรือถ่างนิ้วเพื่อซูม · ลากขึ้นลงบนปุ่มหมุนเพื่อหมุน · ชื่อ waypoint สมมติ</small>';
+      '<small class="ck-src">แบบจำลองแผงหน้า Boeing 737-800 (NG) วาดเองเพื่อการเรียนรู้ เทียบตำแหน่งจากภาพถ่ายจริง · มีแผงหน้า แท่นกลาง แผงเพดานหน้าและหลัง · ระบบทำงานแบบย่อ · อุปกรณ์จริงต่างกันได้ตามสายการบิน · ลากเพื่อหันมอง ใช้ลูกกลิ้งหรือถ่างนิ้วเพื่อซูม · ลากขึ้นลงบนปุ่มหมุนเพื่อหมุน · ชื่อ waypoint สมมติ</small>';
     const box = host.querySelector('.ck-3d'), load = host.querySelector('.ck-load');
     if (!window.WebGLRenderingContext) { load.textContent = 'อุปกรณ์นี้ไม่รองรับภาพ 3D (WebGL)'; return; }
     loadThree().then((T) => build(T, host, box, load)).catch((e) => { if (window.console) console.error(e); load.hidden = false; load.textContent = 'โหลดภาพ 3D ไม่ได้ ลองต่ออินเทอร์เน็ตแล้วเปิดหน้านี้ใหม่'; });
@@ -632,12 +634,12 @@
     const beam = (a, b, w, d, mat, par) => { const A = new T.Vector3(...a), B = new T.Vector3(...b), m = add(K(new T.BoxGeometry(w, d, A.distanceTo(B))), mat, 0, 0, 0, par); m.position.copy(A).add(B).multiplyScalar(0.5); m.lookAt(B); return m; };
 
     /* ---------- panel lettering: every word goes into one sharp atlas, one mesh per panel ---------- */
-    const AT = tex(4096, small ? 1536 : 2048), PXM = small ? 9000 : 13000, labs = {}; let ax = 8, ay = 4, ah = 0; AT.g.fillStyle = '#fff'; AT.g.fillRect(0, 0, 6, 6); const atl = {};
+    const AT = tex(4096, small ? 1536 : 2560), PXM = small ? 9000 : 13000, labs = {}; let ax = 8, ay = 4, ah = 0; AT.g.fillStyle = '#fff'; AT.g.fillRect(0, 0, 6, 6); const atl = {};
     function word(s, z) { const k = s + '|' + z; if (atl[k]) return atl[k]; const g = AT.g, px = z * PXM; g.font = '700 ' + px + 'px ' + FF; const w = Math.ceil(g.measureText(s).width) + 4, h = Math.ceil(px * 1.25); if (ax + w > 4090) { ax = 4; ay += ah + 3; ah = 0; } g.fillStyle = '#fff'; g.textAlign = 'left'; g.textBaseline = 'middle'; g.fillText(s, ax + 2, ay + h / 2); const r = [ax, ay, w, h]; ax += w + 3; ah = Math.max(ah, h); return (atl[k] = r); }
     function quad(par, x, y, w, h, uv, a, z) { const L = labs[par] = labs[par] || { p: [], u: [], i: [] }, c = Math.cos(a || 0), s = Math.sin(a || 0), n = L.p.length / 3; [[-w, -h], [w, -h], [w, h], [-w, h]].forEach(([X, Y]) => L.p.push(x + (X * c - Y * s) / 2, y + (X * s + Y * c) / 2, z || 0.0006)); const [u0, v0, uw, vh] = uv, W = AT.w, H = AT.h; L.u.push(u0 / W, 1 - (v0 + vh) / H, (u0 + uw) / W, 1 - (v0 + vh) / H, (u0 + uw) / W, 1 - v0 / H, u0 / W, 1 - v0 / H); L.i.push(n, n + 1, n + 2, n, n + 2, n + 3); }
     const lab = (par, s, x, y, z, al, dz) => String(s).split('\n').forEach((q, i, A) => { const r = word(q, Math.round((z || 0.0042) * 1.14e4) / 1e4), w = r[2] / PXM, h = r[3] / PXM; quad(par, al === 'l' ? x + w / 2 : al === 'r' ? x - w / 2 : x, y - (i - (A.length - 1) / 2) * h * 0.86, w, h, r, 0, dz); });
     const line = (par, x0, y0, x1, y1, w, dz) => quad(par, (x0 + x1) / 2, (y0 + y1) / 2, Math.hypot(x1 - x0, y1 - y0), w || 0.0006, [1, 1, 4, 4], Math.atan2(y1 - y0, x1 - x0), dz);
-    const labM = basic({ map: AT.t, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2, side: T.FrontSide }), labD = labM.clone(), labP = labM.clone(); K(labD).color.setHex(0x22262B); K(labP);
+    const labM = basic({ map: AT.t, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2, side: T.FrontSide }), labD = labM.clone(), labP = labM.clone(); K(labD).color.setHex(0x22262B); K(labP); const labO = K(labM.clone());
 
     /* ---------- outside: sky, haze, fields far below ---------- */
     const HZ = 0xCBDAE8; sc.fog = new T.Fog(HZ, 3000, 32000); const world = new T.Group(); sc.add(world);
@@ -673,7 +675,7 @@
     /* shell: posts, sills, walls, ceiling edge, floor, pedestal block */
     [-1, 1].forEach((d) => { beam([d * 0.66, 1.1, -1.06], [d * 0.56, 1.72, -0.62], 0.07, 0.05, M.post, pit); beam([d * 1.0, 1.05, -0.5], [d * 0.86, 1.74, -0.2], 0.07, 0.06, M.post, pit); beam([d * 0.66, 1.12, -1.06], [d * 1.0, 1.07, -0.5], 0.06, 0.08, M.post, pit); beam([d * 1.0, 1.07, -0.5], [d * 1.05, 1.07, 0.9], 0.07, 0.1, M.post, pit); beam([0, 1.72, -0.72], [d * 0.58, 1.7, -0.62], 0.05, 0.08, M.post, pit); beam([d * 0.58, 1.72, -0.62], [d * 0.88, 1.74, -0.15], 0.05, 0.08, M.post, pit);
       rb(0.06, 1.06, 1.8, 0.01, M.wall, d * 0.955, 0.53, 0.35, pit); rb(0.06, 1.06, 0.62, 0.01, M.wall, d * 0.955, 0.53, -0.84, pit); });
-    beam([0, 1.16, -1.12], [0, 1.74, -0.7], 0.055, 0.05, M.post, pit); rb(1.8, 0.04, 1.6, 0.02, M.shell, 0, 1.79, 0.2, pit); rb(1.0, 0.03, 0.9, 0.015, M.panel, 0, 1.755, 0, pit); rb(2.1, 0.03, 2.6, 0.01, M.floor, 0, -0.01, 0, pit); rb(2.0, 1.1, 0.03, 0.01, M.dark, 0, 0.5, -1.02, pit);
+    beam([0, 1.16, -1.12], [0, 1.74, -0.7], 0.055, 0.05, M.post, pit); rb(2.1, 0.03, 2.6, 0.01, M.floor, 0, -0.01, 0, pit); rb(2.0, 1.1, 0.03, 0.01, M.dark, 0, 0.5, -1.02, pit);
     rb(0.5, 0.5, 0.12, 0.02, M.panel, 0, 0.25, -0.6, pit);
     /* pedestal bodies: quadrant (arc about QP, radius QR, then a slope), fire panel, aft electronic panel with its modules */
     const QP = [0.36, -0.33], QR = 0.19, arcG = {}, arcP = (a, k) => { const t = a * D2R, R0 = k || QR; return [QP[0] + R0 * Math.cos(t), QP[1] + R0 * Math.sin(t)]; };
@@ -768,9 +770,12 @@
     const hnd = (id, x, w) => { const g = lvG(x); rb(0.004, 0.09, 0.012, 0.0015, M.ring, 0, QR + 0.035, 0, g); rb(w, 0.02, 0.012, 0.004, M.white, 0, QR + 0.085, 0, g, 0.003); const f = mk(g, 0, QR + 0.085, 0, -0.6); G['L' + id] = f; lab('L' + id, id === 'fl' ? 'FLAP' : 'SPD BRK', 0, 0, id === 'fl' ? 0.0062 : 0.0045, '', 0.0118); CT[id].obj = f; hit(BY[id], w + 0.006, 0.03, 0.026, 0, QR + 0.083, 0, g); hit(BY[id], 0.012, 0.07, 0.02, 0, QR + 0.035, 0, g); return g; }, SBL = hnd('sb', -0.094, 0.028), FLL = hnd('fl', 0.094, 0.026);
     const TWH = ['L', 'R'].map((s0, i) => { const g = lvG(i ? 0.133 : -0.133), w = add(K(new T.CylinderGeometry(0.178, 0.178, 0.017, 56, 1)), M.blk, 0, 0, 0, g); w.rotation.z = Math.PI / 2; add(K(new T.TorusGeometry(0.174, 0.0085, 10, 56)), M.blk, 0, 0, 0, g).rotation.y = Math.PI / 2; [0, 180].forEach((a) => { const q = add(K(new T.TorusGeometry(0.1745, 0.0088, 10, 8, 0.32)), M.white, 0, 0, 0, g); q.rotation.set(0, Math.PI / 2, a * D2R + 0.6, 'YXZ'); }); const f = mk(pit, i ? 0.133 : -0.133, QP[0] + 0.17, QP[1] + 0.06, -1.1); CT['tw' + s0].obj = f; const h = lvG(i ? 0.133 : -0.133); hit(BY['tw' + s0], 0.02, 0.09, 0.32, 0, 0.14, 0, h); hit(BY['tw' + s0], 0.02, 0.2, 0.1, 0, 0.03, 0.12, h); return g; });
     const TIP = [-0.1105, 0.1105].map((x) => { const g = lvG(x); rb(0.0105, 0.004, 0.0022, 0.0004, M.white, 0, QR + 0.004, 0, g); return g; }); CT.ti.obj = mk(pit, -0.1105, QP[0] + QR, QP[1] - 0.01, -1.45); { const h = lvG(-0.1105); hit(BY.ti, 0.012, 0.012, 0.13, 0, QR, -0.01, h); const h2 = lvG(0.1105); hit(BY.ti, 0.012, 0.012, 0.13, 0, QR, -0.01, h2); }
+    const X = OV.build({ T, K, G, CT, IT, M, hit, lab, line, quad, tex, basic, std, rbox, sh, beam, rb, cyl, plane, add, pit, grp, knurl, dirA, angOf });
+    pit.updateMatrixWorld(true); Object.keys(OV.VIEWS).forEach((k) => { const v = VIEWS[k]; if (!v.p) return; const a = G[v.p].localToWorld(new T.Vector3(v.c[0], v.c[1], 0)), n = new T.Vector3(0, 0, 1).transformDirection(G[v.p].matrixWorld), e = a.clone().addScaledVector(n, 0.56); v.a = a.toArray(); v.e = e.toArray(); v.hy = 1; });
+    [-1, 1].forEach((d) => lab('gl', 'CLOCK', d * 0.625, 0.0085, 0.0034));
     AT.t.needsUpdate = true;
-    Object.keys(labs).forEach((k) => { const L = labs[k], g = K(new T.BufferGeometry()); g.setAttribute('position', new T.Float32BufferAttribute(L.p, 3)); g.setAttribute('uv', new T.Float32BufferAttribute(L.u, 2)); g.setIndex(L.i); const m = new T.Mesh(g, /^L(tl|st|fl|sb)/.test(k) ? labD : /^(ap|fp|sl|arc)/.test(k) ? labP : labM); m.userData.lab = 1; m.renderOrder = 2; G[k].add(m); });
-    pit.traverse((o) => { if (o.isMesh && !o.userData.lab && o.material !== hitM && !o.material.isMeshBasicMaterial) o.castShadow = o.receiveShadow = true; });
+    Object.keys(labs).forEach((k) => { const L = labs[k], g = K(new T.BufferGeometry()); g.setAttribute('position', new T.Float32BufferAttribute(L.p, 3)); g.setAttribute('uv', new T.Float32BufferAttribute(L.u, 2)); g.setIndex(L.i); const m = new T.Mesh(g, /^(L(tl|st|fl|sb)|ovc)/.test(k) ? labD : /^ov/.test(k) ? labO : /^(ap|fp|sl|arc)/.test(k) ? labP : labM); m.userData.lab = 1; m.renderOrder = 2; G[k].add(m); });
+    pit.traverse((o) => { if (o.isMesh && !o.userData.lab && !o.userData.ns && o.material !== hitM && !o.material.isMeshBasicMaterial) o.castShadow = o.receiveShadow = true; });
 
     /* ---------- selection frame ---------- */
     const selM = basic({ color: 0xFFD21F, transparent: true, depthTest: false }), selG = new T.Group(), bars = [0, 1, 2, 3].map(() => { const m = add(K(new T.BoxGeometry(1, 1, 0.0006)), selM, 0, 0, 0, selG); m.renderOrder = 9; return m; }); selG.visible = false; pit.add(selG);
@@ -787,7 +792,7 @@
     function view(k) { const v = VIEWS[k]; st.v = k; selV.value = k; aim(v.a, v.e, v.fit ? fitZ(v.e, v.a, v.fit) : v.z); st.vhy = !!v.hy; st.hy = false; yokes(); kick(); }
     const wp = new T.Vector3(), wn = new T.Vector3(), wq = new T.Quaternion();
     function posOf(d, out) { const o = CT[d.id]; if (o.obj) return o.obj.getWorldPosition(out); return G[d.p].localToWorld(out.set(d.x, d.k === 'lever' ? 0.06 : d.y, 0.01)); }
-    function focus(id) { const d = BY[id]; pit.updateMatrixWorld(true); posOf(d, wp); if (d.z === 'thr') { const a = [wp.x, wp.y, wp.z], e = [wp.x * 0.9, wp.y + 0.44, wp.z + 0.3]; aim(a, e, fitZ(e, a, [Math.max(0.2, d.w ? d.w * 2 : 0), Math.max(0.15, (d.h || 0) * 1.7)])); st.vhy = true; } else if (d.p === 'pit') { const e = d.id === 'til' ? VIEWS.side.e : [wp.x * 0.98, wp.y + (/^pedl/.test(id) ? 0.7 : 0.26), /^pedl/.test(id) ? -0.2 : 0.02]; aim([wp.x, wp.y, wp.z], e, fitZ(e, [wp.x, wp.y, wp.z], /^(yoke|pedl)/.test(id) ? [0.5, 0.36] : [0.26, 0.2])); st.vhy = /^(til|pedl)/.test(id); }
+    function focus(id) { const d = BY[id]; pit.updateMatrixWorld(true); posOf(d, wp); if (d.eye) { const a = [wp.x, wp.y, wp.z]; aim(a, d.eye, fitZ(d.eye, a, d.fit)); st.vhy = true; } else if (d.z === 'thr') { const a = [wp.x, wp.y, wp.z], e = [wp.x * 0.9, wp.y + 0.44, wp.z + 0.3]; aim(a, e, fitZ(e, a, [Math.max(0.2, d.w ? d.w * 2 : 0), Math.max(0.15, (d.h || 0) * 1.7)])); st.vhy = true; } else if (d.p === 'pit') { const e = d.id === 'til' ? VIEWS.side.e : [wp.x * 0.98, wp.y + (/^pedl/.test(id) ? 0.7 : 0.26), /^pedl/.test(id) ? -0.2 : 0.02]; aim([wp.x, wp.y, wp.z], e, fitZ(e, [wp.x, wp.y, wp.z], /^(yoke|pedl)/.test(id) ? [0.5, 0.36] : [0.26, 0.2])); st.vhy = /^(til|pedl)/.test(id); }
       else { G[d.p].getWorldQuaternion(wq); wn.set(0, 0, 1).applyQuaternion(wq); const [w, h] = sizeOf(d), k = 0.46, e = [wp.x * 0.985, wp.y + wn.y * k + 0.05, wp.z + wn.z * k]; aim([wp.x, wp.y, wp.z], e, fitZ(e, [wp.x, wp.y, wp.z], [Math.max(0.2, w * 1.5), Math.max(0.12, h * 1.35)])); st.vhy = true; } st.hy = false; yokes(); }
     function applyCam(dt) { if (st.goal) { const k = 1 - Math.exp(-dt * 4.5), q = st.goal; st.yaw += (q.yaw - st.yaw) * k; st.pitch += (q.pitch - st.pitch) * k; st.zoom += (q.zoom - st.zoom) * k; if (Math.abs(q.yaw - st.yaw) + Math.abs(q.pitch - st.pitch) + Math.abs(q.zoom - st.zoom) < 0.001) st.goal = null; } eye.lerp(eyeG, 1 - Math.exp(-dt * 4.5)); cam.fov = 60 / st.zoom; cam.updateProjectionMatrix(); cam.position.copy(eye); dir.set(Math.sin(st.yaw) * Math.cos(st.pitch), Math.sin(st.pitch), -Math.cos(st.yaw) * Math.cos(st.pitch)); cam.lookAt(eye.x + dir.x, eye.y + dir.y, eye.z + dir.z); }
     function size() { const w = Math.floor(box.clientWidth); if (w < 50) return; const h = Math.round(w * (w < 560 ? 0.8 : 0.6)), pz = cv.clientWidth ? cv.getBoundingClientRect().width / cv.clientWidth : 1, dpr = (window.devicePixelRatio || 1) * (pz || 1), r = small ? Math.min(dpr, 2) * st.q : Math.max(1, Math.min(Math.max(2, dpr * 1.25), Math.max(1.6, Math.sqrt(5.5e6 / (w * h)))) * st.q); if (w === st.w && h === st.h && Math.abs(r - st.r) < 0.02) return; const ch = w !== st.w; st.w = w; st.h = h; st.r = r; rd.setPixelRatio(r); rd.setSize(w, h); cam.aspect = w / h; if (ch && VIEWS[st.v] && VIEWS[st.v].fit && !st.free) { const v = VIEWS[st.v]; aim(v.a, v.e, fitZ(v.e, v.a, v.fit)); st.zoom = st.goal.zoom; } }
@@ -796,8 +801,8 @@
     const WR = {};
     RADIO.forEach(([id]) => { const f = (v) => (v / 1000).toFixed(id[0] === 'n' ? 2 : 3); WR[id + 'A'] = () => f(S.rad[id][0]); WR[id + 'S'] = () => f(S.rad[id][1]); }); WR.xpW = () => S.sq.join(''); WR.adW = () => String(S.adf);
     const LC = { r: '#FF4034', a: '#FFB224', g: '#3BEA5A' }, WINV = { wCrsL: () => pad(S.crs.L, 3), wCrsR: () => pad(S.crs.R, 3), wSpd: () => /VNAV/.test(S.pit) && !S.spdO ? '' : S.mach ? '.' + pad(S.spd / 661 * 100, 2) : String(S.spd), wHdg: () => pad(S.sh, 3), wAlt: () => String(S.sa), wVs: () => S.pit === 'V/S' ? (S.sv > 0 ? '+' : S.sv < 0 ? '-' : '') + pad(Math.abs(S.sv), 4) : '' }; Object.assign(WINV, WR);
-    function lamps() {
-      annT.forEach((o) => { const d = o.d; if (d.k === 'six') { const s = d.id.slice(-1), all = S.sixT[s] > 1.2 || S.c.lights === 2, lit = SIXS[s].map((k) => all || (S.fault === k && (S.mc || S.sixT[s] > 0))), key = lit.join(); if (key === o.key) return; o.key = key; const { g, w, h, t } = o.tx; g.fillStyle = '#101214'; g.fillRect(0, 0, w, h); d.tx.forEach((q, i) => T2(g, q, w * (i < 3 ? 0.26 : 0.75), h * (0.2 + (i % 3) * 0.3), h * 0.215, lit[i] ? LC.a : '#59616A')); t.needsUpdate = true; return; }
+    function lamps() { X.lamps(S);
+      annT.forEach((o) => { const d = o.d; if (d.k === 'six') { const s = d.id.slice(-1), all = S.sixT[s] > 1.2 || S.c.lights === 2, lit = SIXS[s].map((k) => all || ((S.fault === k || S.o.oc[k]) && (S.mc || S.sixT[s] > 0))), key = lit.join(); if (key === o.key) return; o.key = key; const { g, w, h, t } = o.tx; g.fillStyle = '#101214'; g.fillRect(0, 0, w, h); d.tx.forEach((q, i) => T2(g, q, w * (i < 3 ? 0.26 : 0.75), h * (0.2 + (i % 3) * 0.3), h * 0.215, lit[i] ? LC.a : '#59616A')); t.needsUpdate = true; return; }
         let l = lampOf(S, d.id); if (!l && S.pv === d.id && S.t < S.pvT) l = d.col === 'x' ? 'r' : d.col; const key = l + (S.c.lights === 0 ? 'd' : ''); if (key === o.key) return; o.key = key; const { g, w, h, t } = o.tx, dim = S.c.lights === 0 && l; g.globalAlpha = 1;
         if (d.push && !/^gs/.test(d.id)) { g.fillStyle = l ? LC[l] : d.col === 'r' ? '#4A1512' : d.col === 'a' ? '#4B3512' : '#2B2D30'; g.fillRect(0, 0, w, h); const c = l ? '#160C06' : '#9AA0A6'; d.tx.forEach((q, i) => T2(g, q, w / 2, h * (d.sub ? 0.27 + i * 0.24 : 0.32 + i * 0.36), d.sub ? h * 0.2 : i ? h * 0.22 : h * 0.32, c)); if (d.sub) T2(g, d.sub, w / 2, h * 0.8, h * 0.115, c); }
         else { g.fillStyle = '#0F1113'; g.fillRect(0, 0, w, h); const two = !!d.tx[1]; d.tx.forEach((q, i) => { if (!q) return; const z = Math.min(h * (two ? 0.42 : 0.6), w / q.length * 1.75); if (l) { g.shadowColor = LC[l]; g.shadowBlur = 14; } T2(g, q, w / 2, h * (two ? 0.28 + i * 0.45 : 0.52), z, l ? LC[l] : '#6A727B'); g.shadowBlur = 0; }); }
@@ -811,20 +816,20 @@
     const BR = [0.3, 0.62, 1];
     function screens() {
       const tk = {}, bl = (g) => { g.fillStyle = '#000'; g.fillRect(0, 0, 512, 512); };
-      ['L', 'R'].forEach((s) => { const m = S.c['mdu' + s], a = CT['pfd' + s], b = CT['nd' + s]; if (m === 3) bl(a.tx.g); else drawPFD(a.tx.g, S, s); if (m === 0) bl(b.tx.g); else if (m === 1) drawND(b.tx.g, S, s); else if (m === 2) drawENG(b.tx.g, S); else if (m === 3) drawPFD(b.tx.g, S, s); else drawSec(b.tx.g, S, S.low || 'ENG'); a.m.color.setScalar(BR[S.c['outD' + s]]); b.m.color.setScalar(BR[S.c['inD' + s]]); drawClock(CT['clk' + s].tx.g, S, s); [a, b, CT['clk' + s]].forEach((o) => { o.tx.t.needsUpdate = true; }); });
-      drawENG(CT.eng.tx.g, S); CT.eng.m.color.setScalar(BR[S.c.upD]); const lo = CT.low.tx.g, dl = S.c.lduL, dr = S.c.lduR; if (dl === 2) drawND(lo, S, 'L'); else if (dr === 2) drawND(lo, S, 'R'); else if (!dl || !dr) drawENG(lo, S); else drawSec(lo, S, S.low); CT.low.m.color.setScalar(BR[S.c.loD]);
+      ['L', 'R'].forEach((s) => { const m = S.c['mdu' + s], a = CT['pfd' + s], b = CT['nd' + s]; if (m === 3) bl(a.tx.g); else drawPFD(a.tx.g, S, s); if (m === 0) bl(b.tx.g); else if (m === 1) drawND(b.tx.g, S, s); else if (m === 2) drawENG(b.tx.g, S); else if (m === 3) drawPFD(b.tx.g, S, s); else drawSec(b.tx.g, S, S.low || 'ENG'); if (OV.dead(S)[s]) { bl(a.tx.g); bl(b.tx.g); } a.m.color.setScalar(BR[S.c['outD' + s]]); b.m.color.setScalar(BR[S.c['inD' + s]]); drawClock(CT['clk' + s].tx.g, S, s); [a, b, CT['clk' + s]].forEach((o) => { o.tx.t.needsUpdate = true; }); });
+      drawENG(CT.eng.tx.g, S); if (OV.dead(S).up) bl(CT.eng.tx.g); CT.eng.m.color.setScalar(BR[S.c.upD]); const lo = CT.low.tx.g, dl = S.c.lduL, dr = S.c.lduR; if (dl === 2) drawND(lo, S, 'L'); else if (dr === 2) drawND(lo, S, 'R'); else if (!dl || !dr) drawENG(lo, S); else drawSec(lo, S, S.low); if (OV.dead(S).low) bl(lo); CT.low.m.color.setScalar(BR[S.c.loD]); X.screens(S); labO.color.setScalar([0.5, 0.95, 1.2][S.c.pnO]);
       drawISFD(CT.isfd.tx.g, S); drawRMI(CT.rmi.tx.g, S); drawFlap(CT.flapG.tx.g, S); drawBrk(CT.brkP.tx.g, S); drawYaw(CT.yaw.tx.g, S); { const { g, t } = CT.rti.tx; g.fillStyle = '#0B0D10'; g.fillRect(0, 0, 512, 82); for (let i = -15; i <= 15; i++) { const x = 256 + i * 15.5; L2(g, x, 40, x, i % 5 ? 52 : 62, C.w, i % 5 ? 2 : 4); if (i % 5 === 0) T2(g, String(Math.abs(i)), x, 22, 24, C.w); } PL(g, [[256 + S.rt * 15.5, 56], [244 + S.rt * 15.5, 80], [268 + S.rt * 15.5, 80]], null, 0, C.a); t.needsUpdate = true; } ['eng', 'low', 'isfd', 'rmi', 'flapG', 'brkP', 'yaw'].forEach((k) => { CT[k].tx.t.needsUpdate = true; });
       if (++st.dT2 % 5 === 0 || S.cd) { S.cd = 0; ['L', 'R'].forEach((s) => { drawCDU(CT['cdu' + s].tx.g, S, s); CT['cdu' + s].tx.t.needsUpdate = true; }); }
       labM.color.setScalar([0.55, 0.86, 1.15][S.c.panL]); labP.color.setScalar([0.5, 0.9, 1.15][S.c.pnP]); flood.intensity = [0.45, 0.8, 1.4][S.c.bgL]; afl.intensity = [0, 0.12, 0.35][S.c.afds]; pfl.intensity = [0.35, 1.1, 2][S.c.flP];
     }
     function anim(dt) {
-      let mv = false; const e = 1 - Math.exp(-dt * 16), to = (o, k, v) => { const q = v - o[k]; if (Math.abs(q) > 1e-4) mv = true; o[k] += q * e; };
+      let mv = false; const e = 1 - Math.exp(-dt * 16), to = (o, k, v) => { const q = v - o[k]; if (Math.abs(q) > 1e-4) mv = true; o[k] += q * e; }; X.anim(S, to);
       IT.forEach((d) => { const o = CT[d.id]; if (o.kn && d.pos) to(o.kn.rotation, 'z', angOf(d, S.c[d.id]) * D2R); if (o.tg) { const n = d.pos.length; if (d.side) to(o.tg.rotation, 'y', (S.c[d.id] - 1) * 0.4); else to(o.tg.rotation, 'x', -(S.c[d.id] / (n - 1) * 2 - 1) * (d.guard ? 0.12 : 0.42)); } if (o.mv) { const p = S.press[d.id] != null && S.t - S.press[d.id] < 0.16; to(o.mv.position, 'z', (d.dz || (d.k === 'an' || d.k === 'six' ? 0.001 : 0.002)) - (p && (d.k === 'pb' || d.push || d.k === 'six') ? 0.002 : 0)); } });
       to(CT.gear.lv.position, 'y', [0.118, 0.066, 0.012][S.c.gear]); CT.gear.hit.position.y = CT.gear.lv.position.y; to(CT.dis.dis.position, 'y', -0.036 - (S.dis ? 0.008 : 0)); CT.vsW.wh.rotation.x = S.sv / 700;
       TLV.forEach((q, i) => to(q.g.rotation, 'x', (22 - S.th[i] * 58) * D2R)); [1, 2].forEach((i) => to(CT['rv' + i].pv.rotation, 'x', S.rvT != null && S.t - S.rvT < 0.3 ? 0.18 : 0)); to(SBL.rotation, 'x', SA[S.c.sb] * D2R); to(FLL.rotation, 'x', FA(S.fi) * D2R);
       TWH.forEach((g) => to(g.rotation, 'x', S.trim * 2.4)); TIP.forEach((g) => to(g.rotation, 'x', TA(S.trim) * D2R)); [1, 2].forEach((i) => to(CT['st' + i].obj.position, 'y', S.c['st' + i] ? -0.046 : 0.036)); to(CT.pb.pv.rotation, 'x', S.c.pb ? -0.1 : 0.75); ['1', 'A', '2'].forEach((k) => { const o = CT['fh' + k], v = S.c['fh' + k]; to(o.pv.position, 'z', v ? 0.014 : 0); to(o.pv.rotation, 'z', v === 2 ? 0.6 : 0); });
       if (S.pedT != null && S.t - S.pedT > 1.2) S.ped = 0; if (S.tilT != null && S.t - S.tilT > 1.2) S.til = 0; S.pd = S.pd || 0; to(S, 'pd', S.ped); S.tl = S.tl || 0; to(S, 'tl', S.til); ['L', 'R'].forEach((s) => CT['pedl' + s].pd.forEach((q) => { q.p.position.z = -0.78 - q.e * S.pd * 0.05; })); til.rotation.z = -S.tl * 0.9;
-      yk.forEach((y) => { y.w.rotation.z = -S.yx * 0.95; y.col.rotation.x = S.yy * 0.13; });
+      yk.forEach((y) => { y.w.rotation.z = -S.yx * 0.95; y.col.rotation.x = S.yy * 0.13 + (S.o.shT > S.t ? Math.sin(S.t * 130) * 0.006 : 0); });
       return mv || S.held || Math.abs(S.yx) + Math.abs(S.yy) > 0.02;
     }
     /* sound: recorded clicks shared with the A320 deck */
@@ -836,7 +841,7 @@
     const zl = (z) => IT.filter((d) => d.z === z);
     function zone(z) { st.zone = z; ZB.querySelectorAll('button').forEach((b) => { const k = b.dataset.z, l = zl(k), n = l.filter((d) => st.done.has(d.id)).length; b.classList.toggle('on', k === z); b.setAttribute('aria-pressed', k === z); b.querySelector('small').textContent = n + '/' + l.length; }); }
     function list() { Q('.b7-zn').textContent = ZONES.find((q) => q[0] === st.zone)[2]; LI.innerHTML = zl(st.zone).map((d) => '<li><button type="button" data-i="' + d.id + '" class="' + (d.id === st.sel ? 'on' : '') + (st.done.has(d.id) ? ' ok' : '') + '">' + esc(d.n) + '</button></li>').join(''); }
-    const canAct = (d) => !(d.k === 'du' || d.k === 'win' || d.k === 'lamp' || d.id === 'plac' || d.id === 'isfd' || d.id === 'yaw' || d.id === 'brkP' || d.info || d.id === 'rti' || d.id === 'prn');
+    const canAct = (d) => !(d.k === 'du' || d.k === 'win' || d.k === 'lamp' || d.id === 'plac' || d.id === 'isfd' || d.id === 'yaw' || d.id === 'brkP' || d.info || (d.ov && d.k === 'gauge') || d.id === 'rti' || d.id === 'prn');
     function select(id, fly, msg) { const d = BY[id]; if (!d) return; st.sel = id; st.done.add(id); const zc = d.z !== st.zone; zone(d.z); if (zc || !LI.children.length) list(); else LI.querySelectorAll('button').forEach((b) => { const on = b.dataset.i === id; b.classList.toggle('on', on); if (on) b.classList.add('ok'); });
       const l = zl(d.z); card.n.textContent = ZONES.find((q) => q[0] === d.z)[1] + ' · ' + (l.indexOf(d) + 1) + ' / ' + l.length; card.bar.style.width = (100 * st.done.size / IT.length) + '%'; card.t.textContent = d.n; card.d.textContent = d.th; card.en.textContent = d.en; card.ab.innerHTML = '<b>เทียบ Airbus A320:</b> ' + esc(d.ab); card.st.textContent = msg || '';
       const a = canAct(d), two = a && (d.pos || d.k === 'en' || d.step || d.k === 'cdu' || d.k === 'cell' || /^trim/.test(id)); dn.hidden = !two; upb.hidden = !a; upb.textContent = two ? (d.k === 'en' || d.id === 'vsW' ? 'หมุน +' : 'เปลี่ยนค่า +') : d.k === 'an' && !d.push ? 'ดูตอนไฟติด' : 'กด'; if (fly) focus(id); frameSel(); kick(); }
@@ -846,32 +851,40 @@
     ZB.addEventListener('click', (e) => { const b = e.target.closest('button'); if (!b) return; zone(b.dataset.z); list(); view(ZV[b.dataset.z]); });
     LI.addEventListener('click', (e) => { const b = e.target.closest('button'); if (b) select(b.dataset.i, true); });
     selV.addEventListener('change', () => { st.free = false; view(selV.value); });
-    selF.addEventListener('change', () => { clearFault(S); const f = FAULTS[+selF.value]; f[1](S); card.t.textContent = f[0]; card.n.textContent = 'จำลองเหตุ'; card.d.textContent = f[2]; card.en.textContent = card.ab.textContent = card.st.textContent = ''; dn.hidden = upb.hidden = true; st.sel = null; frameSel(); if (st.v !== 'cap' && st.v !== 'fo') view('all'); st.dT = 1; kick(); });
-    Q('.ck-top').addEventListener('click', (e) => { const b = e.target.closest('button'); if (!b) return; const a = b.dataset.a; if (a === 'yoke') { const h = st.hy || st.vhy; st.hy = !h; st.vhy = false; yokes(); } if (a === 'snd') { st.snd = !st.snd; try { localStorage.setItem(SND, st.snd ? '1' : '0'); } catch (x) { /* private */ } b.classList.toggle('on', st.snd); b.setAttribute('aria-pressed', st.snd); b.textContent = 'เสียง: ' + (st.snd ? 'เปิด' : 'ปิด'); } if (a === 'reset') { S = fresh(); hook.state = S; selF.value = '0'; st.free = false; st.done.clear(); view('all'); select('crsL', false); list(); S.cd = 1; } kick(); });
+    selF.addEventListener('change', () => { if (LM.on) learn(false); clearFault(S); const f = FAULTS[+selF.value]; f[1](S); card.t.textContent = f[0]; card.n.textContent = 'จำลองเหตุ'; card.d.textContent = f[2]; card.en.textContent = card.ab.textContent = card.st.textContent = ''; dn.hidden = upb.hidden = true; st.sel = null; frameSel(); if (f[3]) view(f[3]); else if (st.v !== 'cap' && st.v !== 'fo') view('all'); st.dT = 1; kick(); });
+    Q('.ck-top').addEventListener('click', (e) => { const b = e.target.closest('button'); if (!b) return; const a = b.dataset.a; if (a === 'lp') learn(!LM.on); if (a === 'yoke') { const h = st.hy || st.vhy; st.hy = !h; st.vhy = false; yokes(); } if (a === 'snd') { st.snd = !st.snd; try { localStorage.setItem(SND, st.snd ? '1' : '0'); } catch (x) { /* private */ } b.classList.toggle('on', st.snd); b.setAttribute('aria-pressed', st.snd); b.textContent = 'เสียง: ' + (st.snd ? 'เปิด' : 'ปิด'); } if (a === 'reset') { S = fresh(); hook.state = S; selF.value = '0'; st.free = false; st.done.clear(); if (LM.on) { S.cd = 1; LM.open(); } else { view('all'); select('crsL', false); list(); S.cd = 1; } } kick(); });
 
+    /* ---------- "panel by panel" mode (js/ckpanels.js) ---------- */
+    const LM = window.MSCkPanels.create({
+      kind: 'b', T, stage: Q('.ck-stage'), items: IT.map((d) => { const s = d.p === 'pit' ? [0, 0] : sizeOf(d); return { id: d.id, n: d.n, th: d.th, p: d.p, z: d.z, x: d.x, y: d.k === 'lever' ? 0.06 : d.y, w: s[0], h: s[1] }; }),
+      group: (k) => G[k], small: () => st.w < 560, view, kick: () => kick(),
+      flyTo: (a, e, f) => { aim(a, e, fitZ(e, a, f)); st.v = ''; st.vhy = true; st.hy = false; yokes(); },
+      flyItem: (id) => { focus(id); return true; }, mark: (id) => { st.sel = id; frameSel(); }, can: (id) => { const d = BY[id]; return canAct(d) || (d.k === 'an' && !d.push); }, press: (id) => press(id, 1) || ''
+    });
+    function learn(on) { if (on) LM.open(); else { LM.close(); view('all'); } Q('.b7-card').hidden = on; Q('.ck-ndl').hidden = on; const b = Q('[data-a="lp"]'); b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); tip.hidden = true; if (!on) { st.sel = null; frameSel(); } }
     /* ---------- pointer ---------- */
     const ray = new T.Raycaster(), nd = new T.Vector2(), tip = Q('.ck-tip'); let lastHit = null;
     function pick(e) { const b = cv.getBoundingClientRect(); nd.set((e.clientX - b.left) / b.width * 2 - 1, -(e.clientY - b.top) / b.height * 2 + 1); ray.setFromCamera(nd, cam); const h = ray.intersectObjects(hits, false).find((q) => !q.object.userData.off); lastHit = h || null; return h ? h.object.userData.id : null; }
-    function tipAt(id, e) { const d = BY[id], b = cv.getBoundingClientRect(), z = b.width / (cv.clientWidth || b.width), x = (e.clientX - b.left) / z, y = (e.clientY - b.top) / z; tip.innerHTML = '<b>' + esc(d.n) + '</b>' + (d.pos ? '<span>' + esc(d.pos[S.c[id]]) + '</span>' : ''); tip.hidden = false; tip.style.left = clamp(x + 14, 4, st.w - tip.offsetWidth - 4) + 'px'; tip.style.top = clamp(y + 16, 4, st.h - tip.offsetHeight - 4) + 'px'; }
+    function tipAt(id, e) { const d = BY[id], b = cv.getBoundingClientRect(), z = b.width / (cv.clientWidth || b.width), x = (e.clientX - b.left) / z, y = (e.clientY - b.top) / z; tip.innerHTML = LM.on ? '<b>' + esc(LM.name(id)) + '</b><span>' + esc(LM.why(id)) + '</span>' : '<b>' + esc(d.n) + '</b>' + (d.pos ? '<span>' + esc(d.pos[S.c[id]]) + '</span>' : ''); tip.hidden = false; tip.style.left = clamp(x + 14, 4, st.w - tip.offsetWidth - 4) + 'px'; tip.style.top = clamp(y + 16, 4, st.h - tip.offsetHeight - 4) + 'px'; }
     const turnable = (d) => d && (d.k === 'en' || d.id === 'vsW' || d.k === 'yoke' || d.k === 'lever' || ((d.k === 'lev' || d.k === 'slev') && d.u)), pts = new Map(); let drag = null, pinch = null, hov = 0;
     const gap = () => { const v = [...pts.values()]; return Math.hypot(v[0].x - v[1].x, v[0].y - v[1].y); };
-    cv.addEventListener('pointerdown', (e) => { pts.set(e.pointerId, { x: e.clientX, y: e.clientY }); try { cv.setPointerCapture(e.pointerId); } catch (x) { /* synthetic */ } if (pts.size === 2) { drag = null; S.held = 0; pinch = { d: gap(), z: st.zoom }; return; } const id = pick(e), d = BY[id]; drag = { id, d, hit: lastHit, x: e.clientX, y: e.clientY, yaw: st.yaw, pitch: st.pitch, mv: 0, t: performance.now(), acc: 0, ctl: turnable(d), y0: e.clientY }; if (d && d.k === 'yoke' && !inCmd(S)) S.held = 1; });
+    cv.addEventListener('pointerdown', (e) => { pts.set(e.pointerId, { x: e.clientX, y: e.clientY }); try { cv.setPointerCapture(e.pointerId); } catch (x) { /* synthetic */ } if (pts.size === 2) { drag = null; S.held = 0; pinch = { d: gap(), z: st.zoom }; return; } const id = pick(e), d = BY[id]; drag = { id, d, hit: lastHit, x: e.clientX, y: e.clientY, yaw: st.yaw, pitch: st.pitch, mv: 0, t: performance.now(), acc: 0, ctl: !LM.on && turnable(d), y0: e.clientY }; if (d && !LM.on && d.k === 'yoke' && !inCmd(S)) S.held = 1; });
     cv.addEventListener('pointermove', (e) => {
       if (pts.has(e.pointerId)) { const o = pts.get(e.pointerId), dy = e.clientY - o.y; pts.set(e.pointerId, { x: e.clientX, y: e.clientY }); if (pinch && pts.size === 2) { st.goal = null; st.free = true; st.zoom = clamp(pinch.z * gap() / (pinch.d || 1), 0.6, 9); kick(); return; }
         if (!drag) return; const dx = e.clientX - drag.x, DY = e.clientY - drag.y; drag.mv = Math.max(drag.mv, Math.abs(dx) + Math.abs(DY)); if (drag.mv <= 5) return;
         if (drag.ctl) { const id = drag.id, k = drag.d.k; if (k === 'yoke') { if (S.held) { S.yx = clamp(dx / 90, -1, 1); S.yy = clamp(DY / 90, -1, 1); } } else { drag.acc += k === 'lever' || ((k === 'lev' || k === 'slev') && !/^(tl|pb|fh)/.test(id)) ? dy : -dy; const u = k === 'lever' ? 34 : drag.d.u || 7; while (Math.abs(drag.acc) >= u) { const s = Math.sign(drag.acc); drag.acc -= s * u; let m; if (k === 'lever') { const n = clamp(S.c.gear + s, 0, 2); if (n !== S.c.gear) { m = act(S, 'gear', n > S.c.gear ? 1 : -1); snd('lever'); } } else { if (/^tl/.test(id)) drag.d.solo = e.shiftKey ? 1 : 0; const c0 = S.c[id]; if (drag.d.k === 'slev' && (c0 + s < 0 || c0 + s >= drag.d.pos.length)) continue; m = act(S, id, s); if (!/^t[lw]/.test(id)) snd(k, 0.4); CT[id].kn && (CT[id].kn.rotation.z -= s * 0.22); } if (m != null) { if (st.sel !== id) select(id, false); card.st.textContent = m; } } } if (e.pointerType === 'mouse') tipAt(id, e); st.dT = 1; kick(); return; }
-        st.goal = null; st.free = true; st.yaw = clamp(drag.yaw - dx * 0.0042 / st.zoom, -1.9, 1.9); st.pitch = clamp(drag.pitch + DY * 0.0042 / st.zoom, -1.5, 0.9); tip.hidden = true; kick(); return; }
-      if (e.pointerType !== 'mouse' || performance.now() - hov < 50) return; hov = performance.now(); const id = pick(e); cv.style.cursor = id ? (turnable(BY[id]) ? 'ns-resize' : 'pointer') : 'grab'; if (id) tipAt(id, e); else tip.hidden = true;
+        st.goal = null; st.free = true; st.yaw = clamp(drag.yaw - dx * 0.0042 / st.zoom, -3.3, 3.3); st.pitch = clamp(drag.pitch + DY * 0.0042 / st.zoom, -1.5, 1.5); tip.hidden = true; kick(); return; }
+      if (e.pointerType !== 'mouse' || performance.now() - hov < 50) return; hov = performance.now(); const id = pick(e); cv.style.cursor = id ? (!LM.on && turnable(BY[id]) ? 'ns-resize' : 'pointer') : 'grab'; if (id) tipAt(id, e); else tip.hidden = true;
     });
-    const up = (e) => { const tap = e.type === 'pointerup' && pts.size === 1 && drag && drag.mv <= 5 && performance.now() - drag.t < 900; pts.delete(e.pointerId); if (pts.size < 2) pinch = null; const q = drag; if (!pts.size) { drag = null; S.held = 0; } if (!tap || !q.id) return;
+    const up = (e) => { const tap = e.type === 'pointerup' && pts.size === 1 && drag && drag.mv <= 5 && performance.now() - drag.t < 900; pts.delete(e.pointerId); if (pts.size < 2) pinch = null; const q = drag; if (!pts.size) { drag = null; S.held = 0; } if (tap && LM.on) { pick(e); LM.tap(q.id, ray.ray); if (q.id && LM.sel) tipAt(LM.sel, e); else tip.hidden = true; return; } if (!tap || !q.id) return;
       const d = q.d; let m; if (d.k === 'cdu') { const h = q.hit, u = h.object.worldToLocal(h.point.clone()); m = cduTap(S, q.id.slice(-1), (u.x / d.w + 0.5) * 730, (0.5 - u.y / d.h) * 1160) || 'แตะปุ่มบนแป้นเพื่อเปลี่ยนหน้าหรือพิมพ์'; S.cd = 1; st.dT = 1; snd('cdu'); } else if (d.cells) { const h = q.hit, u = h.object.worldToLocal(h.point.clone()), cl = d.cols || d.cells.length, rw = Math.ceil(d.cells.length / cl); d.cell = clamp(Math.floor((0.5 - u.y / d.h) * rw), 0, rw - 1) * cl + clamp(Math.floor((u.x / d.w + 0.5) * cl), 0, cl - 1); m = press(q.id, 1); } else if (/^(tl|tw)/.test(d.id)) m = d.id[1] === 'l' ? 'ลากขึ้นลงเพื่อเดินคันเร่ง' : 'ลากขึ้นลงเพื่อหมุนวงล้อ'; else if (d.push === 'STD') { m = pushStd(S, q.id.slice(-1)); snd('pb'); } else m = d.k === 'en' ? 'ลากขึ้นลง หรือใช้ลูกกลิ้งเพื่อหมุน' : press(q.id, 1); select(q.id, false, m); if (e.pointerType === 'mouse') tipAt(q.id, e); else tip.hidden = true; };
     cv.addEventListener('pointerup', up); cv.addEventListener('pointercancel', up); cv.addEventListener('pointerleave', () => { tip.hidden = true; });
-    cv.addEventListener('wheel', (e) => { e.preventDefault(); const id = pick(e), d = BY[id], s = e.deltaY < 0 ? 1 : -1; if (d && (d.k === 'en' || d.id === 'vsW')) { const m = act(S, id, s); if (CT[id].kn) CT[id].kn.rotation.z -= s * 0.22; snd('en', 0.4); if (st.sel !== id) select(id, false); card.st.textContent = m; tipAt(id, e); st.dT = 1; kick(); return; } st.goal = null; st.free = true; st.zoom = clamp(st.zoom * (s > 0 ? 1.12 : 1 / 1.12), 0.6, 9); kick(); }, { passive: false });
+    cv.addEventListener('wheel', (e) => { e.preventDefault(); const id = LM.on ? null : pick(e), d = BY[id], s = e.deltaY < 0 ? 1 : -1; if (d && (d.k === 'en' || d.id === 'vsW')) { const m = act(S, id, s); if (CT[id].kn) CT[id].kn.rotation.z -= s * 0.22; snd('en', 0.4); if (st.sel !== id) select(id, false); card.st.textContent = m; tipAt(id, e); st.dT = 1; kick(); return; } st.goal = null; st.free = true; st.zoom = clamp(st.zoom * (s > 0 ? 1.12 : 1 / 1.12), 0.6, 9); kick(); }, { passive: false });
 
     /* ---------- loop ---------- */
     function frame(dt) {
       sim(S, dt); if (anim(dt)) rd.shadowMap.needsUpdate = true; lamps(); st.dT += dt; if (st.dT > 0.1) { st.dT = 0; screens(); }
-      if (st.snd && ((S.fire && !S.bell) || S.apw || S.c.ftst === 2) && (st.al += dt) > 1.1) { st.al = 0; snd('master-1', 0.5); }
+      if (st.snd && ((S.fire && !S.bell) || S.apw || S.c.ftst === 2 || S.o.horn === 1) && (st.al += dt) > 1.1) { st.al = 0; snd('master-1', 0.5); }
       world.rotation.set(-(S.pitch - 3.5) * D2R, 0, S.bank * D2R, 'ZXY'); gnd.rotation.z = -S.hdg * D2R; gnd.position.y = -S.alt * 0.3048; { const e = S.e * 1852 / LT, n = S.n * 1852 / LT; land.t.offset.set(e % 1, n % 1); }
       selM.opacity = 0.6 + 0.4 * Math.sin(S.t * 5); size(); applyCam(dt); rd.render(sc, cam);
     }
@@ -882,8 +895,8 @@
     document.addEventListener('visibilitychange', () => { st.last = 0; kick(); });
     const hook = { state: S, st, act: (id, v) => press(id, v || 1), view, select, frame: (d) => frame(d || 1 / 60), snap: () => { eye.copy(eyeG); if (st.goal) { st.yaw = st.goal.yaw; st.pitch = st.goal.pitch; st.zoom = st.goal.zoom; st.goal = null; } }, look: (a, e, f) => { size(); aim(a, e, fitZ(e, a, f)); hook.snap(); }, items: IT, lampOf: (id) => lampOf(S, id), atlas: () => ay + ah,
       ndc: (id) => { pit.updateMatrixWorld(true); const p = posOf(BY[id], new T.Vector3()).project(cam); return [p.x, p.y]; }, run: (s) => { for (let t = 0; t < s; t += 0.05) sim(S, 0.05); }, yokes: (h) => { st.hy = h; st.vhy = false; yokes(); } };
-    host._ck7 = hook;
-    load.hidden = true; size(); view('all'); hook.snap(); select('crsL', false); st.done.clear(); st.sel = null; zone('mcp'); list(); S.cd = 1; frameSel(); card.t.textContent = 'แผงหน้าและแท่นกลาง Boeing 737-800'; card.n.textContent = 'เริ่มต้น'; card.bar.style.width = '0'; card.d.textContent = 'แตะปุ่ม ไฟ หรือจอไหนก็ได้เพื่อดูว่าคืออะไร กดได้จริงและจอจะเปลี่ยนตาม หรือกด “ถัดไป” เพื่อไล่ดูทีละชิ้น'; card.en.textContent = 'Tap any control, light or display to see what it does.'; card.ab.innerHTML = ''; dn.hidden = upb.hidden = true;
+    hook.learn = LM; hook.lmNdc = (id) => hook.ndc(id); hook.learnOn = learn; host._ck7 = hook;
+    load.hidden = true; size(); view('all'); hook.snap(); select('crsL', false); st.done.clear(); st.sel = null; zone('mcp'); list(); S.cd = 1; frameSel(); card.t.textContent = 'ห้องนักบิน Boeing 737-800'; card.n.textContent = 'เริ่มต้น'; card.bar.style.width = '0'; card.d.textContent = 'แตะปุ่ม ไฟ หรือจอไหนก็ได้เพื่อดูว่าคืออะไร กดได้จริงและจอจะเปลี่ยนตาม หรือกด “ถัดไป” เพื่อไล่ดูทีละชิ้น'; card.en.textContent = 'Tap any control, light or display to see what it does.'; card.ab.innerHTML = ''; dn.hidden = upb.hidden = true;
     frame(1 / 60); kick();
   }
 

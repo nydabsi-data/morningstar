@@ -277,7 +277,7 @@
     add('brN', 'kn', 0.705, 'ND BRIGHTNESS', 'ND', 'ปรับความสว่างจอ ND · หมุนไป OFF = ปิดจอ', { pos: DIMR, v: 2, ang: DA });
     add('gpws', 'pb', 0.63, 'GPWS / G/S', 'GPWS G/S', 'ไฟแดง GPWS = ใกล้พื้นอันตราย · ไฟเหลือง G/S = ต่ำกว่าแนวร่อน · กดเพื่อทดสอบไฟ', { lg: [['GPWS', 'r', 'testgp'], ['G/S', 'a', 'testgp']], mom: 1, pos: MOM });
     add('terr', 'pb', 0.55, 'TERR ON ND', 'TERR ON ND', 'แสดงภูมิประเทศรอบเครื่องบน ND (ขึ้นคำว่า TERR) · แถวสุวรรณภูมิเป็นที่ราบ จึงไม่มีสีภูเขาขึ้น', { lg: [['', 'w', null], ['ON', 'g', 1]] });
-    add('ls', 'kn', 0.992, 'LOUDSPEAKER', 'LOUD SPKR', 'ความดังลำโพงของฝั่งนี้ (ในบทฝึกนี้หมุนได้ แต่ไม่เปลี่ยนเสียงจริง)', { y: -0.045, pos: ['OFF', 'MID', 'MAX'], v: 1, ang: DA });
+    add('lspk', 'kn', 0.992, 'LOUDSPEAKER', 'LOUD SPKR', 'ความดังลำโพงของฝั่งนี้ (ในบทฝึกนี้หมุนได้ แต่ไม่เปลี่ยนเสียงจริง)', { y: -0.045, pos: ['OFF', 'MID', 'MAX'], v: 1, ang: DA });
   });
   /* standby instrument (ISIS): six small controls on its own bezel, under the screen (z = height of the bezel face) */
   const isb = (id, x, y, n, t, th, e) => Object.assign({ id, p: 'mip', k: 'pb', x, y, z: 0.022, n: 'ISIS ' + n, sm: 0.5, nolab: 1, lg: [[t, 'w', 'cap'], null], th }, e || {});
@@ -1452,7 +1452,7 @@
         '<label class="ck-view"><span>มุมมอง</span><select aria-label="เลือกมุมมองในห้องนักบิน">' +
           Object.keys(VIEWS).map((k) => '<option value="' + k + '">' + esc(VIEWS[k].n) + '</option>').join('') + '</select></label>' +
         '<button type="button" class="gb-b" data-a="nd" aria-pressed="false">อ่านจอ ND</button>' +
-        '<div class="ck-seg" role="group" aria-label="โหมด"><button type="button" class="on" data-m="learn">สอนทีละขั้น</button><button type="button" data-m="free">เล่นอิสระ</button></div>' +
+        '<div class="ck-seg" role="group" aria-label="โหมด"><button type="button" class="on" data-m="learn">สอนทีละขั้น</button><button type="button" data-m="panel">เรียนรู้รายแผง</button><button type="button" data-m="free">เล่นอิสระ</button></div>' +
         '<button type="button" class="gb-b' + (sndPref() ? ' on' : '') + '" data-a="snd" aria-pressed="' + sndPref() + '">เสียง: ' + (sndPref() ? 'เปิด' : 'ปิด') + '</button>' +
         '<button type="button" class="gb-b" data-a="reset">เริ่มใหม่</button>' +
       '</div>' +
@@ -2492,6 +2492,7 @@
     }
     function highlight() {
       Object.values(CT).forEach((o) => { o.ring.visible = false; });
+      if (st.mode === 'panel') { if (LM.sel && CT[LM.sel]) CT[LM.sel].ring.visible = true; return; }
       if (st.mode !== 'learn' || st.nd) return;
       MCDU.forEach((m) => { m.ring.visible = false; });
       const nd = curNeed(); if (!nd) return;
@@ -2638,6 +2639,7 @@
       tip.innerHTML = '<b>' + esc(name) + (val ? ' · ' + esc(val) : '') + '</b>' + (th ? '<span>' + esc(th) + '</span>' : '');
       tip.hidden = false; tip.style.left = Math.max(4, Math.min(e.clientX - r.left + 14, r.width - 250)) + 'px'; tip.style.top = Math.min(e.clientY - r.top + 12, r.height - 90) + 'px';
     };
+    const learnTip = (id, e) => { const r = stage.getBoundingClientRect(); tip.innerHTML = '<b>' + esc(LM.name(id)) + '</b><span>' + esc(LM.why(id)) + '</span>'; tip.hidden = false; tip.style.left = Math.max(4, Math.min(e.clientX - r.left + 14, r.width - 250)) + 'px'; tip.style.top = Math.min(e.clientY - r.top + 12, r.height - 90) + 'px'; };
     /* ---- dragging levers, wheels, knobs and sidesticks (each pointer its own drag: two fingers can move two levers) ---- */
     const DRAG_IDS = { thr: 1, flap: 1, splr: 1, gear: 1, ths: 1, rud: 1, stkL: 1, stkR: 1, pedL: 1, pedR: 1, brkL: 1, brkR: 1, tillerL: 1, tillerR: 1 };
     const setBrake = (side, on) => { S['brkHold' + side] = on ? 1 : 0; if (on) S['brkT' + side] = 0.45; };
@@ -2723,7 +2725,7 @@
     cv.addEventListener('pointerdown', (e) => {
       unlockAudio();
       const hit = pickHit(e), hid = hit && hit.userData.id;
-      if (hid && DRAG_IDS[hid]) { cv.setPointerCapture(e.pointerId); startCtlDrag(e, hit); return; }
+      if (hid && DRAG_IDS[hid] && st.mode !== 'panel') { cv.setPointerCapture(e.pointerId); startCtlDrag(e, hit); return; }
       pts.set(e.pointerId, { x: e.clientX, y: e.clientY }); cv.setPointerCapture(e.pointerId);
       if (pts.size === 2) { drag = null; pinch = { d: gap(), z: st.zoom }; } else drag = { x: e.clientX, y: e.clientY, yaw: st.yaw, pitch: st.pitch, moved: 0, t: performance.now() };
     });
@@ -2741,6 +2743,7 @@
       if (e.pointerType !== 'mouse' || performance.now() - hoverT < 50) return;
       hoverT = performance.now();
       const id = pick(e);
+      if (st.mode === 'panel') { cv.style.cursor = id ? 'pointer' : 'grab'; if (id) learnTip(id, e); else tip.hidden = true; return; }
       cv.style.cursor = id ? (/^(ped|brk|oxy|tbl|compass)/.test(id) ? 'pointer' : /^tiller/.test(id) ? 'ew-resize' : DRAG_IDS[id] ? 'ns-resize' : 'pointer') : 'grab';
       if (id) tipAt(id, e); else tip.hidden = true;
     });
@@ -2749,7 +2752,7 @@
       const tap = e.type === 'pointerup' && pts.has(e.pointerId) && pts.size === 1 && drag && drag.moved <= 5 && performance.now() - drag.t < 700;
       pts.delete(e.pointerId); if (pts.size < 2) pinch = null; if (!pts.size) drag = null;
       if (tap) {
-        const id = pick(e); if (!id) return;
+        const id = pick(e); if (st.mode === 'panel') { LM.tap(id, ray.ray); if (id && LM.sel) learnTip(LM.sel, e); else tip.hidden = true; return; } if (!id) return;
         if (/^du\d$/.test(id) && !st.nd) { openZoom(+id[2]); return; }
         if (id.startsWith('mcdu')) { const k = mcduHitKey(); mcduPress(st.hit.object.userData.mcdu, k); if (e.pointerType === 'mouse') tipAt(id, e); return; }
         if (id === 'ipad') { ipadTap(); if (e.pointerType === 'mouse') tip.hidden = true; return; }
@@ -2773,7 +2776,7 @@
     }
     cv.addEventListener('wheel', (e) => {
       e.preventDefault();
-      const id = pick(e), dir = e.deltaY < 0 ? 1 : -1;
+      const id = st.mode === 'panel' ? null : pick(e), dir = e.deltaY < 0 ? 1 : -1;
       if (id && CTL_BY[id] && CTL_BY[id].k === 'fk') { turn(id, dir); tipAt(id, e); return; }
       if (id === 'thr') {
         const lo = S.c.rev ? TLA_REV : TLA_DET[0], b = Math.max(S.tlg[0], S.tlg[1]), a = clamp(b + dir * 1.5, lo, 22);
@@ -2809,10 +2812,26 @@
     host.querySelector('.ck-seg').addEventListener('click', (e) => {
       const b = e.target.closest('button'); if (!b) return;
       st.mode = b.dataset.m; host.querySelectorAll('.ck-seg button').forEach((x) => x.classList.toggle('on', x === b));
-      host.querySelector('.ck-guide').hidden = st.mode !== 'learn'; host.querySelector('.ck-free').hidden = st.mode === 'learn';
+      host.querySelector('.ck-guide').hidden = st.mode !== 'learn'; host.querySelector('.ck-free').hidden = st.mode !== 'free';
+      if ((st.mode === 'panel') !== LM.on) learnPanels(st.mode === 'panel');
       if (st.mode === 'learn' && !st.nd) aimStep(st.si);
       kick();
     });
+    /* "panel by panel" mode (js/ckpanels.js): the deck is powered up for it, and the lesson's own aircraft comes back afterwards */
+    let S0 = null, si0 = 0; const boxH = new T.Box3(), boxL = new T.Box3Helper(boxH, 0xFFD21F); boxL.visible = false; sc.add(boxL);
+    const LM = window.MSCkPanels.create({
+      kind: 'a', T, stage, items: CTL.concat(Object.keys(TIPS).map((k) => ({ id: k, n: TIPS[k][0], th: TIPS[k][1] })), [1, 2].map((i) => ({ id: 'mcdu' + i, n: 'MCDU ' + i + (i === 1 ? ' (กัปตัน)' : ' (F/O)'), th: '' }))),
+      group: (k) => P[k].g, small: () => st.w < 560, view, kick: () => kick(),
+      flyTo: (a, e, f) => { const q = aimAt(a, e); st.goal = { yaw: q.yaw, pitch: q.pitch, zoom: clamp(66 / (2 * Math.atan(Math.max(f[1], f[0] / (st.w / st.h || 1.67)) / 2 / Math.hypot(a[0] - e[0], a[1] - e[1], a[2] - e[2])) / D2R), 0.6, 6) }; st.free = false; },
+      flyItem: (id) => { if (id === 'tblL') { view('table'); return true; } if (!/^(tiller|oxy|stk|tbl)R$/.test(id)) return false; const m = clickables.find((q) => q.userData.id === id); if (!m) return false; pit.updateMatrixWorld(true); const w = new T.Vector3(); m.getWorldPosition(w); const q = aimAt([w.x, w.y, w.z], [0.5, 1.3, 0.32]); st.goal = { yaw: q.yaw, pitch: q.pitch, zoom: 1.6 }; return true; },
+      mark: (id) => { boxL.visible = false; if (!id || CT[id]) return; pit.updateMatrixWorld(true); boxH.makeEmpty(); clickables.forEach((m) => { if (m.userData.id === id) boxH.expandByObject(m); }); boxL.visible = !boxH.isEmpty(); },
+      can: (id) => !!CTL_BY[id] || /^(oxy|tbl)/.test(id), press: (id) => { if (/^(oxy|tbl)/.test(id)) { S[id] = S[id] ? 0 : 1; snd('latch'); return ''; } act(id); const d = CTL_BY[id]; return d.pos.length ? 'ตอนนี้: ' + d.pos[S.c[id]] : ''; }
+    });
+    function learnPanels(on) {
+      if (st.nd) setND(false);
+      if (on) { S0 = S; si0 = st.si; readyTO(); st.free = false; setSteps(false); LM.open(); } else { if (S0) { S = S0; hook.state = S; S0 = null; updAll(true); st.drawT = 1; goStep(si0); } LM.close(); if (st.mode === 'free') view('home'); }
+      ['.ck-steps', '.ck-thr', '.ck-feet'].forEach((q) => { host.querySelector(q).style.display = on ? 'none' : ''; }); host.querySelector('[data-a="nd"]').hidden = on; tip.hidden = true;
+    }
     /* "read the ND": camera flies to ND 1, numbered markers over its parts, legend below; a number outlines its part */
     const ndm = host.querySelector('.ck-ndm'), ndl = host.querySelector('.ck-ndl'), ndBtn = host.querySelector('[data-a="nd"]');
     function setND(on) {
@@ -2850,7 +2869,7 @@
         b.textContent = 'เสียง: ' + (on ? 'เปิด' : 'ปิด'); b.classList.toggle('on', on); b.setAttribute('aria-pressed', String(on));
         audioState();
       }
-      if (b.dataset.a === 'reset') { S = freshState(); hook.state = S; ip.msg = ''; updAll(true); goStep(0); }
+      if (b.dataset.a === 'reset') { S = freshState(); hook.state = S; ip.msg = ''; updAll(true); if (st.mode === 'panel') { S0 = S; si0 = 0; readyTO(); LM.open(); } else goStep(0); }
     });
     /* step list: tap a row to go there (forward rows complete the steps in between); the header folds the list */
     SL.addEventListener('click', (e) => { const li = e.target.closest('li'); if (!li) return; const k = +li.dataset.i; if (st.nd) setND(false); if (st.mode !== 'learn') host.querySelector('.ck-seg [data-m="learn"]').click(); goStep(k, k > st.si); if (st.w < 560) setSteps(false); kick(); });
@@ -3003,7 +3022,7 @@
       if (animLevers(dt)) moving = true;
       if (moving || st.shT > 0) rd.shadowMap.needsUpdate = true;   // the deck is static: redraw the sun's shadow only while a lever or switch moves
       st.shT = moving ? 0.2 : (st.shT || 0) - dt;
-      highlight(); ringM.opacity = 0.55 + 0.45 * Math.sin(S.t * 5.5);
+      highlight(); ringM.opacity = 0.55 + 0.45 * Math.sin(S.t * 5.5); { const y = st.mode === 'panel'; ringM.blending = y ? T.NormalBlending : T.AdditiveBlending; ringM.color.setHex(y ? 0xFFB800 : 0xFFFFFF); if (y) ringM.opacity = 1; }
       rwy.position.z = S.dist; rwy.position.x = -S.lat;
       grassT.t.offset.y = (S.dist / 40) % 1; grassT.t.offset.x = (S.lat / 40) % 1;
       world.position.y = -S.alt; world.rotation.x = -S.pitch * D2R; dome.rotation.x = world.rotation.x; world.rotation.y = dome.rotation.y = S.psi;
@@ -3058,6 +3077,7 @@
       sound: () => { if (!st.snd) st.snd = makeSound(); if (st.snd) st.snd.on = true; return st.snd; }, sndMap, sndKey: (id, v) => sndKey(CTL_BY[id], v),
       mcdu: (i, keys) => { keys.forEach((k) => mcduPress(i, MCDU_BY[k], true)); drawMCDU(i); return S.mcdu[i]; }
     };
+    hook.learn = LM; hook.lmNdc = (id) => { pit.updateMatrixWorld(true); const m = clickables.find((q) => q.userData.id === id); if (!m) return null; const p = (CT[id] ? ctlPos(id) : new T.Box3().setFromObject(m).getCenter(new T.Vector3())).project(cam); return [p.x, p.y]; };
     host._ck = hook;
     kick();
   }

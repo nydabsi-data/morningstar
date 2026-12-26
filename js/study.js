@@ -15,7 +15,7 @@
   'use strict';
 
   /* ---------- Content (loaded once, the first time a subject is opened) ---------- */
-  const CONTENT_V='40';                       // bump after every edit of a file in data/
+  const CONTENT_V='41';                       // bump after every edit of a file in data/
   const DATA_SUBJECTS = ['physics', 'math', 'aviation', 'aptitude'];   // subjects with a data/<id>/ folder
   let content = null;
   const loaded = {}, loading = {};
@@ -32,7 +32,7 @@
   // core.js first, then only the files of the opened subject
   function loadContent(sid) {
     return loadScript('data/core.js').then(() => Promise.all((DATA_SUBJECTS.includes(sid) ? ['lessons', 'figures', 'quiz'] : [])
-      .map((f) => loadScript('data/' + sid + '/' + f + '.js')).concat(sid === 'aptitude' ? [loadScript('js/aptitude.js')] : [])))
+      .map((f) => loadScript('data/' + sid + '/' + f + '.js')).concat(sid === 'aptitude' ? ['joytrain', 'memtrain', 'flydeck', 'multitrain', 'aptplay', 'dotwalk', 'aptitude'].map((f) => loadScript('js/' + f + '.js')) : [])))
       .then(() => { content = window.MS_CONTENT; loaded[sid] = true; });
   }
   // exam sets of a subject; a subject without its own sets gets one set per chapter quiz
@@ -199,7 +199,11 @@
     globe: (s) => '<div class="nt-globe" data-set="' + esc(s.trim() || 'geo') + '"></div>',     // 'globe: geo' / 'globe: war' = 3D globe (js/globe.js)
     plane3d: (s) => '<div class="nt-plane3d" data-set="' + esc(s.trim() || 'airbus') + '"></div>',   // 'plane3d: airbus' = 3D aircraft viewer (js/plane3d.js)
     cube3d: (s) => '<div class="nt-cube3d" data-set="' + esc(s.trim() || 'fold') + '"></div>',   // 'cube3d: fold' / 'cube3d: fold 0' = step-by-step 3D player, all examples / only one (js/cube3d.js)
-    mypdf: () => '<div class="nt-mypdf"></div>',   // 'mypdf:' = the learner's own PDF next to the method (js/mypdf.js + data/aptitude/pdfquiz.js)
+    joy: () => '<div class="nt-joy"></div>',   // 'joy:' = on-screen sidestick with untimed practice (js/joytrain.js)
+    dots: () => '<div class="nt-dots"></div>',   // 'dots:' = dot walking with two hands (js/dotwalk.js)
+    play: (s) => '<div class="nt-play" data-p="' + esc(s.trim()) + '"></div>',   // 'play: gate' / 'play: compass' / 'play: words' / 'play: read' / 'play: scan' / 'play: pic' / 'play: jig' (js/aptplay.js)
+    stm: () => '<div class="nt-stm"></div>',   // 'stm:' = one-day short-term memory plan (js/memtrain.js)
+    mtask: () => '<div class="nt-mtask"></div>',   // 'mtask:' = pilot multitasking from easy to hard (js/multitrain.js)
     /* 'ex: question | step | step | answer' = exercise; the worked answer opens on a tap */
     ex: (s) => { const p = s.split('|').map((x) => esc(x.trim())), a = p.length > 1 ? p.pop() : ''; return '<div class="nt-xq"><p><i>Q</i><span>' + p[0] + '</span></p>' + (a ? '<details><summary>' + L('ดูเฉลยวิธีคิด', 'Show the worked answer') + '</summary>' + (p.length > 1 ? '<ol>' + p.slice(1).map((x) => '<li>' + x + '</li>').join('') + '</ol>' : '') + '<b>' + L('ตอบ ', 'Answer: ') + a + '</b></details>' : '') + '</div>'; },
     turbofan: () => '<div class="nt-turbofan"></div>',     // 'turbofan: leap' = running turbofan with thrust lever + sound (js/turbofan.js)
@@ -207,7 +211,7 @@
     cockpit: () => '<div class="ck-pair"><div class="ck-fleet" role="group" aria-label="' + L('เลือกเครื่องบิน', 'Choose the aircraft') + '"><button type="button" class="on" data-fl="a" aria-pressed="true">Airbus A320</button><button type="button" data-fl="b" aria-pressed="false">Boeing 737-800</button></div>' +
       '<div class="nt-cockpit"></div><div class="nt-ck737" hidden></div></div>',
   };
-  const KIND_RE = /^(tbl|step|card|vs|qa|tip|key|ppl|photo|globe|plane3d|turbofan|cockpit|cube3d|mypdf|ex):\s*/i;
+  const KIND_RE = /^(tbl|step|card|vs|qa|tip|key|ppl|photo|globe|plane3d|turbofan|cockpit|cube3d|joy|stm|mtask|dots|play|ex):\s*/i;
   function bodyHtml(lines) {
     let html = '', list = false, open = false, n = 0, grp = null, rows = [];
     const flush = () => { if (grp) { html += GROUPS[grp](rows); grp = null; rows = []; } };
@@ -229,7 +233,7 @@
       if (!open && t.trim()) sec('');
       if (kind) {
         const s = t.replace(KIND_RE, '');
-        if (kind === 'globe' || kind === 'plane3d' || kind === 'turbofan' || kind === 'cockpit' || kind === 'photo' || kind === 'cube3d' || kind === 'mypdf') wide();
+        if (kind === 'globe' || kind === 'plane3d' || kind === 'turbofan' || kind === 'cockpit' || kind === 'photo' || kind === 'cube3d' || kind === 'joy' || kind === 'stm' || kind === 'mtask' || kind === 'dots' || kind === 'play') wide();
         if (GROUPS[kind]) { grp = kind; rows.push(s); return; }
         html += SINGLE[kind](s);
         return;
@@ -332,7 +336,7 @@
     });
   }
   window.MSWiki = { photos };
-  let globeP = null, planeP = null, cubeP = null, fanP = null, ckP = null, ck7P = null, pdfP = null;
+  let globeP = null, planeP = null, cubeP = null, fanP = null, ckP = null, ck7P = null;
   const lazy = (src, done) => new Promise((ok, bad) => { const s = document.createElement('script'); s.src = src; s.onload = ok; s.onerror = () => { done(); bad(); }; document.head.appendChild(s); });
   /* Wikimedia Commons photo + credit (artist · licence), cached a week */
   const CKEY = 'ms_cm_v2';
@@ -373,16 +377,17 @@
       if (!cubeP) cubeP = lazy('js/cube3d.js?v=1', () => { cubeP = null; });
       cubeP.then(() => window.MSCube3D && window.MSCube3D.mount(root)).catch(() => { /* offline */ });
     }
-    if (root.querySelector('.nt-mypdf')) {
-      if (!pdfP) pdfP = Promise.all([lazy('data/aptitude/pdfquiz.js?v=' + CONTENT_V, () => { pdfP = null; }), lazy('js/mypdf.js?v=1', () => { pdfP = null; })]);
-      pdfP.then(() => window.MSMyPDF && window.MSMyPDF.mount(root)).catch(() => { /* offline */ });
-    }
+    if (window.MSJoy && root.querySelector('.nt-joy')) window.MSJoy.mount(root, L);
+    if (window.MSDots && root.querySelector('.nt-dots')) window.MSDots.mount(root, L);
+    if (window.MSPlay && root.querySelector('.nt-play')) window.MSPlay.mount(root, L);
+    if (window.MSMem && root.querySelector('.nt-stm')) window.MSMem.mount(root, L);
+    if (window.MSMulti && root.querySelector('.nt-mtask')) window.MSMulti.mount(root, L);
     if (root.querySelector('.nt-turbofan')) {
       if (!fanP) fanP = lazy('js/turbofan.js?v=5', () => { fanP = null; });
       fanP.then(() => window.MSTurbofan && window.MSTurbofan.mount(root)).catch(() => { /* offline */ });
     }
     if (root.querySelector('.nt-cockpit')) {
-      if (!ckP) ckP = lazy('js/cockpit.js?v=23', () => { ckP = null; });
+      if (!ckP) ckP = lazy('js/ckpanels.js?v=1', () => { ckP = null; }).then(() => lazy('js/cockpit.js?v=24', () => { ckP = null; }));
       ckP.then(() => window.MSCockpit && window.MSCockpit.mount(root)).catch(() => { /* offline */ });
       root.querySelectorAll('.ck-pair').forEach((w) => w.querySelector('.ck-fleet').addEventListener('click', (e) => {
         const b = e.target.closest('button'); if (!b) return;
@@ -390,7 +395,7 @@
         w.querySelectorAll('.ck-fleet button').forEach((q) => { q.classList.toggle('on', q === b); q.setAttribute('aria-pressed', q === b); });
         w.querySelector('.nt-cockpit').hidden = bo; h7.hidden = !bo;
         if (!bo) return;
-        if (!ck7P) ck7P = lazy('js/cockpit737.js?v=2', () => { ck7P = null; });
+        if (!ck7P) ck7P = lazy('js/cockpit737ov.js?v=1', () => { ck7P = null; }).then(() => lazy('js/cockpit737.js?v=4', () => { ck7P = null; }));
         ck7P.then(() => window.MSCockpit737 && window.MSCockpit737.mount(w)).catch(() => { h7.textContent = L('โหลดไม่ได้ ลองต่ออินเทอร์เน็ตแล้วกดใหม่', 'Could not load. Check the connection and try again'); });
       }));
     }

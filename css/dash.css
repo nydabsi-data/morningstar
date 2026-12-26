@@ -1102,3 +1102,25 @@ svg tspan.arw-t { font-weight: 700; opacity: .75; }
 .ck-feet button { flex: 1; height: 26px; padding: 0 8px; border-radius: 7px; border: 1px solid #3A465C; background: #1A2332; color: #E9EEF6; font: inherit; font-size: 11px; font-weight: 700; white-space: nowrap; cursor: pointer; touch-action: none; user-select: none; -webkit-user-select: none; }
 .ck-feet button.on { border-color: #7FD3FF; background: #22344C; }
 @media (max-width: 600px) { .ck-feet { bottom: 48px; right: 8px; } .ck-steps { bottom: 108px; } }
+/* Airbus / Boeing switch above the cockpit, and the 737 panel's own parts (js/cockpit737.js) */
+.ck-pair { display: grid; gap: 10px; min-width: 0; }
+.ck-fleet { display: inline-flex; justify-self: start; padding: 3px; border-radius: 999px; border: 1px solid color-mix(in srgb, var(--pen) 22%, transparent); background: var(--paper); }
+.ck-fleet button { height: 34px; padding: 0 16px; border: 0; border-radius: 999px; background: transparent; color: var(--pen); font: inherit; font-size: 13px; font-weight: 700; cursor: pointer; }
+.ck-fleet button.on { background: var(--pen); color: var(--paper); }
+.ck-fleet button:focus-visible, .b7-z button:focus-visible, .b7-l button:focus-visible { outline: 2px solid #3FA7FF; outline-offset: 2px; }
+.nt-ck737 { display: grid; gap: 10px; min-width: 0; margin: 6px 0 14px; }
+.nt-cockpit[hidden], .nt-ck737[hidden], .nt-ck737 [hidden] { display: none; }
+.b7-en { margin: 4px 0 0; font-size: 12.5px; line-height: 1.5; color: var(--ink2); }
+.b7-ab { margin: 8px 0 0; padding: 7px 10px; border-radius: 8px; font-size: 12.5px; line-height: 1.5; background: color-mix(in srgb, var(--pen) 6%, transparent); }
+.b7-ab:empty { display: none; }
+.b7-z { display: flex; flex-wrap: wrap; gap: 6px; }
+.b7-z button { height: 32px; padding: 0 12px; border-radius: 999px; border: 1px solid color-mix(in srgb, var(--pen) 20%, transparent); background: transparent; color: var(--pen); font: inherit; font-size: 12.5px; font-weight: 600; cursor: pointer; }
+.b7-z button small { margin-left: 6px; font-size: 11px; font-weight: 400; opacity: .7; }
+.b7-z button.on { background: var(--pen); color: var(--paper); }
+.b7-zn { margin: 8px 0; font-size: 12px; color: var(--ink2); }
+.nt-ck737 .ck-ndl ol.b7-l { grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 4px; max-height: 260px; overflow-y: auto; }
+.nt-ck737 .ck-ndl li { padding: 0; margin: 0; }
+.nt-ck737 .ck-ndl li::before { content: none; }
+.nt-ck737 .ck-ndl li button { display: block; font-size: 12.5px; }
+.nt-ck737 .ck-ndl li button.ok::after { content: " ✓"; color: #1F9D55; font-weight: 700; }
+@media (max-width: 600px) { .ck-fleet { justify-self: stretch; } .ck-fleet button { flex: 1; padding: 0 8px; } .nt-ck737 .ck-ndl ol.b7-l { grid-template-columns: 1fr 1fr; } }

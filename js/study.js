@@ -14,7 +14,7 @@
   'use strict';
 
   /* ---------- Content (loaded once, the first time a subject is opened) ---------- */
-  const CONTENT_V = '32';                       // bump after every edit of a file in data/
+  const CONTENT_V = '33';                       // bump after every edit of a file in data/
   const DATA_SUBJECTS = ['physics', 'math', 'aviation'];   // subjects with a data/<id>/ folder
   let content = null;
   const loaded = {}, loading = {};
@@ -182,7 +182,9 @@
     globe: (s) => '<div class="nt-globe" data-set="' + esc(s.trim() || 'geo') + '"></div>',     // 'globe: geo' / 'globe: war' = 3D globe (js/globe.js)
     plane3d: (s) => '<div class="nt-plane3d" data-set="' + esc(s.trim() || 'airbus') + '"></div>',   // 'plane3d: airbus' = 3D aircraft viewer (js/plane3d.js)
     turbofan: () => '<div class="nt-turbofan"></div>',     // 'turbofan: leap' = running turbofan with thrust lever + sound (js/turbofan.js)
-    cockpit: () => '<div class="nt-cockpit"></div>',       // 'cockpit: a320' = 3D glass cockpit trainer, cold & dark to take-off (js/cockpit.js)
+    /* 'cockpit: a320' = 3D glass cockpit trainer (js/cockpit.js), with a switch to the Boeing 737-800 front panels (js/cockpit737.js) */
+    cockpit: () => '<div class="ck-pair"><div class="ck-fleet" role="group" aria-label="' + L('เลือกเครื่องบิน', 'Choose the aircraft') + '"><button type="button" class="on" data-fl="a" aria-pressed="true">Airbus A320</button><button type="button" data-fl="b" aria-pressed="false">Boeing 737-800</button></div>' +
+      '<div class="nt-cockpit"></div><div class="nt-ck737" hidden></div></div>',
   };
   const KIND_RE = /^(tbl|step|card|vs|qa|tip|key|ppl|photo|globe|plane3d|turbofan|cockpit):\s*/i;
   function bodyHtml(lines) {
@@ -298,7 +300,7 @@
     });
   }
   window.MSWiki = { photos };
-  let globeP = null, planeP = null, fanP = null, ckP = null;
+  let globeP = null, planeP = null, fanP = null, ckP = null, ck7P = null;
   const lazy = (src, done) => new Promise((ok, bad) => { const s = document.createElement('script'); s.src = src; s.onload = ok; s.onerror = () => { done(); bad(); }; document.head.appendChild(s); });
   /* Wikimedia Commons photo + credit (artist · licence), cached a week */
   const CKEY = 'ms_cm_v2';
@@ -342,6 +344,15 @@
     if (root.querySelector('.nt-cockpit')) {
       if (!ckP) ckP = lazy('js/cockpit.js?v=22', () => { ckP = null; });
       ckP.then(() => window.MSCockpit && window.MSCockpit.mount(root)).catch(() => { /* offline */ });
+      root.querySelectorAll('.ck-pair').forEach((w) => w.querySelector('.ck-fleet').addEventListener('click', (e) => {
+        const b = e.target.closest('button'); if (!b) return;
+        const bo = b.dataset.fl === 'b', h7 = w.querySelector('.nt-ck737');
+        w.querySelectorAll('.ck-fleet button').forEach((q) => { q.classList.toggle('on', q === b); q.setAttribute('aria-pressed', q === b); });
+        w.querySelector('.nt-cockpit').hidden = bo; h7.hidden = !bo;
+        if (!bo) return;
+        if (!ck7P) ck7P = lazy('js/cockpit737.js?v=1', () => { ck7P = null; });
+        ck7P.then(() => window.MSCockpit737 && window.MSCockpit737.mount(w)).catch(() => { h7.textContent = L('โหลดไม่ได้ ลองต่ออินเทอร์เน็ตแล้วกดใหม่', 'Could not load. Check the connection and try again'); });
+      }));
     }
     if (!root.querySelector('.nt-globe')) return;
     if (!globeP) globeP = lazy('js/globe.js?v=4', () => { globeP = null; });

@@ -15,7 +15,7 @@
   'use strict';
 
   /* ---------- Content (loaded once, the first time a subject is opened) ---------- */
-  const CONTENT_V='44';                       // bump after every edit of a file in data/
+  const CONTENT_V='45';                       // bump after every edit of a file in data/
   const DATA_SUBJECTS = ['physics', 'math', 'aviation', 'aptitude'];   // subjects with a data/<id>/ folder
   let content = null;
   const loaded = {}, loading = {};
@@ -205,7 +205,7 @@
     stm: () => '<div class="nt-stm"></div>',   // 'stm:' = one-day short-term memory plan (js/memtrain.js)
     mtask: () => '<div class="nt-mtask"></div>',   // 'mtask:' = pilot multitasking from easy to hard (js/multitrain.js)
     /* 'ex: question | step | step | answer' = exercise; the worked answer opens on a tap */
-    ex: (s) => { const p = s.split('|').map((x) => esc(x.trim())), a = p.length > 1 ? p.pop() : ''; return '<div class="nt-xq"><p><i>Q</i><span>' + p[0] + '</span></p>' + (a ? '<details><summary>' + L('ดูเฉลยวิธีคิด', 'Show the worked answer') + '</summary>' + (p.length > 1 ? '<ol>' + p.slice(1).map((x) => '<li>' + x + '</li>').join('') + '</ol>' : '') + '<b>' + L('ตอบ ', 'Answer: ') + a + '</b></details>' : '') + '</div>'; },
+    ex: (s) => { const p = s.split('|').map((x) => esc(x.trim())), a = p.length > 1 ? p.pop() : ''; return '<div class="nt-xq"><p><i>Q</i><span>' + p[0] + '</span></p>' + (a ? '<details><summary>' + L('เฉลย', 'Answer') + '</summary>' + (p.length > 1 ? '<ol>' + p.slice(1).map((x) => '<li>' + x + '</li>').join('') + '</ol>' : '') + '<b>' + L('ตอบ ', 'Answer: ') + a + '</b></details>' : '') + '</div>'; },
     turbofan: () => '<div class="nt-turbofan"></div>',     // 'turbofan: leap' = running turbofan with thrust lever + sound (js/turbofan.js)
     /* 'cockpit: a320' = 3D glass cockpit trainer (js/cockpit.js), with a switch to the Boeing 737-800 front panels (js/cockpit737.js) */
     cockpit: () => '<div class="ck-pair"><div class="ck-fleet" role="group" aria-label="' + L('เลือกเครื่องบิน', 'Choose the aircraft') + '"><button type="button" class="on" data-fl="a" aria-pressed="true">Airbus A320</button><button type="button" data-fl="b" aria-pressed="false">Boeing 737-800</button></div>' +
@@ -225,9 +225,10 @@
       if (grp && kind !== grp) flush();
       if (/^##\s*/.test(t)) {
         /* '## title {purple}' = colour the whole section (e.g. Thai Airways purple) */
-        const cm = t.match(/\s*\{(purple|wide|two)\}\s*$/), h = t.replace(/^##\s*/, '').replace(/\s*\{(purple|wide|two)\}\s*$/, '');
-        sec((QUICK_RE.test(h) ? 'nt-quick' + (/ข้อผิดพลาด|mistake/i.test(h) ? ' nt-warn' : '') : '') + (cm ? (cm[1] === 'wide' ? ' nt-wide' : cm[1] === 'two' ? ' nt-wide nt-two' : ' nt-c-' + cm[1]) : ''));   // {wide} = full-width section · {two} = full width, cards in 2 columns
-        html += '<h3 data-n="' + n + '"><span>' + esc(h) + '</span></h3>';
+        const cm = t.match(/\s*\{(purple|wide|two|fold)\}\s*$/), h = t.replace(/^##\s*/, '').replace(/\s*\{(purple|wide|two|fold)\}\s*$/, '');
+        sec((QUICK_RE.test(h) ? 'nt-quick' + (/ข้อผิดพลาด|mistake/i.test(h) ? ' nt-warn' : '') : '') + (cm ? (cm[1] === 'wide' ? ' nt-wide' : cm[1] === 'fold' ? ' nt-fold' : cm[1] === 'two' ? ' nt-wide nt-two' : ' nt-c-' + cm[1]) : ''));   // {wide} = full-width section · {two} = full width, cards in 2 columns
+        const title = '<span>' + esc(h) + '</span>';
+        html += '<h3 data-n="' + n + '">' + (cm && cm[1] === 'fold' ? '<button type="button" class="nt-fb" aria-expanded="false">' + title + '</button>' : title) + '</h3>';   // {fold} = closed until the title is tapped
         return;
       }
       if (!open && t.trim()) sec('');
@@ -442,6 +443,8 @@
     let down = null;
     paper.addEventListener('mousedown', (e) => { down = [e.clientX, e.clientY]; });
     paper.addEventListener('click', (e) => {
+      const fold = e.target.closest('.nt-fb');
+      if (fold) { fold.setAttribute('aria-expanded', String(fold.closest('.nt-sec').classList.toggle('open'))); return; }
       const b = e.target.closest('[data-z]');
       if (b) { const k = b.dataset.z; if (k === 'tool') { Z.on = !Z.on; saveZ(); applyZoom(paper); } else if (k === '0') { Z.i = 4; saveZ(); applyZoom(paper); } else stepZoom(paper, k === '+' ? 1 : -1); return; }
       if (!Z.on || e.target.closest('a, button, input, summary, .nt-zbar')) return;

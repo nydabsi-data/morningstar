@@ -1419,3 +1419,15 @@ button.mm-c { cursor: pointer; } .mm-c.off { opacity: .4; border-style: dashed; 
 .c3-bar { display: flex; align-items: center; gap: 6px; } .c3-b { flex: none; width: 40px; height: 40px; border-radius: 50%; border: 1px solid color-mix(in srgb, var(--pen) 22%, transparent); background: var(--paper); color: var(--pen); display: grid; place-items: center; cursor: pointer; } .c3-b svg { width: 20px; height: 20px; fill: currentColor; }
 .c3-bar input { flex: 1; min-width: 60px; accent-color: var(--c5); } .c3-n { font-size: 13px; font-variant-numeric: tabular-nums; color: var(--ink2); } .c3-tip { color: var(--ink2); font-size: 12.5px; }
 .jg-hole { fill: none; stroke: var(--c4); stroke-width: 2; stroke-dasharray: 5 4; } .nt-fig svg text.jg-t { text-anchor: middle; font-size: 14px; font-weight: 600; }
+
+/* Exercises: one row until the answer is opened; a "{fold}" section stays closed until its title is tapped */
+.nt-xq { margin-bottom: 8px; }
+.nt-xq:has(details:not([open])) { display: flex; align-items: center; }
+.nt-xq:has(details:not([open])) p { flex: 1; min-width: 0; padding: 6px 12px; }
+.nt-xq details:not([open]) { flex: none; border-top: 0; }
+.nt-xq details:not([open]) summary { padding: 6px 12px; white-space: nowrap; }
+.nt-fold:not(.open) > :not(h3) { display: none !important; }
+.nt-fb { all: unset; cursor: pointer; display: inline-flex; align-items: center; gap: 8px; }
+.nt-fb::after { content: '▸'; }
+.nt-fb[aria-expanded="true"]::after { content: '▾'; }
+.nt-fb:focus-visible { outline: 2px solid var(--ac); outline-offset: 3px; border-radius: 6px; }

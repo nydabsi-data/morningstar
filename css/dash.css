@@ -617,7 +617,7 @@ div.tm-sub small { line-height: 1.6; }
 .nt-vs p { margin: 0; line-height: 1.6; font-size: 13.5px; }
 .nt-vs i { align-self: center; font-style: normal; font-family: var(--hand); font-weight: 700; font-size: 12px; color: var(--ink2); }
 .nt-qa { margin: 0 0 12px; border-radius: 12px; border: 1.5px solid color-mix(in srgb, var(--pen) 30%, transparent); background: var(--paper); overflow: hidden; }
-.nt-qa p { display: flex; white-space: pre-line; gap: 10px; margin: 0; padding: 8px 12px; font-size: 14px; line-height: 1.65; }
+.nt-qa p { display: flex; gap: 10px; margin: 0; padding: 8px 12px; font-size: 14px; line-height: 1.65; }
 .nt-qa p + p { border-top: 1.5px dashed color-mix(in srgb, var(--pen) 22%, transparent); background: color-mix(in srgb, var(--paper) 75%, var(--hl)); }
 .nt-qa i { flex: none; font-style: normal; width: 24px; height: 24px; border-radius: 50%; display: grid; place-items: center; font-family: var(--hand); font-weight: 700; font-size: 13px; background: var(--pen); color: var(--paper); }
 .nt-qa p + p i { background: var(--ac); color: var(--on-ac); }

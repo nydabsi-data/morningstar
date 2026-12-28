@@ -15,7 +15,7 @@
   'use strict';
 
   /* ---------- Content (loaded once, the first time a subject is opened) ---------- */
-  const CONTENT_V='43';                       // bump after every edit of a file in data/
+  const CONTENT_V='44';                       // bump after every edit of a file in data/
   const DATA_SUBJECTS = ['physics', 'math', 'aviation', 'aptitude'];   // subjects with a data/<id>/ folder
   let content = null;
   const loaded = {}, loading = {};
@@ -444,7 +444,7 @@
     paper.addEventListener('click', (e) => {
       const b = e.target.closest('[data-z]');
       if (b) { const k = b.dataset.z; if (k === 'tool') { Z.on = !Z.on; saveZ(); applyZoom(paper); } else if (k === '0') { Z.i = 4; saveZ(); applyZoom(paper); } else stepZoom(paper, k === '+' ? 1 : -1); return; }
-      if (!Z.on || e.target.closest('a, button, input, .nt-zbar')) return;
+      if (!Z.on || e.target.closest('a, button, input, summary, .nt-zbar')) return;
       if (down && Math.hypot(e.clientX - down[0], e.clientY - down[1]) > 5) return;   // a drag (selecting text) is not a zoom click
       const sel = window.getSelection && String(window.getSelection()); if (sel) return;
       stepZoom(paper, e.shiftKey || e.altKey ? -1 : 1, e.clientX, e.clientY);

@@ -792,3 +792,27 @@ window.MS_FIGS = Object.assign(window.MS_FIGS || {}, {
 });
 
 
+
+window.MS_FIGS = Object.assign(window.MS_FIGS || {}, {
+  /* four basic shapes under a v–t graph */
+  'area-shapes':
+    '<svg viewBox="0 0 520 420" role="img" aria-label="พื้นที่ใต้กราฟ v–t: สี่เหลี่ยม สามเหลี่ยม คางหมู และพื้นที่เหนือกับใต้แกน">' +
+    '<path class="ln th dash" d="M260 10V410M10 210H510"/>' +
+    /* rectangle */
+    '<path class="k0" d="M50 80H190V160H50Z"/><path class="ln th" d="M50 160H235M50 160V30"/><path class="ln thick" d="M50 80H190"/>' +
+    '<text x="34" y="30" class="sm">v</text><text x="238" y="164" class="sm">t</text><text x="30" y="84" class="sm">10</text><text x="186" y="178" class="sm">5</text>' +
+    '<text x="84" y="125" class="sm">10 × 5 = 50</text><text x="92" y="200" class="sm">① สี่เหลี่ยม</text>' +
+    /* triangle */
+    '<path class="k1" d="M310 160L450 50V160Z"/><path class="ln th" d="M310 160H495M310 160V30"/><path class="ln thick" d="M310 160L450 50"/><path class="ln th dash" d="M310 50H450"/>' +
+    '<text x="294" y="30" class="sm">v</text><text x="498" y="164" class="sm">t</text><text x="290" y="54" class="sm">20</text><text x="446" y="178" class="sm">4</text>' +
+    '<text x="372" y="140" class="sm">½×4×20 = 40</text><text x="350" y="200" class="sm">② สามเหลี่ยม</text>' +
+    /* trapezoid */
+    '<path class="k2" d="M50 320L190 270V370H50Z"/><path class="ln th" d="M50 370H235M50 370V240"/><path class="ln thick" d="M50 320L190 270"/>' +
+    '<text x="34" y="240" class="sm">v</text><text x="238" y="374" class="sm">t</text><text x="30" y="324" class="sm">10</text><text x="196" y="274" class="sm">20</text><text x="186" y="388" class="sm">6</text>' +
+    '<text x="66" y="350" class="sm">½(10+20)×6 = 90</text><text x="92" y="408" class="sm">③ คางหมู</text>' +
+    /* above and below the axis */
+    '<path class="k0" d="M310 270L380 320H310Z"/><path class="k1" d="M380 320L450 370V320Z"/><path class="ln th" d="M310 320H495M310 380V240"/><path class="ln thick" d="M310 270L450 370"/>' +
+    '<text x="294" y="240" class="sm">v</text><text x="498" y="324" class="sm">t</text><text x="290" y="274" class="sm">10</text><text x="284" y="374" class="sm">−10</text><text x="446" y="312" class="sm">4</text>' +
+    '<text x="322" y="310" class="sm">+10</text><text x="416" y="340" class="sm">−10</text><text x="340" y="408" class="sm">④ เหนือ / ใต้แกน</text>' +
+    '</svg>',
+});

@@ -41,6 +41,7 @@
   const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
   const ui = { calY: 0, calM: 0, pick: '', calTab: 'exam', catRange: 'month', barMetric: 'score', areaDays: 30, timeRange: 'month', timeSub: null };
   window.addEventListener('storage', (e) => { if (e.key === KEY && e.newValue) { try { S = Object.assign({ logs: [], events: [] }, JSON.parse(e.newValue)); } catch (x) { /* ignore */ } } });   // another tab saved: never overwrite it with an old copy
+  window.addEventListener('storage', (e) => { if (!e.storageArea && e.key === KEY && !/^#?subject/.test(location.hash)) setTimeout(() => render(), 0); });   // history arrived from the account
 
   const dkey = (d) => d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
   const today = () => dkey(new Date());
@@ -456,7 +457,7 @@
       if (a === 'profile') return nameForm();
       if (a === 'theme') return setTheme(document.documentElement.classList.contains('dark') ? 'light' : 'dark');
       if (a === 'export') return exportData();
-      if (a === 'wipe') return confirmBox(L('ล้างข้อมูลทั้งหมด?', 'Clear all data?'), L('บันทึกและตารางในเครื่องนี้จะถูกลบ และกู้คืนไม่ได้', 'The log and schedule on this device will be deleted and cannot be recovered'), L('ล้างข้อมูล', 'Clear data'), () => { S = { logs: [], events: [] }; save(); render(); toast(L('ล้างข้อมูลแล้ว', 'Data cleared')); });
+      if (a === 'wipe') return confirmBox(L('ล้างข้อมูลทั้งหมด?', 'Clear all data?'), L('บันทึกและตารางจะถูกลบทั้งในเครื่องนี้และในบัญชีของคุณ กู้คืนไม่ได้', 'The log and schedule will be deleted on this device and in your account, and cannot be recovered'), L('ล้างข้อมูล', 'Clear data'), () => { S = { logs: [], events: [] }; save(); render(); toast(L('ล้างข้อมูลแล้ว', 'Data cleared')); });
     }
     const th = t.closest('[data-theme]'); if (th) return setTheme(th.dataset.theme);
     const ts = t.closest('[data-time-sub]'); if (ts) { ui.timeSub = ts.classList.contains('on') ? '' : ts.dataset.timeSub; return render(); }
@@ -548,6 +549,7 @@
       if (curUser) curUser.user_metadata = Object.assign({}, curUser.user_metadata, { full_name: name });
       else { try { localStorage.setItem(NAME_KEY, name); } catch (e) { /* ignore */ } }
       showUser(curUser);
+      if (window.MSSync) window.MSSync.start(sb, curUser, () => toast(L('ซิงก์ประวัติกับบัญชีแล้ว', 'History synced with your account')));
       if (curUser && sb) {
         sb.auth.updateUser({ data: { full_name: name } })
           .then(({ data, error }) => { if (error) throw error; if (data && data.user) curUser = data.user; toast(L('บันทึกชื่อแล้ว', 'Name saved')); })
@@ -594,6 +596,7 @@
     sb.auth.onAuthStateChange((ev, session) => {
       curUser = (session && session.user) || null;
       showUser(curUser);
+      if (window.MSSync) window.MSSync.start(sb, curUser, () => toast(L('ซิงก์ประวัติกับบัญชีแล้ว', 'History synced with your account')));
       if (!curUser && ev === 'INITIAL_SESSION') {
         let guest = false; try { guest = !!localStorage.getItem('ms_guest'); } catch (e) { /* ignore */ }
         if (!guest) location.replace('login.html');
@@ -601,6 +604,7 @@
     });
   }
   async function signOut() {
+    try { if (window.MSSync) await Promise.race([window.MSSync.flush(), new Promise((r) => setTimeout(r, 4000))]); } catch (e) { /* offline */ }
     try { if (sb) await sb.auth.signOut(); } catch (e) { /* offline */ }
     try { localStorage.removeItem('ms_guest'); } catch (e) { /* ignore */ }
     location.replace('login.html');

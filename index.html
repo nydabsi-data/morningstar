@@ -6,12 +6,13 @@
   <title>MORNING STAR · Dashboard</title>
   <meta name="description" content="แดชบอร์ดติดตามการเตรียมสอบนักบิน">
   <meta name="theme-color" content="#17181C">
+  <script src="js/rename.js?v=1"></script>
   <script>
     /* Not signed in and not a guest → login page first */
     try {
       if (!Object.keys(localStorage).some(function (k) { return /^sb-.+-auth-token$/.test(k); }) &&
-          !localStorage.getItem('ohh_guest')) location.replace('login.html');
-      if (localStorage.getItem('ohh_dash_theme') === 'dark') document.documentElement.classList.add('dark');
+          !localStorage.getItem('ms_guest')) location.replace('login.html');
+      if (localStorage.getItem('ms_dash_theme') === 'dark') document.documentElement.classList.add('dark');
       if (localStorage.getItem('ms_side_mini') === '1') document.documentElement.classList.add('side-mini');
     } catch (e) {}
   </script>
@@ -83,7 +84,7 @@
 
 <script async id="supabase-sdk" src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
 <script src="js/config.js?v=8"></script>
-<script src="js/study.js?v=75"></script>
-<script src="js/dash.js?v=10"></script>
+<script src="js/study.js?v=76"></script>
+<script src="js/dash.js?v=11"></script>
 </body>
 </html>

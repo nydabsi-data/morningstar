@@ -1,4 +1,4 @@
--- Ohh-Exam — Supabase schema
+-- MORNING STAR — Supabase schema
 -- Run once in the SQL editor of the Supabase project (or via migration).
 
 -- One row per user: the whole game state (XP, streak, finished lessons) as JSON.

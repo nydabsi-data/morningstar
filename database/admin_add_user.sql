@@ -1,4 +1,4 @@
--- Ohh-Exam — super admin can add a member from the Management pop-up.
+-- MORNING STAR — super admin can add a member from the Management pop-up.
 -- Run once in Supabase → SQL Editor (after schema.sql and admin.sql).
 -- The new account is ready to use straight away (no confirmation e-mail); the profile row
 -- (username, role 'user') is made by the existing on_auth_user_created trigger.
@@ -16,7 +16,7 @@ begin
   if v_user !~ '^[a-z0-9._-]{3,20}$' then raise exception 'bad username'; end if;
   -- e-mail is optional: without one the account gets a placeholder address (never mailed);
   -- the member signs in with the username (email_for_username finds the placeholder)
-  if v_email = '' then v_email := v_user || '@no-email.ohh-exam.local'; end if;
+  if v_email = '' then v_email := v_user || '@no-email.morningstar.local'; end if;
   if v_email !~ '^[^@\s]+@[^@\s]+\.[^@\s]+$' then raise exception 'bad email'; end if;
   if length(coalesce(p_password, '')) < 6 then raise exception 'password too short'; end if;
   if p_role not in ('user', 'super_admin') then raise exception 'bad role'; end if;

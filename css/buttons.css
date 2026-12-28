@@ -1,4 +1,4 @@
-/* Ohh-Exam — Duolingo-style buttons (only buttons): flat solid color, thick bottom edge,
+/* MORNING STAR — Duolingo-style buttons (only buttons): flat solid color, thick bottom edge,
    bold uppercase label, press-down on click. Sky blue = main action (no green). */
 .btn, .ex-go, .mc-go, .m-claim, .top-acct {
   font-family: var(--font); font-weight: 800; text-transform: uppercase; letter-spacing: .8px;

@@ -1,4 +1,4 @@
--- Ohh-Exam — super admin functions for the Management pop-up.
+-- MORNING STAR — super admin functions for the Management pop-up.
 -- Run once in Supabase → SQL Editor (after schema.sql).
 
 -- All members with their XP and activity. Only a super admin may call it.

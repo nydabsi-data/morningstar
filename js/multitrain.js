@@ -1,8 +1,8 @@
 /* MORNING STAR - pilot multitasking from easy to hard (lesson 'mtask:'): fly, monitor, radio, fuel, then an engine fire.
-   API: window.MSMulti.mount(root, L). Uses MSJoy.stick (js/joytrain.js). Progress stays on this device: localStorage 'ohh_mt1'. */
+   API: window.MSMulti.mount(root, L). Uses MSJoy.stick (js/joytrain.js). Progress stays on this device: localStorage 'ms_mt1'. */
 (function () {
   'use strict';
-  const KEY = 'ohh_mt1', rnd = (a, b) => a + Math.floor(Math.random() * (b - a + 1)), pick = (a) => a[rnd(0, a.length - 1)], clamp = (v, a, b) => Math.max(a, Math.min(b, v)), p3 = (n) => String(n).padStart(3, '0');
+  const KEY = 'ms_mt1', rnd = (a, b) => a + Math.floor(Math.random() * (b - a + 1)), pick = (a) => a[rnd(0, a.length - 1)], clamp = (v, a, b) => Math.max(a, Math.min(b, v)), p3 = (n) => String(n).padStart(3, '0');
   const shuffle = (a) => { for (let i = a.length - 1; i > 0; i--) { const j = rnd(0, i); [a[i], a[j]] = [a[j], a[i]]; } return a; };
   /* f fly · g gauges · r radio · u fuel · x engine fire; sp = speed of events */
   const LV = [

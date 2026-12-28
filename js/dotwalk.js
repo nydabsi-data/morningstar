@@ -1,8 +1,8 @@
 /* MORNING STAR - dot walking (lesson 'dots:'): one pen in each hand, one tap = one dot, left and right take turns, questions on top.
-   API: window.MSDots.mount(root, L). Adds the still pictures dots-* to MS_FIGS. Progress stays on this device: localStorage 'ohh_dw1'. */
+   API: window.MSDots.mount(root, L). Adds the still pictures dots-* to MS_FIGS. Progress stays on this device: localStorage 'ms_dw1'. */
 (function () {
   'use strict';
-  const KEY = 'ohh_dw1', rnd = (a, b) => a + Math.floor(Math.random() * (b - a + 1)), pick = (a) => a[rnd(0, a.length - 1)], shuffle = (a) => { for (let i = a.length - 1; i > 0; i--) { const j = rnd(0, i); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+  const KEY = 'ms_dw1', rnd = (a, b) => a + Math.floor(Math.random() * (b - a + 1)), pick = (a) => a[rnd(0, a.length - 1)], shuffle = (a) => { for (let i = a.length - 1; i > 0; i--) { const j = rnd(0, i); [a[i], a[j]] = [a[j], a[i]]; } return a; };
   const BL = '#2F7FD0', RD = '#E0457B', INK = '#23263A', COL = [['ชมพู', '#F9C0D0', 'pink'], ['ฟ้า', '#BFDDF7', 'blue'], ['เขียว', '#BFE8CF', 'green']], SHP = [['วงกลม', 'circle'], ['สามเหลี่ยม', 'triangle'], ['สี่เหลี่ยม', 'square']];
 
   /* ---------- the sheet: a winding chain of dots for each hand, bottom to top ---------- */

@@ -1,11 +1,11 @@
-/* Ohh-Exam — TH / EN language switch.
+/* MORNING STAR — TH / EN language switch.
    The app renders Thai; in English mode this layer translates every text node and the
    placeholder / title / aria-label attributes as they appear (MutationObserver).
    Elements inside .no-i18n are left alone (e.g. the Thai answer explanations).
    Switch with any element that has data-lang="th" / data-lang="en". */
 (function () {
   'use strict';
-  const KEY = 'ohh_lang';
+  const KEY = 'ms_lang';
   let lang = 'th';
   try { lang = localStorage.getItem(KEY) === 'en' ? 'en' : 'th'; } catch (e) { /* ignore */ }
 

@@ -3,7 +3,7 @@
    Input: drag the stick (mouse / finger), arrow keys or W A S D, or a real USB joystick (Gamepad API). */
 (function () {
   'use strict';
-  const INV = 'ohh_joy_inv', clamp = (v, a, b) => Math.max(a, Math.min(b, v)), rnd = (a, b) => a + Math.floor(Math.random() * (b - a + 1));
+  const INV = 'ms_joy_inv', clamp = (v, a, b) => Math.max(a, Math.min(b, v)), rnd = (a, b) => a + Math.floor(Math.random() * (b - a + 1));
   const invGet = () => { try { return localStorage.getItem(INV) === '1'; } catch (e) { return false; } };
   const invSet = (v) => { try { localStorage.setItem(INV, v ? '1' : '0'); } catch (e) { /* private */ } };
   const KEY = { ArrowUp: 'u', KeyW: 'u', ArrowDown: 'd', KeyS: 'd', ArrowLeft: 'l', KeyA: 'l', ArrowRight: 'r', KeyD: 'r' };

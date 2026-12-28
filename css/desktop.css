@@ -1,4 +1,4 @@
-/* Ohh-Exam — PC / MacBook sizing (≥ 1024 px wide).
+/* MORNING STAR — PC / MacBook sizing (≥ 1024 px wide).
    Phones and tablets keep the existing layout (the base for the future iPhone app). */
 @media (min-width: 1024px) {
   .topbar-in, .hub, .home { max-width: 1200px; padding-left: 32px; padding-right: 32px; }

@@ -17,5 +17,5 @@ js/config.js          Supabase public URL + publishable key
 sw.js                 Service worker (offline cache) - bump CACHE on each release
 ```
 
-Study logs and calendar items are stored on the device (`localStorage`, key `ohh_dash_v1`).
+Study logs and calendar items are stored on the device (`localStorage`, key `ms_dash_v1`).
 The question bank and lessons were removed; the "การเรียน" menu pages are empty, ready for new content.

@@ -5,9 +5,9 @@
   const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const ic = (d) => '<svg viewBox="0 0 24 24">' + d + '</svg>';
 
-  /* ---------- Language (shared with the login page: ohh_lang) ---------- */
+  /* ---------- Language (shared with the login page: ms_lang) ---------- */
   let lang = 'th';
-  try { lang = localStorage.getItem('ohh_lang') === 'en' ? 'en' : 'th'; } catch (e) { /* ignore */ }
+  try { lang = localStorage.getItem('ms_lang') === 'en' ? 'en' : 'th'; } catch (e) { /* ignore */ }
   const L = (th, en) => lang === 'en' ? en : th;
   const nm = (o) => lang === 'en' ? o.en : o.th;
 
@@ -34,7 +34,7 @@
   const PASS = 60;
 
   /* ---------- State ---------- */
-  const KEY = 'ohh_dash_v1';
+  const KEY = 'ms_dash_v1';
   let S = { logs: [], events: [] };
   try { const raw = localStorage.getItem(KEY); if (raw) S = Object.assign(S, JSON.parse(raw)); } catch (e) { /* private mode */ }
   const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { /* ignore */ } };
@@ -440,7 +440,7 @@
 
   function setLang(l) {
     lang = l === 'en' ? 'en' : 'th';
-    try { localStorage.setItem('ohh_lang', lang); } catch (e) { /* ignore */ }
+    try { localStorage.setItem('ms_lang', lang); } catch (e) { /* ignore */ }
     render();
   }
 
@@ -572,7 +572,7 @@
 
   function setTheme(m) {
     document.documentElement.classList.toggle('dark', m === 'dark');
-    try { localStorage.setItem('ohh_dash_theme', m); } catch (e) { /* ignore */ }
+    try { localStorage.setItem('ms_dash_theme', m); } catch (e) { /* ignore */ }
   }
 
   /* ---------- Account (Supabase sign-in) ---------- */
@@ -595,14 +595,14 @@
       curUser = (session && session.user) || null;
       showUser(curUser);
       if (!curUser && ev === 'INITIAL_SESSION') {
-        let guest = false; try { guest = !!localStorage.getItem('ohh_guest'); } catch (e) { /* ignore */ }
+        let guest = false; try { guest = !!localStorage.getItem('ms_guest'); } catch (e) { /* ignore */ }
         if (!guest) location.replace('login.html');
       }
     });
   }
   async function signOut() {
     try { if (sb) await sb.auth.signOut(); } catch (e) { /* offline */ }
-    try { localStorage.removeItem('ohh_guest'); } catch (e) { /* ignore */ }
+    try { localStorage.removeItem('ms_guest'); } catch (e) { /* ignore */ }
     location.replace('login.html');
   }
 

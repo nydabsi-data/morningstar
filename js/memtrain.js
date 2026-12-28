@@ -1,9 +1,9 @@
 /* MORNING STAR - short-term memory: one-day training plan with 9 stations (lesson 'stm:') + table helpers for the timed test in js/aptitude.js.
    API: window.MSMem.mount(root, L) · MSMem.table(n, cells) -> {cell -> item} · MSMem.html(item) · MSMem.nm(item, L)
-   Progress stays on this device: localStorage 'ohh_stm1'. */
+   Progress stays on this device: localStorage 'ms_stm1'. */
 (function () {
   'use strict';
-  const KEY = 'ohh_stm1', rnd = (a, b) => a + Math.floor(Math.random() * (b - a + 1)), shuffle = (a) => { for (let i = a.length - 1; i > 0; i--) { const j = rnd(0, i); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+  const KEY = 'ms_stm1', rnd = (a, b) => a + Math.floor(Math.random() * (b - a + 1)), shuffle = (a) => { for (let i = a.length - 1; i > 0; i--) { const j = rnd(0, i); [a[i], a[j]] = [a[j], a[i]]; } return a; };
   /* ---------- symbols: drawn here so they look the same on every device ---------- */
   const SY = {
     '@ball': ['บอล', 'ball', '<circle cx="16" cy="16" r="11"/>'], '@hill': ['ภูเขา', 'hill', '<path d="M16 5L29 27H3Z"/>'], '@box': ['กล่อง', 'box', '<path d="M6 6H26V26H6Z"/>'],

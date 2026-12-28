@@ -71,7 +71,7 @@
     const { error } = await sb.auth.signInWithPassword({ email, password: pw });
     if (error) return say(ERR[error.message] || error.message, 'err');
     try { if ($('#remember').checked) localStorage.setItem(REMEMBER, id); else localStorage.removeItem(REMEMBER); } catch (e) { /* ignore */ }
-    try { localStorage.removeItem('ohh_guest'); } catch (e) { /* ignore */ }
+    try { localStorage.removeItem('ms_guest'); } catch (e) { /* ignore */ }
     go();
   }
 
@@ -86,7 +86,7 @@
     const { data, error } = await sb.auth.signUp({ email: phone + PHONE_DOMAIN, password: pw, options: { data: { username: phone, phone } } });
     if (error) return say(ERR[error.message] || error.message, 'err');
     if (data && data.session) {
-      try { localStorage.removeItem('ohh_guest'); localStorage.setItem(REMEMBER, phone); } catch (e) { /* ignore */ }
+      try { localStorage.removeItem('ms_guest'); localStorage.setItem(REMEMBER, phone); } catch (e) { /* ignore */ }
       return go();
     }
     $('#pw').value = ''; $('#pw2').value = '';
@@ -109,13 +109,13 @@
     $('#pw').type = $('#pw2').type = vis ? 'text' : 'password';
     $('#eye').textContent = vis ? 'ซ่อน' : 'แสดง';
   });
-  $('#guest').addEventListener('click', () => { try { localStorage.setItem('ohh_guest', '1'); } catch (e) { /* ignore */ } go(); });
+  $('#guest').addEventListener('click', () => { try { localStorage.setItem('ms_guest', '1'); } catch (e) { /* ignore */ } go(); });
 
   // Coming back from the confirmation email → signed in → into the app
   if (sb) {
     sb.auth.onAuthStateChange((ev, session) => {
       if (session && (ev === 'SIGNED_IN' || ev === 'INITIAL_SESSION')) {
-        try { localStorage.removeItem('ohh_guest'); } catch (e) { /* ignore */ }
+        try { localStorage.removeItem('ms_guest'); } catch (e) { /* ignore */ }
         go();
       }
     });

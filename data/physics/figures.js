@@ -816,3 +816,37 @@ window.MS_FIGS = Object.assign(window.MS_FIGS || {}, {
     '<text x="322" y="310" class="sm">+10</text><text x="416" y="340" class="sm">−10</text><text x="340" y="408" class="sm">④ เหนือ / ใต้แกน</text>' +
     '</svg>',
 });
+
+window.MS_FIGS = Object.assign(window.MS_FIGS || {}, {
+  /* ===== trigonometry, chapter 0 ===== */
+  'trig-sides':
+    '<svg viewBox="0 0 520 250" role="img" aria-label="สามเหลี่ยมมุมฉาก: ด้านข้ามอยู่ตรงข้ามมุม θ ด้านชิดติดมุม θ ด้านฉากคือด้านยาวสุด">' +
+    '<path class="k0" d="M70 200H390V50Z"/><path class="ln" d="M70 200H390V50Z"/><path class="ln th" d="M372 200V182H390"/>' +
+    '<path class="ln thick c0" d="M126 200A56 56 0 0 0 120.7 176.2"/><text x="136" y="192">θ</text>' +
+    '<text x="190" y="108">ฉาก</text><text x="400" y="130">ข้าม</text><text x="212" y="224">ชิด</text>' +
+    '<text x="70" y="30" class="sm">sin = ข้าม/ฉาก · cos = ชิด/ฉาก · tan = ข้าม/ชิด</text>' +
+    '</svg>',
+  'trig-special':
+    '<svg viewBox="0 0 540 230" role="img" aria-label="สามเหลี่ยม 30-60-90 ด้าน 1, รากสาม, 2 สามเหลี่ยม 37-53-90 ด้าน 3, 4, 5 และ 45-45-90 ด้าน 1, 1, รากสอง">' +
+    '<path class="k1" d="M30 170H160V95Z"/><path class="ln" d="M30 170H160V95Z"/><text x="56" y="166" class="sm">30°</text><text x="130" y="122" class="sm">60°</text><text x="166" y="138" class="sm">1</text><text x="86" y="188" class="sm">√3</text><text x="80" y="124" class="sm">2</text>' +
+    '<path class="k2" d="M210 170H338V74Z"/><path class="ln" d="M210 170H338V74Z"/><text x="236" y="166" class="sm">37°</text><text x="308" y="106" class="sm">53°</text><text x="344" y="128" class="sm">3</text><text x="272" y="188" class="sm">4</text><text x="260" y="114" class="sm">5</text>' +
+    '<path class="k0" d="M392 170H492V70Z"/><path class="ln" d="M392 170H492V70Z"/><text x="414" y="166" class="sm">45°</text><text x="466" y="106" class="sm">45°</text><text x="498" y="124" class="sm">1</text><text x="440" y="188" class="sm">1</text><text x="422" y="112" class="sm">√2</text>' +
+    '<text x="30" y="30" class="sm">ด้านที่สั้นสุดอยู่ตรงข้ามมุมเล็กสุดเสมอ</text>' +
+    '</svg>',
+  'trig-circle':
+    '<svg viewBox="0 0 520 330" role="img" aria-label="วงกลมหนึ่งหน่วย จุดคือ cos และ sin ควอดรันต์ 1 บวกทุกตัว 2 sin บวก 3 tan บวก 4 cos บวก">' +
+    '<circle class="ln" cx="260" cy="165" r="120"/><path class="ln th" d="M110 165H410M260 315V15"/>' +
+    '<path class="ln thick c0" d="M260 165L356 93"/><path class="ln th dash" d="M356 93V165"/><circle class="k1 ln th" cx="356" cy="93" r="6"/>' +
+    '<text x="366" y="86">(cos θ, sin θ)</text><text x="288" y="160" class="sm">θ</text>' +
+    '<text x="388" y="184" class="sm">0°</text><text x="268" y="38" class="sm">90°</text><text x="112" y="184" class="sm">180°</text><text x="268" y="305" class="sm">270°</text>' +
+    '<text x="286" y="125" class="sm">Q1 All</text><text x="178" y="125" class="sm">Q2 Sin</text><text x="178" y="222" class="sm">Q3 Tan</text><text x="286" y="222" class="sm">Q4 Cos</text>' +
+    '</svg>',
+  'trig-wave':
+    '<svg viewBox="0 0 540 230" role="img" aria-label="กราฟ sin เริ่มที่ 0 กราฟ cos เริ่มที่ 1 ทั้งสองแกว่งระหว่างลบหนึ่งถึงหนึ่ง">' +
+    '<path class="ln th" d="M50 115H500M50 200V25"/><path class="ln th dash" d="M50 45H490M50 185H490"/>' +
+    '<path class="ln thick c0" d="M50 115C85 57 110 45 160 45S235 75 270 115S330 185 380 185S455 157 490 115"/>' +
+    '<path class="ln thick c1" d="M50 45C100 45 125 75 160 115S220 185 270 185S345 157 380 115S440 45 490 45"/>' +
+    '<text x="28" y="49" class="sm">1</text><text x="22" y="189" class="sm">−1</text><text x="150" y="212" class="sm">90°</text><text x="256" y="212" class="sm">180°</text><text x="366" y="212" class="sm">270°</text><text x="476" y="212" class="sm">360°</text>' +
+    '<text x="150" y="30" class="sm">sin θ</text><text x="440" y="30" class="sm">cos θ</text>' +
+    '</svg>',
+});

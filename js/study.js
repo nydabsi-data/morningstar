@@ -407,9 +407,9 @@
 
   /* ---------- Lesson zoom: tool on → left click = zoom in, right click (or Shift+click) = zoom out, at the clicked spot.
      The page reflows (CSS zoom), so nothing runs off the side. Level + tool state kept in localStorage. ---------- */
-  const ZOOMS = [0.8, 0.9, 1, 1.15, 1.3, 1.5, 1.75, 2, 2.5];
-  const ZKEY = 'ms_zoom_v1';
-  let Z = { i: 2, on: null };
+  const ZOOMS = [0.6, 0.7, 0.8, 0.9, 1, 1.15, 1.3, 1.5, 1.75, 2, 2.5];
+  const ZKEY = 'ms_zoom_v2';
+  let Z = { i: 4, on: null };
   try { Z = Object.assign(Z, JSON.parse(localStorage.getItem(ZKEY) || '{}')); } catch (e) { /* ignore */ }
   if (Z.on == null) Z.on = !!(window.matchMedia && matchMedia('(hover: hover) and (pointer: fine)').matches);   // off by default on touch screens
   const saveZ = () => { try { localStorage.setItem(ZKEY, JSON.stringify(Z)); } catch (e) { /* ignore */ } };
@@ -443,14 +443,15 @@
     paper.addEventListener('mousedown', (e) => { down = [e.clientX, e.clientY]; });
     paper.addEventListener('click', (e) => {
       const b = e.target.closest('[data-z]');
-      if (b) { const k = b.dataset.z; if (k === 'tool') { Z.on = !Z.on; saveZ(); applyZoom(paper); } else if (k === '0') { Z.i = 2; saveZ(); applyZoom(paper); } else stepZoom(paper, k === '+' ? 1 : -1); return; }
+      if (b) { const k = b.dataset.z; if (k === 'tool') { Z.on = !Z.on; saveZ(); applyZoom(paper); } else if (k === '0') { Z.i = 4; saveZ(); applyZoom(paper); } else stepZoom(paper, k === '+' ? 1 : -1); return; }
       if (!Z.on || e.target.closest('a, button, input, .nt-zbar')) return;
       if (down && Math.hypot(e.clientX - down[0], e.clientY - down[1]) > 5) return;   // a drag (selecting text) is not a zoom click
       const sel = window.getSelection && String(window.getSelection()); if (sel) return;
       stepZoom(paper, e.shiftKey || e.altKey ? -1 : 1, e.clientX, e.clientY);
     });
     paper.addEventListener('contextmenu', (e) => {
-      if (!Z.on || e.target.closest('.nt-zbar')) return;
+      const mouse = window.matchMedia && matchMedia('(hover: hover) and (pointer: fine)').matches;   // a mouse zooms out even with the tool off; a long press on touch screens does not
+      if ((!Z.on && !mouse) || e.target.closest('a, input, textarea, .nt-zbar') || String(window.getSelection())) return;   // selected text keeps the Copy menu
       e.preventDefault(); stepZoom(paper, -1, e.clientX, e.clientY);
     });
   }
@@ -459,7 +460,7 @@
     if (e.key === 'Escape' && Z.on) { Z.on = false; saveZ(); applyZoom(paper); }
     else if ((e.key === '+' || e.key === '=') && !e.ctrlKey && !e.metaKey) stepZoom(paper, 1);
     else if (e.key === '-' && !e.ctrlKey && !e.metaKey) stepZoom(paper, -1);
-    else if (e.key === '0' && !e.ctrlKey && !e.metaKey) { Z.i = 2; saveZ(); applyZoom(paper); }
+    else if (e.key === '0' && !e.ctrlKey && !e.metaKey) { Z.i = 4; saveZ(); applyZoom(paper); }
   });
   /* ---------- Quick quiz of one lesson (floating button on the lesson page) ----------
      questions: window.MS_QUIZ['<lesson id>'] (data/<subject>/quiz.js) or lesson.quiz; best score key 'lq-<lesson id>' */

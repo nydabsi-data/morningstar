@@ -1432,3 +1432,4 @@ button.mm-c { cursor: pointer; } .mm-c.off { opacity: .4; border-style: dashed; 
 .nt-fb[aria-expanded="true"]::after { content: '▾'; }
 .nt-fb:focus-visible { outline: 2px solid var(--ac); outline-offset: 3px; border-radius: 6px; }
 .nt-paper .nt-cards { align-items: start; }   /* each formula card only as tall as its own text */
+.nt-paper .nt-cards .nt-card.long { grid-column: 1 / -1; }   /* a long formula takes the whole row so it stays on one line */

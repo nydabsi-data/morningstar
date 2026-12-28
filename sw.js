@@ -1,6 +1,6 @@
 /* Service worker: network first, cache as offline fallback. */
-const CACHE = 'morningstar-v233';
-const SHELL = ['./', './index.html', './js/rename.js?v=1', './login.html', './css/login-dune.css?v=9', './js/login.js', './js/i18n.js', './css/style.css', './css/theme.css', './css/buttons.css', './css/desktop.css', './css/dash.css?v=64', './js/study.js?v=84', './js/sync.js?v=1', './js/dash.js?v=12', './js/config.js', './icon.svg', './img/logo.png', './img/logo.svg', './img/wordmark.png', './manifest.webmanifest'];
+const CACHE = 'morningstar-v234';
+const SHELL = ['./', './index.html', './js/rename.js?v=1', './login.html', './css/login-dune.css?v=9', './js/login.js', './js/i18n.js', './css/style.css', './css/theme.css', './css/buttons.css', './css/desktop.css', './css/dash.css?v=65', './js/study.js?v=85', './js/sync.js?v=1', './js/dash.js?v=12', './js/config.js', './icon.svg', './img/logo.png', './img/logo.svg', './img/wordmark.png', './manifest.webmanifest'];
 
 self.addEventListener('install', (e) => {
   self.skipWaiting();

@@ -183,7 +183,7 @@
   const GROUPS = {
     tbl: (r) => '<div class="nt-tblw"><table class="nt-tbl"><thead><tr>' + cells(r[0], 'th') + '</tr></thead><tbody>' + r.slice(1).map((x) => '<tr>' + cells(x, 'td') + '</tr>').join('') + '</tbody></table></div>',
     step: (r) => '<ol class="nt-steps">' + r.map((x) => '<li>' + termHtml(x, 40) + '</li>').join('') + '</ol>',
-    card: (r) => '<div class="nt-cards">' + r.map((x) => { const p = x.split('|').map((y) => y.trim()); return '<div class="nt-card"><small>' + esc(p[0]) + '</small><b>' + esc(p[1] || '') + '</b>' + (p[2] ? '<span>' + esc(p.slice(2).join(' | ')) + '</span>' : '') + '</div>'; }).join('') + '</div>',
+    card: (r) => '<div class="nt-cards">' + r.map((x) => { const p = x.split('|').map((y) => y.trim()); return '<div class="nt-card' + ((p[1] || '').length > 16 ? ' long' : '') + '"><small>' + esc(p[0]) + '</small><b>' + esc(p[1] || '') + '</b>' + (p[2] ? '<span>' + esc(p.slice(2).join(' | ')) + '</span>' : '') + '</div>'; }).join('') + '</div>',
     /* 'ppl: Wikipedia_Title | name | role | note' = person card; the photo comes from Wikipedia when the page opens */
     ppl: (r) => '<div class="nt-ppl' + (r.length === 1 ? ' one' : '') + '">' + r.map((x) => { const p = x.split('|').map((y) => y.trim());
       return '<figure class="nt-person"' + (p[0] ? ' data-wiki="' + esc(p[0]) + '"' : '') + '><div class="ph"><span>' + esc((p[1] || '').replace(/[^A-Za-zก-๙ ]/g, '').split(' ').map((w) => w[0] || '').join('').slice(0, 2)) + '</span></div><figcaption><b>' + esc(p[1] || '') + '</b>' + (p[2] ? '<small>' + esc(p[2]) + '</small>' : '') + (p[3] ? '<span>' + esc(p.slice(3).join(' | ')) + '</span>' : '') + '</figcaption></figure>'; }).join('') + '</div>',

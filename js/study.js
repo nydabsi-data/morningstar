@@ -15,7 +15,7 @@
   'use strict';
 
   /* ---------- Content (loaded once, the first time a subject is opened) ---------- */
-  const CONTENT_V='51';                       // bump after every edit of a file in data/
+  const CONTENT_V='52';                       // bump after every edit of a file in data/
   const DATA_SUBJECTS = ['physics', 'math', 'aviation', 'aptitude'];   // subjects with a data/<id>/ folder
   let content = null;
   const loaded = {}, loading = {};
@@ -207,11 +207,12 @@
     /* 'ex: question | step | step | answer' = exercise; the worked answer opens on a tap */
     ex: (s) => { const p = s.split('|').map((x) => esc(x.trim())), a = p.length > 1 ? p.pop() : ''; return '<div class="nt-xq"><p><i>Q</i><span>' + p[0] + '</span></p>' + (a ? '<details><summary>' + L('เฉลย', 'Answer') + '</summary>' + (p.length > 1 ? '<ol>' + p.slice(1).map((x) => '<li>' + x + '</li>').join('') + '</ol>' : '') + '<b>' + L('ตอบ ', 'Answer: ') + a + '</b></details>' : '') + '</div>'; },
     turbofan: () => '<div class="nt-turbofan"></div>',     // 'turbofan: leap' = running turbofan with thrust lever + sound (js/turbofan.js)
+    formquiz: () => '<button type="button" class="btn-p fq-open" data-formquiz>' + L('ควิซ: รูปไหนใช้สูตรไหน', 'Quiz: which formula fits the shape') + '</button>',   // 'formquiz: geo' = pop-up quiz (js/formquiz.js)
     /* 'cockpit: a320' = 3D glass cockpit trainer (js/cockpit.js), with a switch to the Boeing 737-800 front panels (js/cockpit737.js) */
     cockpit: () => '<div class="ck-pair"><div class="ck-fleet" role="group" aria-label="' + L('เลือกเครื่องบิน', 'Choose the aircraft') + '"><button type="button" class="on" data-fl="a" aria-pressed="true">Airbus A320</button><button type="button" data-fl="b" aria-pressed="false">Boeing 737-800</button></div>' +
       '<div class="nt-cockpit"></div><div class="nt-ck737" hidden></div></div>',
   };
-  const KIND_RE = /^(tbl|step|card|vs|qa|tip|key|ppl|photo|globe|plane3d|turbofan|cockpit|cube3d|joy|stm|mtask|dots|play|ex):\s*/i;
+  const KIND_RE = /^(tbl|step|card|vs|qa|tip|key|ppl|photo|globe|plane3d|turbofan|cockpit|cube3d|formquiz|joy|stm|mtask|dots|play|ex):\s*/i;
   function bodyHtml(lines) {
     let html = '', list = false, open = false, n = 0, grp = null, rows = [];
     const flush = () => { if (grp) { html += GROUPS[grp](rows); grp = null; rows = []; } };

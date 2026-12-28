@@ -1433,3 +1433,22 @@ button.mm-c { cursor: pointer; } .mm-c.off { opacity: .4; border-style: dashed; 
 .nt-fb:focus-visible { outline: 2px solid var(--ac); outline-offset: 3px; border-radius: 6px; }
 .nt-paper .nt-cards { align-items: start; }   /* each formula card only as tall as its own text */
 .nt-paper .nt-cards .nt-card.long { grid-column: 1 / -1; }   /* a long formula takes the whole row so it stays on one line */
+
+/* pop-up quiz of shape formulas (js/formquiz.js) */
+.fq-open { display: block; width: 100%; margin: 4px 0 12px; }
+.fq-back { position: fixed; inset: 0; z-index: 1000; display: grid; place-items: center; padding: 14px; background: rgba(10, 12, 16, .6); }
+.fq-box { position: relative; width: min(420px, 100%); max-height: 92vh; overflow: auto; padding: 20px 18px; border-radius: 18px; background: var(--card); color: var(--ink); text-align: center; box-shadow: 0 18px 50px rgba(0, 0, 0, .35); }
+.fq-x { position: absolute; top: 8px; right: 10px; border: 0; background: none; color: inherit; font-size: 24px; line-height: 1; cursor: pointer; }
+.fq-box .fq-body svg { display: block; margin: 0 auto; width: 220px !important; height: 151px !important; max-width: 100%; fill: none; stroke: currentColor; stroke-width: 2; }
+.fq-body svg .f { fill: color-mix(in srgb, currentColor 12%, transparent); }
+.fq-body svg .d { stroke-dasharray: 5 4; }
+.fq-body svg text { fill: currentColor; stroke: none; font-size: 13px; }
+.fq-n { opacity: .65; display: block; margin-bottom: 8px; }
+.fq-q { margin: 8px 0 12px; font-weight: 700; }
+.fq-score { font-size: 40px; font-weight: 700; margin: 12px 0 0; }
+.fq-opts { display: grid; gap: 8px; }
+.fq-opts button { padding: 10px; border-radius: 10px; border: 1.5px solid color-mix(in srgb, currentColor 25%, transparent); background: none; color: inherit; font: inherit; font-size: 16px; cursor: pointer; }
+.fq-opts button:disabled { cursor: default; }
+.fq-opts button.ok { border-color: #1f9d63; background: rgba(31, 157, 99, .18); font-weight: 700; }
+.fq-opts button.no { border-color: #c2453d; background: rgba(194, 69, 61, .16); }
+.fq-hint { margin: 12px 0; font-size: 14px; line-height: 1.6; }

@@ -15,7 +15,7 @@
   'use strict';
 
   /* ---------- Content (loaded once, the first time a subject is opened) ---------- */
-  const CONTENT_V='48';                       // bump after every edit of a file in data/
+  const CONTENT_V='49';                       // bump after every edit of a file in data/
   const DATA_SUBJECTS = ['physics', 'math', 'aviation', 'aptitude'];   // subjects with a data/<id>/ folder
   let content = null;
   const loaded = {}, loading = {};

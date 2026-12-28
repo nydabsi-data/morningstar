@@ -850,3 +850,21 @@ window.MS_FIGS = Object.assign(window.MS_FIGS || {}, {
     '<text x="150" y="30" class="sm">sin θ</text><text x="440" y="30" class="sm">cos θ</text>' +
     '</svg>',
 });
+
+window.MS_FIGS = Object.assign(window.MS_FIGS || {}, {
+  /* one triangle for each of the five sin/cos/tan calculations */
+  'trig-calc':
+    '<svg viewBox="0 0 520 540" role="img" aria-label="สามเหลี่ยมของตัวอย่างคำนวณ 1 ถึง 5 พร้อมความยาวด้านและมุม">' +
+    '<path class="ln th dash" d="M260 10V360M10 180H510M10 360H510"/>' +
+    /* 1 */
+    '<path class="k0" d="M40 140H190V30Z"/><path class="ln" d="M40 140H190V30Z"/><path class="ln th" d="M176 140V126H190"/><text x="70" y="135">θ</text><text x="196" y="92">3</text><text x="112" y="160">4</text><text x="100" y="76">5</text><text x="20" y="28">①</text>' +
+    /* 2 */
+    '<path class="k1" d="M300 140H450V30Z"/><path class="ln" d="M300 140H450V30Z"/><path class="ln th" d="M436 140V126H450"/><text x="414" y="70">53°</text><text x="456" y="92">3</text><text x="372" y="160">4</text><text x="360" y="76">5</text><text x="280" y="28">②</text>' +
+    /* 3 */
+    '<path class="k2" d="M30 320H198V250Z"/><path class="ln" d="M30 320H198V250Z"/><path class="ln th" d="M184 320V306H198"/><text x="66" y="315">θ</text><text x="204" y="292">5</text><text x="108" y="340">12</text><text x="96" y="274">?</text><text x="20" y="208">③</text>' +
+    /* 4 */
+    '<path class="k0" d="M300 320H456V230Z"/><path class="ln" d="M300 320H456V230Z"/><path class="ln th" d="M442 320V306H456"/><text x="336" y="315">30°</text><text x="464" y="280">?</text><text x="372" y="340">?</text><text x="356" y="264">20</text><text x="280" y="208">④</text>' +
+    /* 5 */
+    '<path class="k1" d="M160 500H320V380Z"/><path class="ln" d="M160 500H320V380Z"/><path class="ln th" d="M306 500V486H320"/><text x="196" y="495">37°</text><text x="328" y="446">?</text><text x="236" y="522">8</text><text x="130" y="390">⑤</text>' +
+    '</svg>',
+});
